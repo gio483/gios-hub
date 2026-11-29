@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube Playbook</title>
+<meta name="description" content="Gio Azzarello's YouTube playbook: channel audit, crash course, video calendar, repurposing and live streaming plan.">
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f4ee; --card:#ffffff; --ink:#1b1d19; --muted:#5d625a; --line:#e3e0d6;
+  --accent:#2e382b; --gold:#b98f00; --goldbg:#fff6cc; --ok:#2f7a45; --okbg:#e5f3e8; --warn:#9a5b00; --warnbg:#fff0d9;
+  --chip:#eceae2;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111310; --card:#1a1d19; --ink:#efeee8; --muted:#a3a89f; --line:#2c302a;
+    --accent:#c9d8b4; --gold:#ffd600; --goldbg:#2e2a10; --ok:#7fcf95; --okbg:#16291c; --warn:#ffb84d; --warnbg:#2d2210;
+    --chip:#242823;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111310; --card:#1a1d19; --ink:#efeee8; --muted:#a3a89f; --line:#2c302a;
+  --accent:#c9d8b4; --gold:#ffd600; --goldbg:#2e2a10; --ok:#7fcf95; --okbg:#16291c; --warn:#ffb84d; --warnbg:#2d2210;
+  --chip:#242823;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration-color:var(--gold);text-underline-offset:3px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header.hero{padding:40px 0 18px}
+.kicker{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(40px,8vw,72px);margin-top:6px}
+h2{font-size:clamp(28px,5vw,40px);margin-bottom:6px}
+h3{font-size:18px;margin:22px 0 6px}
+p{margin:8px 0}
+.lede{font-size:18px;color:var(--muted);max-width:720px}
+.banner{width:100%;border-radius:14px;display:block;margin:20px 0 6px;border:1px solid var(--line)}
+nav.toc{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav.toc a{flex:none;text-decoration:none;font-size:14px;font-weight:600;background:var(--chip);padding:6px 12px;border-radius:999px;white-space:nowrap}
+section{padding:34px 0 8px;scroll-margin-top:56px}
+.sub{color:var(--muted);margin-top:0}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h3{margin-top:0}
+.stat{font-family:Anton,Impact,sans-serif;font-size:40px;line-height:1}
+.stat small{font-family:Inter,sans-serif;font-size:13px;color:var(--muted);display:block;margin-top:6px;line-height:1.4}
+ul,ol{padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--chip);margin-right:4px;vertical-align:1px}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+.tag.warn{background:var(--warnbg);color:var(--warn)}
+.tag.gold{background:var(--goldbg);color:var(--gold)}
+.callout{border-left:4px solid var(--gold);background:var(--goldbg);padding:12px 16px;border-radius:0 12px 12px 0;margin:14px 0}
+.table{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+tr:last-child td{border-bottom:0}
+td.date{white-space:nowrap;font-weight:700}
+.lesson{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.lesson:last-child{border-bottom:0}
+.num{font-family:Anton,Impact,sans-serif;font-size:30px;color:var(--gold);line-height:1}
+.lesson h3{margin:0 0 4px}
+.quote{font-style:italic;color:var(--muted)}
+.copy{position:relative;background:var(--chip);border-radius:10px;padding:12px 14px;margin:8px 0;white-space:pre-wrap;font-size:15px}
+.copy button{position:absolute;top:8px;right:8px;font:600 12px Inter,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 8px;cursor:pointer}
+.check{list-style:none;padding:0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.check li:last-child{border-bottom:0}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--accent);flex:none}
+.check label{cursor:pointer}
+.check .when{font-weight:700;white-space:nowrap}
+.check li.done label{color:var(--muted);text-decoration:line-through}
+.flow{counter-reset:s;list-style:none;padding:0}
+.flow li{counter-increment:s;position:relative;padding:10px 0 10px 46px;border-bottom:1px solid var(--line)}
+.flow li:last-child{border-bottom:0}
+.flow li::before{content:counter(s);position:absolute;left:0;top:10px;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--bg);display:grid;place-items:center;font-weight:700}
+footer{padding:40px 0 60px;color:var(--muted);font-size:14px}
+.theme{position:fixed;right:14px;bottom:14px;z-index:6;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 12px;font:600 13px Inter,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<header class="hero wrap">
+  <div class="kicker">Gio Azzarello · YouTube playbook · 29 Nov 2026</div>
+  <h1>Building in public</h1>
+  <p class="lede">What I fixed on your channel today, how YouTube actually works, the next 9 episodes, what to post everywhere else, and whether live streaming is worth it (it is, if you keep it small and regular).</p>
+  <img class="banner" src="yt-playbook-banner.jpg" alt="The new channel banner: Gio Azzarello, Building in Public, Two San Diego companies, built on camera. Business, faith, cars, community." loading="lazy">
+  <p class="sub"><a href="https://www.youtube.com/@gio.azzarello" target="_blank" rel="noopener">youtube.com/@gio.azzarello</a> · the new banner, live now</p>
+</header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#audit">Audit</a><a href="#brand">Your lane</a><a href="#course">Crash course</a><a href="#think">Think Media</a><a href="#videos">Video calendar</a><a href="#shorts">Shorts ideas</a><a href="#repurpose">Repurposing</a><a href="#live">Live streaming</a><a href="#week">Weekly rhythm</a><a href="#todo">30-day checklist</a><a href="#numbers">Numbers</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="audit">
+  <h2>Where the channel stands</h2>
+  <p class="sub">Pulled from YouTube Studio on 29 Nov 2026.</p>
+  <div class="grid g3">
+    <div class="card"><div class="stat">43<small>subscribers. Most came from the 2021–22 woodworking and tool videos, so they signed up for something else.</small></div></div>
+    <div class="card"><div class="stat">112<small>times Ep. 1's thumbnail was shown in two days. 2 people clicked (1.8%). Too few to judge the thumbnail yet.</small></div></div>
+    <div class="card"><div class="stat">0<small>views from outside YouTube. Nobody has shared Ep. 1 yet. That's the fastest fix on this page.</small></div></div>
+    <div class="card"><div class="stat">8:48<small>average time watched on a 10:00 video, from the few people who did watch. The content holds people. The problem is getting people to it.</small></div></div>
+  </div>
+
+  <h3>What I changed on the channel today <span class="tag ok">done</span></h3>
+  <div class="grid g2">
+    <div class="card">
+      <ul>
+        <li><b>Banner</b>: "Building in Public": you, a Coronado Islands sunset from your own drone clip, "Two San Diego companies, built on camera" and the four pillars. Fits every screen size.</li>
+        <li><b>Channel description</b>: who you are, both companies, what the channel shows, "start with Ep. 1", and both websites. It was blank.</li>
+        <li><b>Links</b>: Instagram, Shift Vision Media, San Diego Landscape Remodeling (show under your name).</li>
+        <li><b>Watermark</b>: your face in a circle in the corner of every video. On a computer it works as a subscribe button.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <ul>
+        <li><b>Home tab</b>: Ep. 1 plays as the trailer for people who aren't subscribed, then the series playlist, Videos, Shorts, Faith and Posts.</li>
+        <li><b>Two new playlists</b>: "Building a Backyard Remodeling Company From Zero (Watch in Order)" (plays oldest first) and "Faith: Talks, Prayer &amp; Devotionals" (your two 2020 devotionals).</li>
+        <li><b>Ep. 1 end screen</b>: subscribe button + "most recent upload", which turns into Ep. 2 automatically when it's out. Ep. 1 is also in the series playlist now.</li>
+        <li><b>Settings</b>: country (US), search keywords, whole channel set to "not made for kids" (two old videos had comments switched off), and upload defaults: new uploads start private, People &amp; Blogs, English, with your links already in the description.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Left for you <span class="tag warn">your call</span></h3>
+  <ul>
+    <li><b>Business email</b> on the About page. I left it blank because it shows publicly. Add the one you want brand deals and clients to use.</li>
+    <li><b>The old draft</b> "DIY Modern Shoe Rack Bench" is a duplicate of a published video. Delete it or leave it; it's hidden either way.</li>
+    <li><b>A 60-second channel trailer</b>: who you are, what the series is, why subscribe. Until then Ep. 1 is the trailer.</li>
+    <li><b>Link the channel to Google Ads</b> (Settings → Channel → Advanced) if you ever want to promote an episode or retarget people who watched. No cost to link.</li>
+  </ul>
+</section>
+
+<section id="brand">
+  <h2>Your lane</h2>
+  <p class="sub">Think Media's personal-brand interview with Mark Manson comes down to one idea: <b>a point of view beats expertise.</b> Here's yours, as I read it. Change anything that isn't true.</p>
+  <div class="callout"><b>The hook nobody else has:</b> a marketing agency owner who started a contracting company to prove his own marketing works, and films every number along the way.</div>
+
+  <div class="grid g3">
+    <div class="card"><span class="tag gold">70%</span><h3>Business (long-form)</h3><p>The numbered series: deals, jobs, marketing tests, monthly numbers. This is what you get known for first.</p></div>
+    <div class="card"><span class="tag gold">15%</span><h3>Cars &amp; community</h3><p>Car shows, BNI members, Made to Serve, the people you meet. Mostly Shorts and lives, sometimes an episode.</p></div>
+    <div class="card"><span class="tag gold">15%</span><h3>Faith</h3><p>Woven into the business story, not a separate channel. Short devotionals, prayer before big days, a monthly faith live.</p></div>
+  </div>
+
+  <h3>Who you're talking to</h3>
+  <ol>
+    <li><b>Contractors and home-service owners</b>: Shift Vision Media's buyers. They watch "how did you get 5–8 estimates a week?" and hire you to build it for them.</li>
+    <li><b>Young San Diego entrepreneurs</b>: they watch the journey and share it. Your reach.</li>
+    <li><b>San Diego homeowners</b>: they watch builds and before/afters. SDLR's buyers.</li>
+  </ol>
+  <p>Manson's point: 1,000 of the right people beat a million scrollers. A channel with 2,000 subscribers who own contracting companies is worth more to you than 200,000 random viewers.</p>
+
+  <h3>Your one-page brand doc (draft)</h3>
+  <p>Manson keeps a written brand document. Here's a starting draft. Edit it until it sounds like you, then keep it next to every script.</p>
+  <div class="copy"><button type="button" data-copy>Copy</button>MISSION: Show what it really takes to build a business in San Diego, honestly, with faith, in public.
+
+1. Real numbers, always. Wins and losses. If saying it could cost me something, it's probably worth saying.
+2. Show the work, not the lifestyle. Jobs, contracts, spreadsheets, not rented cars.
+3. Faith is the foundation, not a sales pitch.
+4. Every episode teaches one thing a business owner can use on Monday.
+5. Bring people in: Mike, clients, crews, BNI members, car owners. Their story makes mine better.</div>
+  <p><b>Answer this one yourself:</b> "What do I believe about marketing or business that most contractors don't?" Your answer goes on the next 50 thumbnails.</p>
+</section>
+
+<section id="course">
+  <h2>YouTube crash course</h2>
+  <p class="sub">Twelve things that matter, in plain English. Everything else is detail.</p>
+  <div class="card">
+    <div class="lesson"><div class="num">1</div><div><h3>YouTube follows viewers, not subscribers</h3><p>It shows your thumbnail to a small group. If they click, keep watching and seem happy (likes, comments, coming back), it shows it to more people like them. Subscribers barely matter for reach. That's why Ep. 1 sat at 112 impressions: the test group was tiny and almost nobody had a reason to click yet.</p></div></div>
+    <div class="lesson"><div class="num">2</div><div><h3>Title and thumbnail first, then film</h3><p>Write the title and sketch the thumbnail before you shoot. If you can't make someone curious in 3 words and one picture, the video isn't ready. Keep your Mint style: one giant line, your face, one proof prop, the <i>EP. 0X · SAN DIEGO</i> stamps.</p></div></div>
+    <div class="lesson"><div class="num">3</div><div><h3>The first 30 seconds decide everything</h3><p>Say the payoff, show the proof, open a question. "We just signed a $100,000 contract. Six months ago this company didn't exist. Here's exactly how." No logo intro, no "hey guys, welcome back."</p></div></div>
+    <div class="lesson"><div class="num">4</div><div><h3>"How I", not "how to"</h3><p>Think Media's 17 Nov video makes this case: your story and your results beat generic tips. "How I got 5–8 estimates a week" beats "5 ways to get more leads."</p></div></div>
+    <div class="lesson"><div class="num">5</div><div><h3>Keep them watching</h3><p>Tell it as a story: where you were, what went wrong, what you did, what happened. Change something on screen every 20–40 seconds (B-roll, a zoom, a number on screen). Cut every pause. Add chapters.</p></div></div>
+    <div class="lesson"><div class="num">6</div><div><h3>A series beats one-offs</h3><p>Numbered episodes, one playlist, the end screen pointing to the next one. People binge a story. You already did this right with "Ep. 1".</p></div></div>
+    <div class="lesson"><div class="num">7</div><div><h3>Same day, every week</h3><p>One episode every Friday beats three one week and none for a month. Batch: film two episodes in one session when you can.</p></div></div>
+    <div class="lesson"><div class="num">8</div><div><h3>Shorts are the trailer, episodes are the movie</h3><p>People find you in Shorts and get to know you in long videos. Every Short links to its full episode (the "related video" setting when you upload a Short).</p></div></div>
+    <div class="lesson"><div class="num">9</div><div><h3>Share in the first hour</h3><p>YouTube has no data on a new channel yet. Your first viewers teach it who to show you to. Send every episode to the people who care: Instagram story, LinkedIn, BNI chapter, clients, Mike's network.</p></div></div>
+    <div class="lesson"><div class="num">10</div><div><h3>Reply to every comment</h3><p>Answer every comment in the first two hours, heart it, and pin a question to the top. Comments tell YouTube people care.</p></div></div>
+    <div class="lesson"><div class="num">11</div><div><h3>Ask for the business mid-video</h3><p>Think Media's 29 Oct video: name the viewer's problem in the title, and put your call to action around the halfway point, not only at the end. "If you run a contracting company and want this system built for you, the link is in the description."</p></div></div>
+    <div class="lesson"><div class="num">12</div><div><h3>Ignore views for the first 10 episodes</h3><p>Small channels start slow. Watch click rate, how long people stay, and subscribers per episode. Views follow once those are healthy (see <a href="#numbers">Numbers</a>).</p></div></div>
+  </div>
+</section>
+
+<section id="think">
+  <h2>What Think Media is teaching right now</h2>
+  <p class="sub">I couldn't confirm which video you saw. These are the recent ones that match "personal brand". If you meant a different one, send me the link.</p>
+  <div class="grid g2">
+    <div class="card">
+      <span class="tag gold">most likely</span>
+      <h3><a href="https://www.youtube.com/watch?v=mGETcxAvYRw" target="_blank" rel="noopener">The New Rules of Personal Branding (2027 Strategy)</a></h3>
+      <p class="sub">Think Media Podcast · Sean Cannell with Mark Manson · 27 Oct 2026 · 54 min</p>
+      <ul>
+        <li>Stop trying to be liked by everyone. A strong brand chooses who it's <i>not</i> for.</li>
+        <li>Write a brand document: a mission, ~5 principles, examples for each platform.</li>
+        <li>"Costly honesty": it only counts if saying it could cost you something.</li>
+        <li>Point of view beats expertise. Ask what you believe that most people don't.</li>
+        <li>Be known for one thing first, then widen slowly.</li>
+        <li>Raw, longer talking-head videos are working. Viewing is splitting into Shorts and long-form.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="tag">live</span>
+      <h3><a href="https://www.youtube.com/watch?v=Tmlf0RLKaVU" target="_blank" rel="noopener">Why Every Small YouTube Channel Should Start Live Streaming in 2027</a></h3>
+      <p class="sub">Think Media · 25 Nov 2026 · 12 min</p>
+      <ul>
+        <li>Live, unscripted video builds trust while feeds fill with AI content.</li>
+        <li>Easy setup: webcam, mic, browser. Start with ~30 minutes (15–20 of content + Q&amp;A).</li>
+        <li>The stream is the finished video; most of their live views come from the replay.</li>
+        <li>One 45-minute live becomes a ~20-minute video plus a stack of Shorts.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><a href="https://www.youtube.com/watch?v=i5bIhDNuT9Q" target="_blank" rel="noopener">This YouTube Strategy Is Stupidly Effective</a></h3>
+      <p class="sub">Think Media Podcast · 17 Nov 2026</p>
+      <p>Move from "how to" videos to "how I" videos built on your own story and results. That's exactly your series.</p>
+    </div>
+    <div class="card">
+      <h3><a href="https://www.youtube.com/watch?v=FRdgtvHjxOY" target="_blank" rel="noopener">Turn YouTube Into Paying Clients</a></h3>
+      <p class="sub">Think Media Podcast · 29 Oct 2026 · 17 min</p>
+      <p>Title with the customer's problem in their words, not your jargon. Put the call to action by the halfway mark.</p>
+      <h3><a href="https://www.youtube.com/watch?v=wvCEyy3odI8" target="_blank" rel="noopener">Before You Start a Christian YouTube Channel, Watch This</a></h3>
+      <p class="sub">Think Media Podcast · 5 Nov 2026 · I didn't review this one, but it's worth a watch for the faith pillar.</p>
+    </div>
+  </div>
+</section>
+
+<section id="videos">
+  <h2>The next 9 episodes</h2>
+  <p class="sub">One long video every Friday. Titles are working titles; keep them literally true. Thumbnail = your Mint style with the episode stamp.</p>
+  <div class="table"><table>
+    <thead><tr><th>Publish</th><th>Episode</th><th>Why it works</th><th>Footage</th></tr></thead>
+    <tbody>
+      <tr><td class="date">Fri 4 Dec</td><td><b>Ep. 2: How We Book 5–8 Backyard Estimates a Week</b></td><td>Pays off the Ep. 1 chapter everyone will ask about. Contractors are your SVM buyers.</td><td>Film talking head + yard sign, door hanger, fence banner B-roll</td></tr>
+      <tr><td class="date">Fri 11 Dec</td><td><b>Ep. 3: Our $11K Deck Build, Start to Finish</b></td><td>The job that paid for the marketing (from Ep. 1). A real build is the easiest watch.</td><td><span class="tag ok">on the drive</span> 26-10-25 SDLR Backyard Deck Build</td></tr>
+      <tr><td class="date">Fri 18 Dec</td><td><b>Ep. 4: 30 Days of Google Ads for a New Landscape Company</b></td><td>Real numbers (costly honesty). Contractors search for exactly this.</td><td>Screen recording of the Ads Live dashboard after 12 Dec</td></tr>
+      <tr><td class="date">Fri 25 Dec</td><td><i>No episode: Christmas</i></td><td>Post a short faith reflection instead.</td><td>—</td></tr>
+      <tr><td class="date">Fri 1 Jan</td><td><b>Ep. 5: Year One in Numbers</b></td><td>The money episode. Revenue, jobs, leads, what you'd never do again.</td><td>Talking head + graphics</td></tr>
+      <tr><td class="date">Fri 8 Jan</td><td><b>Ep. 6: How I Price a $100K Backyard</b></td><td>Homeowners and contractors both watch pricing videos. Shows off the Proposals app.</td><td>Screen recording (blur client names and addresses)</td></tr>
+      <tr><td class="date">Fri 15 Jan</td><td><b>Ep. 7: Asking Car Owners What They Do for a Living</b></td><td>Cars + people + business in one. Cars &amp; Coffee crowds in Rancho Santa Fe are SDLR's dream clients.</td><td>Film at a December/January car show</td></tr>
+      <tr><td class="date">Fri 22 Jan</td><td><b>Ep. 8: I Gave My Own Company the Marketing My Agency Sells</b></td><td>The core SVM case study. Call to action for contractors mid-video.</td><td>Talking head + SDLR screen recordings</td></tr>
+      <tr><td class="date">Fri 29 Jan</td><td><b>Ep. 9: January Numbers</b></td><td>Start a monthly report. Gives viewers a reason to come back every month.</td><td>Talking head + graphics</td></tr>
+    </tbody>
+  </table></div>
+  <h3>The backlog (when the moment comes)</h3>
+  <ul>
+    <li><b>Building the $100K La Jolla backyard</b>: a multi-part build once work starts (drone, Same Spot before/afters).</li>
+    <li><b>Starting a company with a partner</b>: sit down with Mike. How you split it, what you argue about.</li>
+    <li><b>What it actually cost to start SDLR</b>: every dollar before the first job.</li>
+    <li><b>Inside a 7AM networking meeting</b>: what BNI has brought in (only with real numbers).</li>
+    <li><b>We're throwing a career festival for kids</b>: Made to Serve, from idea to event day (spring 2027).</li>
+    <li><b>The yard sign test</b>: what signs, door hangers and fence banners brought in, using their own tracking numbers (once a couple of months of calls are in).</li>
+  </ul>
+</section>
+
+<section id="shorts">
+  <h2>Shorts ideas</h2>
+  <p class="sub">Three a week: two cut from the latest episode, one from your weekend (cars, faith, community). 20–60 seconds, hook in the first second, captions on.</p>
+  <div class="grid g3">
+    <div class="card"><h3>Business</h3><ul>
+      <li>"We signed a $100K backyard. Here's what's in it."</li>
+      <li>"The $11K deck that paid for all our marketing"</li>
+      <li>"Stop saying 'free estimate'" (why SDLR says "Book a consultation")</li>
+      <li>"Why our door hangers have their own phone number"</li>
+      <li>"3 things on contractor websites that lose leads"</li>
+      <li>"How I'd get my first 10 clients with $0"</li>
+      <li>"A day running two companies"</li>
+    </ul></div>
+    <div class="card"><h3>Cars &amp; community</h3><ul>
+      <li>Post <b>PORSCHE ART</b> now: it's finished, in <i>26-11-28 RSF CC/Final</i></li>
+      <li>"Asking a Porsche owner what they do for work"</li>
+      <li>"Best car at Rancho Santa Fe Cars &amp; Coffee"</li>
+      <li>"What happens at a 7AM BNI meeting"</li>
+      <li>"Meet a San Diego business owner" (one BNI member a week; they'll share it)</li>
+      <li>"We're building a career festival for kids"</li>
+    </ul></div>
+    <div class="card"><h3>Faith</h3><ul>
+      <li>Your morning God time before a workday (footage in <i>26-10-15 Gio:God Time</i>)</li>
+      <li>The verse you lean on before a big sales call (your words)</li>
+      <li>Praying before the first big job</li>
+      <li>"Why faith comes before my businesses"</li>
+      <li>One sentence from Sunday's sermon you're applying this week</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="repurpose">
+  <h2>Film once, post everywhere</h2>
+  <p class="sub">One episode turns into about 10 posts. None of the platforms penalise posting your own clips; Instagram does push down Reels that show another app's watermark, so always export clean files.</p>
+  <div class="card"><ol class="flow">
+    <li><b>Film the episode</b> (FX3 talking head + phone B-roll on jobs all week). Shoot a few lines straight to the vertical phone too.</li>
+    <li><b>Publish on YouTube Friday morning</b> with chapters, captions (.srt), end screen and the playlist.</li>
+    <li><b>Cut 3–5 vertical clips.</b> Start with YouTube Studio's free Clips tool (it picks moments, reframes to vertical, adds captions and links back to the episode). Your video-editor agent does the cleaner cuts.</li>
+    <li><b>Post each clip</b> as a YouTube Short (linked to the episode), Instagram Reel (collab with @shiftvisionmedia), TikTok and Facebook Reel.</li>
+    <li><b>LinkedIn</b>: upload one clip natively with a 5-line lesson. This is where contractors and business owners are.</li>
+    <li><b>Instagram carousel</b>: the thumbnail + the 5 lessons from the episode, one per slide.</li>
+    <li><b>Community post</b> on YouTube: a poll asking what the next episode should cover.</li>
+    <li><b>Schedule it</b> in the GoHighLevel Social Planner you already pay for (IG, Facebook, LinkedIn).</li>
+  </ol></div>
+
+  <h3>Platform rules (Nov 2026)</h3>
+  <div class="table"><table>
+    <thead><tr><th>Where</th><th>Shape</th><th>Length</th><th>Watch out</th></tr></thead>
+    <tbody>
+      <tr><td><b>YouTube</b></td><td>16:9</td><td>10–20 min</td><td>Chapters, end screen, series playlist every time</td></tr>
+      <tr><td><b>YouTube Shorts</b></td><td>9:16</td><td>Up to 3 min; 20–60s works best</td><td>Copyrighted music on Shorts over 1 min gets them blocked</td></tr>
+      <tr><td><b>Instagram Reels</b></td><td>9:16</td><td>90s–3 min reaches most</td><td>Reels over 3 min aren't shown to new people; no TikTok watermark</td></tr>
+      <tr><td><b>TikTok</b></td><td>9:16</td><td>30–90s</td><td>Reposts with no changes don't go to the For You feed</td></tr>
+      <tr><td><b>Facebook</b></td><td>9:16</td><td>Any (all videos are Reels now)</td><td>Same vertical cut as Instagram</td></tr>
+      <tr><td><b>LinkedIn</b></td><td>9:16 or 1:1</td><td>Up to 15 min; 60–90s best</td><td>Upload natively; lead with the lesson in text</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Tools (prices checked 29 Nov 2026)</h3>
+  <ul>
+    <li><b>YouTube Studio Clips</b>: free. Start here.</li>
+    <li><b>Your video-editor agent</b> (~/Projects/video-studio): free, already built, your taste rules.</li>
+    <li><b>GoHighLevel Social Planner</b>: already paying for it. Schedules IG, Facebook, LinkedIn.</li>
+    <li><b>Opus Clip</b>: $15/mo Starter, $29/mo Pro (adds a scheduler). Only if Studio Clips isn't enough.</li>
+    <li><b>Descript</b>: from $16/mo. Edit by editing the transcript. Optional.</li>
+  </ul>
+</section>
+
+<section id="live">
+  <h2>Live streaming</h2>
+  <div class="callout"><b>Verdict: yes, try it.</b> Every two weeks, 30–45 minutes, from the desk. Don't expect big live numbers. The value is cheap content (one live = a replay + 3–5 Shorts), real conversations with contractors who could hire SVM, and trust that edited videos can't buy.</div>
+
+  <div class="grid g2">
+    <div class="card"><h3>Can you go live today?</h3>
+      <ul>
+        <li><b>From the computer: yes.</b> Live streaming is already enabled on the channel (checked in Settings today). YouTube lists no subscriber minimum for webcam or streaming-software lives.</li>
+        <li><b>From your phone: at 50 subscribers.</b> You're at 43. Between 50 and 999, YouTube may cap how many can watch a phone live and keeps those replays private by default.</li>
+        <li><b>Co-streaming with a guest</b> (YouTube's Go Live Together) also needs 50 subscribers. StreamYard guests work now.</li>
+      </ul>
+    </div>
+    <div class="card"><h3>What the data says</h3>
+      <ul>
+        <li>A study of 404 channels (AIR Media-Tech, July 2026) found lives brought in about 3% of new subscribers for channels streaming once a month, and about 40% for channels streaming 8+ times a month. AIR sells streaming services, so take it as a direction, not a promise.</li>
+        <li>In the same data, live viewers turned into subscribers a little less often than regular video viewers.</li>
+        <li>YouTube now sends every live out in both wide and vertical. The vertical version shows in the Shorts feed to people who don't follow you. That's free discovery for a small channel.</li>
+        <li>Money from lives (Super Chat) needs 500 subscribers. It's not the point; leads for SDLR and SVM are.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Setup</h3>
+  <ul>
+    <li><b>Software: StreamYard</b>, free to start (puts their logo on screen). Runs in the browser, easy to bring on a guest like Mike or a BNI member. Upgrade to Essential ($18.99/mo, or $14.99 billed yearly) only after 4 lives, if you want to stream to Facebook and LinkedIn at the same time. Restream ($19/mo) and Riverside ($29/mo, Think Media's sponsor) do the same job; OBS is free but fiddlier.</li>
+    <li><b>Camera:</b> the FX3 over USB-C as a webcam (check the firmware supports USB streaming) or any 1080p webcam. <b>Mic:</b> your RØDE VideoMic NTG over USB-C, already your system mic. <b>Light:</b> one soft key light in front of you.</li>
+    <li><b>Schedule each live a week ahead</b> in YouTube Studio (Create → Go live → Schedule). It makes a watch page with a "notify me" button you can share.</li>
+  </ul>
+
+  <h3>Live calendar: every other Thursday, 6:30 PM PT</h3>
+  <div class="table"><table>
+    <thead><tr><th>Date</th><th>Live</th><th>Who it's for</th></tr></thead>
+    <tbody>
+      <tr><td class="date">Thu 10 Dec</td><td><b>Ask me anything: our first $100K backyard contract</b><br>Walk the Ep. 1 story, take questions.</td><td>Everyone (first live, keep it easy)</td></tr>
+      <tr><td class="date">Thu 17 Dec</td><td><b>Live website teardown for contractors</b><br>Viewers drop their site or Google profile in chat; you fix it live.</td><td>Contractors → SVM leads</td></tr>
+      <tr><td class="date">Wed 30 Dec</td><td><b>2026 in numbers + 2027 goals</b><br>Year one of SDLR, live, with questions.</td><td>Everyone</td></tr>
+      <tr><td class="date">Thu 14 Jan</td><td><b>What Google Ads did for a brand-new landscape company</b><br>Screen-share the dashboard.</td><td>Contractors</td></tr>
+      <tr><td class="date">Thu 28 Jan</td><td><b>Pricing a backyard, live</b><br>Build a proposal on screen from a sample job.</td><td>Homeowners + contractors</td></tr>
+      <tr><td class="date">Thu 11 Feb</td><td><b>Faith &amp; business: how I run my week</b><br>Take prayer requests at the end.</td><td>Faith community</td></tr>
+      <tr><td class="date">Thu 25 Feb</td><td><b>Building Made to Serve, live</b><br>Planning a kids' career festival; call for local businesses to join.</td><td>Community, BNI, parents</td></tr>
+      <tr><td class="date">Thu 11 Mar</td><td><b>Partner Q&amp;A with Mike</b><br>How two owners split a company.</td><td>Entrepreneurs</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>After 50 subscribers:</b> add phone lives when the moment's good: live from Cars &amp; Coffee on a Saturday morning, a walk-through of a job site (with the homeowner's OK).</p>
+
+  <h3>Every live, same shape (45 min)</h3>
+  <div class="card"><ol class="flow">
+    <li><b>0–2 min:</b> start talking straight away; say hi to people by name as they arrive.</li>
+    <li><b>2–5 min:</b> the promise: what they'll walk away with tonight.</li>
+    <li><b>5–25 min:</b> the content: three points, screen-share where you can.</li>
+    <li><b>25–40 min:</b> questions.</li>
+    <li><b>40–45 min:</b> the ask (latest episode, SVM or SDLR link) and the next live's date.</li>
+    <li><b>Next morning:</b> fix the replay's title and thumbnail, cut 3–5 Shorts with Studio Clips, post one clip to LinkedIn.</li>
+  </ol></div>
+</section>
+
+<section id="week">
+  <h2>A normal week</h2>
+  <p class="sub">About 6–8 hours, most of it batched.</p>
+  <div class="table"><table>
+    <thead><tr><th>Day</th><th>Job</th></tr></thead>
+    <tbody>
+      <tr><td class="date">Mon</td><td>Pick next Friday's episode. Write the title and sketch the thumbnail first. Post Short #1.</td></tr>
+      <tr><td class="date">Tue–Wed</td><td>Film the sit-down. Grab vertical phone B-roll on every job and meeting all week.</td></tr>
+      <tr><td class="date">Thu</td><td>Edit and finish the thumbnail. Every other Thursday: live at 6:30 PM.</td></tr>
+      <tr><td class="date">Fri</td><td>Episode goes out in the morning. Share it in the first hour. Reply to every comment.</td></tr>
+      <tr><td class="date">Sat–Sun</td><td>Car show or community event: film for Shorts. Church. Post Short #3. Schedule next week's posts.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="todo">
+  <h2>The next 30 days</h2>
+  <p class="sub">Tick them off; this page remembers on this device.</p>
+  <div class="card"><ul class="check" id="checklist">
+    <li><input type="checkbox" id="c0" checked><label for="c0"><span class="when">Sun 29 Nov</span> · Channel overhaul: banner, description, links, watermark, Home tab, playlists, settings, Ep. 1 end screen (done by Claude)</label></li>
+    <li><input type="checkbox" id="c1"><label for="c1"><span class="when">Mon 30 Nov</span> · Share Ep. 1 in four places: Instagram story, LinkedIn, Facebook, BNI chapter text</label></li>
+    <li><input type="checkbox" id="c2"><label for="c2"><span class="when">Mon 30 Nov</span> · Pin a comment on Ep. 1 (draft below)</label></li>
+    <li><input type="checkbox" id="c3"><label for="c3"><span class="when">Tue 1 Dec</span> · Post a community poll for Ep. 2 (draft below)</label></li>
+    <li><input type="checkbox" id="c4"><label for="c4"><span class="when">Tue 1 Dec</span> · Cut 3 Shorts from Ep. 1 with Studio Clips; post one a day, each linked to Ep. 1</label></li>
+    <li><input type="checkbox" id="c5"><label for="c5"><span class="when">Wed 2 Dec</span> · Post PORSCHE ART as a Short and a Reel</label></li>
+    <li><input type="checkbox" id="c6"><label for="c6"><span class="when">Thu 3 Dec</span> · Schedule Live #1 for Thu 10 Dec; share the watch-page link</label></li>
+    <li><input type="checkbox" id="c7"><label for="c7"><span class="when">Fri 4 Dec</span> · Publish Ep. 2</label></li>
+    <li><input type="checkbox" id="c8"><label for="c8"><span class="when">This week</span> · Add "YouTube" as a lead source in GoHighLevel (SDLR and SVM) so you know when the channel brings in a client</label></li>
+    <li><input type="checkbox" id="c9"><label for="c9"><span class="when">This week</span> · Edit the brand doc above until it's yours</label></li>
+    <li><input type="checkbox" id="c10"><label for="c10"><span class="when">Thu 10 Dec</span> · Live #1: Ask me anything</label></li>
+    <li><input type="checkbox" id="c11"><label for="c11"><span class="when">Fri 11 Dec</span> · Publish Ep. 3 (deck build)</label></li>
+    <li><input type="checkbox" id="c12"><label for="c12"><span class="when">By mid-Dec</span> · Reach 50 subscribers (unlocks phone lives)</label></li>
+    <li><input type="checkbox" id="c13"><label for="c13"><span class="when">By mid-Dec</span> · Record a 60-second channel trailer to replace Ep. 1 on the Home tab</label></li>
+    <li><input type="checkbox" id="c14"><label for="c14"><span class="when">Thu 17 Dec</span> · Live #2: contractor website teardown</label></li>
+    <li><input type="checkbox" id="c15"><label for="c15"><span class="when">Fri 18 Dec</span> · Publish Ep. 4 (30 days of Google Ads)</label></li>
+    <li><input type="checkbox" id="c16"><label for="c16"><span class="when">Any time</span> · Add a business email to the About page; delete the old shoe-rack draft</label></li>
+  </ul></div>
+
+  <h3>Ready to post (in your voice; edit freely)</h3>
+  <p><b>Pinned comment on Ep. 1</b></p>
+  <div class="copy"><button type="button" data-copy>Copy</button>Thanks for watching Ep. 1. What should Ep. 2 cover: how we book 5–8 estimates a week, or what it cost to start this company? Tell me below and I'll make it.</div>
+  <p><b>Community poll</b></p>
+  <div class="copy"><button type="button" data-copy>Copy</button>Ep. 2 drops Friday. Which one do you want first?
+• How we book 5–8 backyard estimates a week
+• What it really cost to start a landscape company
+• Building the $100K backyard</div>
+  <p><b>Instagram story / LinkedIn post for Ep. 1</b></p>
+  <div class="copy"><button type="button" data-copy>Copy</button>Six months ago San Diego Landscape Remodeling didn't exist. This week Mike and I signed our first $100,000 backyard.
+
+I'm filming the whole thing: the deals, the marketing, the numbers and the mistakes. Ep. 1 is up on YouTube (link in bio).</div>
+</section>
+
+<section id="numbers">
+  <h2>Numbers to watch</h2>
+  <p class="sub">Check once a week in Studio. Plain-English version of each.</p>
+  <div class="grid g2">
+    <div class="card"><h3>Click rate (CTR)</h3><p>Out of everyone shown the thumbnail, how many clicked. Aim for <b>4–8%</b> once a video has been shown 1,000+ times. Under 3% means change the thumbnail or title.</p></div>
+    <div class="card"><h3>How long people stay</h3><p>Average view duration as a percentage of the video. Aim for <b>40%+</b>. Look at the retention graph: the steepest drop is the part to cut next time.</p></div>
+    <div class="card"><h3>Subscribers per episode</h3><p>Shows which topics make people want more. Do more of whatever wins.</p></div>
+    <div class="card"><h3>Leads from YouTube</h3><p>The number that matters most. Count every SDLR or SVM lead that says they found you on YouTube (that's why the GoHighLevel source matters).</p></div>
+  </div>
+  <h3>90-day targets (to end of February)</h3>
+  <ul>
+    <li>12 episodes, about 35 Shorts, 6 lives</li>
+    <li>150 subscribers (it's a slow start; this is realistic, not a ceiling)</li>
+    <li>The first client who found you on YouTube</li>
+  </ul>
+  <p class="sub">On money from YouTube itself: ad revenue needs 1,000 subscribers plus watch hours, and from 1 Feb 2027 new applicants need 8,000 watch hours a year. Don't plan around it. The channel pays through SDLR and SVM clients.</p>
+</section>
+
+</main>
+
+<footer class="wrap">
+  Built 29 Nov 2026 from a live audit of YouTube Studio and research on Think Media's Oct–Nov 2026 videos, YouTube's help pages and platform announcements. Source copy lives in Drive: 02 Clients/gio/marketing/youtube/.
+</footer>
+
+<button class="theme" type="button" id="theme">Theme</button>
+
+<script>
+(function(){
+  var KEY='yt-playbook-checks';
+  var saved={};
+  try{ saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ saved={}; }
+  var boxes=document.querySelectorAll('#checklist input[type=checkbox]');
+  boxes.forEach(function(b){
+    if(Object.prototype.hasOwnProperty.call(saved,b.id)) b.checked=!!saved[b.id];
+    var li=b.closest('li'); if(li) li.classList.toggle('done',b.checked);
+    b.addEventListener('change',function(){
+      saved[b.id]=b.checked; if(li) li.classList.toggle('done',b.checked);
+      try{ localStorage.setItem(KEY,JSON.stringify(saved)); }catch(e){}
+    });
+  });
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var box=btn.parentElement.cloneNode(true); box.querySelector('button').remove();
+      var text=box.textContent.trim();
+      var done=function(){ btn.textContent='Copied'; setTimeout(function(){btn.textContent='Copy';},1500); };
+      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done,function(){}); }
+    });
+  });
+  var root=document.documentElement, tb=document.getElementById('theme');
+  try{ var t=localStorage.getItem('yt-playbook-theme'); if(t) root.setAttribute('data-theme',t); }catch(e){}
+  tb.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    var next=cur==='dark'?'light':'dark'; root.setAttribute('data-theme',next);
+    try{ localStorage.setItem('yt-playbook-theme',next); }catch(e){}
+  });
+})();
+</script>
+</body>
+</html>
