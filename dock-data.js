@@ -25,13 +25,15 @@
      g      designs only: the section it files under, so a business's designs group into print / online / brand
             (signs | handouts | apparel | wrap | online | brand; same keys as `cat` in designs.html)
      th     designs only: tile picture, an 800 x 600 JPG in design-thumbs/ (also used by the Design Gallery)
-     r      optional: role tabs it shows under on its business page, e.g. r:['admin'] (role ids in DOCK_ROLES below)
+     r      optional: role tabs it shows under on its business page, e.g. r:['admin'] (lands in that tab's "More" until placed)
 
-   ROLE TABS (DOCK_ROLES, below DOCK_CLIENTS): a business page can be split by the job someone is doing
-   (SDLR: Marketing / Estimator / Admin · Front desk). A tile shows under a role when its id is in that role's
-   `ids`, its kind is in the role's `kinds`, or its own `r` names the role. Order in `ids` = order on the tab.
-   Share a tab with #<business>/<role>, e.g. gios-hub.vercel.app/#sdlr/admin.
-   When something new is built for one of those jobs, add its id to that role's `ids` (or give it `r`).
+   ROLE TABS (DOCK_ROLES, below DOCK_CLIENTS): a business page split by the job someone is doing
+   (SDLR: Marketing / Estimator / Admin = front desk). Each role lists `groups` (sections, top to bottom); a group's
+   `ids` are tiles, and '@name' puts a box (a folder from `folders`) there instead. A box is one tile that opens
+   to what is inside it, so related things (all the video scripts) stay together. Designs file into boxes by `g`
+   on their own. Anything for a role that is not placed lands in a "More" section at the bottom, so nothing hides.
+   Share a tab with #<business>/<role> (gios-hub.vercel.app/#sdlr/admin), a box with #sdlr/marketing/video-scripts.
+   When something new is built for one of those jobs, add its id to the right group or box.
    ===================================================================== */
 
 window.DOCK_BIZ = [
@@ -48,31 +50,72 @@ window.DOCK_CLIENTS = [
   { id:'swo', n:'Starts With One Properties', short:'SWO', bg:'#000000', logo:'brand/swo-logo.png', mark:'brand/swo-mark.png', lw:'80%', lh:'62%' }
 ];
 
-/* Role tabs on a business page: who is using the hub right now. See the header for how a tile lands on a tab. */
+/* Role tabs on a business page: who is using the hub right now. See the header for how it works. */
 window.DOCK_ROLES = {
-  sdlr: [
-    { id:'marketing', n:'Marketing', i:'\u{1F4E3}', d:'Ads, social, SEO, video, print and the website',
-      who:'For whoever runs the ads, posts, website, video and print. Every design is here too.',
-      kinds:['design'],
-      ids:['sdlr-ads-live','sdlr-this-week','sdlr-fb-groups','sdlr-social','sdlr-bni','sdlr-seo','sdlr-geogrid','sdlr-page-one','sdlr-lead-map',
-           'sdlr-video-playbook','sdlr-video-system','sdlr-nc-ads','sdlr-ad-scripts','sdlr-vsl','youtube-playbook','same-spot','color-pipeline','video-studio','mediavault',
-           'site-sdlr',
-           'ghl','svm-highlevel','google-ads','sdlr-google-ads-spend','meta-ads','fb-leads','gsc','ga4','clarity','instagram','linkedin','bni-connect',
-           'sdlr-yard-sign-number','sdlr-door-hanger-number','magnific','freepik','capcut','gotprint','signs-com','qr-generator','featurable','answerthepublic','pagespeed',
-           'snapyt','snapsave','saveclip'] },
-    { id:'estimator', n:'Estimator', i:'\u{1F4D0}', d:'Site visits, estimates, proposals and job costs',
-      who:'For whoever walks the yard, prices the job and sends the proposal.',
-      ids:['sdlr-proposals','sdlr-estimator','sdlr-intake','sdlr-hq','same-spot','tally',
-           'site-sdlr',
-           'sdlr-leave-behind-kit','sdlr-business-card','sdlr-ecard',
-           'ghl','svm-highlevel','gcal','gdocs','magnific','freepik'] },
-    { id:'admin', n:'Admin', i:'\u{260E}\u{FE0F}', d:'Front desk: new leads, the first call, booking and the phones',
-      who:'For whoever answers the phone: what to do when a lead comes in, the first call script, booking the consultation and keeping the pipeline clean.',
-      ids:['sdlr-first-call','sdlr-hq','sdlr-lead-map','tally',
-           'site-sdlr',
-           'sdlr-ecard',
-           'ghl','svm-highlevel','fb-leads','gcal','gws-sdlr','gdocs','sdlr-yard-sign-number','sdlr-door-hanger-number','stripe'] }
-  ]
+  sdlr: {
+    /* Boxes: one tile on the page that opens to the things inside it (#sdlr/marketing/video-scripts).
+       ids = what is inside, parts = the same split into labelled sections, g = also every design with that g
+       (so new designs file themselves). everything:true also folds it on the Everything tab. */
+    folders: {
+      'video-scripts': { n:'Video scripts', i:'\u{1F4DC}', d:'Every script we film from, in one place: ads, trust videos and social posts', everything:true, parts:[
+        { n:'Ads', d:'Scripts for paid Facebook and Instagram video ads', ids:['sdlr-nc-ads','sdlr-ad-scripts'] },
+        { n:'Trust videos & VSL', d:'The longer videos that explain how we work', ids:['sdlr-video-system','sdlr-vsl'] },
+        { n:'Social posts', d:'Short videos for the feed, with a filming calendar and a teleprompter', ids:['sdlr-video-playbook'] } ] },
+      'shoot-edit':   { n:'Shoot & edit', i:'\u{1F3A5}', d:'Camera settings, the color look, quick edits and the logo animations', ids:['color-pipeline','capcut','sdlr-logo-animations'] },
+      'youtube':      { n:'YouTube', i:'\u{25B6}\u{FE0F}', d:'Gio’s channel: the playbook, channel art and thumbnails', ids:['youtube-playbook','youtube-channel-art','sdlr-youtube-thumbs'] },
+      'phone-lines':  { n:'Tracking phone lines', i:'\u{260E}\u{FE0F}', d:'The yard sign and door hanger numbers, so every call from print gets counted', ids:['sdlr-yard-sign-number','sdlr-door-hanger-number'] },
+      'seo-tools':    { n:'More SEO tools', i:'\u{1F50E}', d:'Heatmaps, speed checks, search ideas and the review widgets', ids:['clarity','pagespeed','answerthepublic','featurable'] },
+      'signs':        { n:'Signs & banners', i:'\u{1FAA7}', d:'Yard signs, metal signs and fence banners', g:'signs' },
+      'handouts':     { n:'Cards & handouts', i:'\u{1F4C7}', d:'Business cards, door hangers and the leave-behind kit', g:'handouts' },
+      'apparel':      { n:'Shirts & uniform', i:'\u{1F455}', d:'Work shirts, the uniform and the lifestyle tees', g:'apparel' },
+      'wrap':         { n:'Car wrap', i:'\u{1F697}', d:'The Model Y wrap and its site plan artwork', g:'wrap' },
+      'print-shops':  { n:'Print shops & QR codes', i:'\u{1F5A8}\u{FE0F}', d:'Where print gets ordered and where the QR codes are made', ids:['gotprint','signs-com','qr-generator'] },
+      'downloaders':  { n:'Video downloaders', i:'\u{2B07}\u{FE0F}', d:'Save a video from YouTube, Facebook or Instagram', ids:['snapyt','snapsave','saveclip'] },
+      'renders':      { n:'Concept renders', i:'\u{1F5BC}\u{FE0F}', d:'Make the homeowner’s concept render. Use the Magnific web app, where the unlimited plan applies', ids:['magnific','freepik'] },
+      'more-estimate':{ n:'More estimate tools', i:'\u{1F9EE}', d:'The site workup intake, the pricing page and the Command Center', ids:['sdlr-intake','sdlr-estimator','sdlr-hq'] }
+    },
+    /* How a tile reads on the role tabs, when it should read differently there (Everything keeps the original) */
+    as: {
+      'ghl':      { n:'GoHighLevel', u:'https://app.shiftvisionmedia.com/v2/location/CVZdDtC80vAZqJwSMWZc/dashboard', d:'SDLR’s leads, calls, texts, calendar and pipeline. On a phone, use the GoHighLevel app' },
+      'gws-sdlr': { n:'SDLR email', u:'https://mail.google.com', d:'The team inboxes on Google Workspace' },
+      'sdlr-hq':  { d:'The in-house CRM with the BidForge estimate builder' },
+      'sdlr-video-system': { n:'Trust Video Scripts', d:'The Process VSL and 8 more. Copy sends just the spoken words to the teleprompter' },
+      'sdlr-vsl': { n:'Trust Video Scripts (editable)', d:'The VSL and 8 scripts as a page you can edit, then copy to the teleprompter' },
+      'sdlr-video-playbook': { n:'Social Video Scripts', d:'20 short videos for the feed: read one, record it with the teleprompter, mark it filmed. Includes the 30-day filming calendar' },
+      'sdlr-nc-ads': { n:'North County Ad Scripts', d:'Front and back yard ad scripts, the best combinations, the test plan and a teleprompter' }
+    },
+    roles: [
+      { id:'marketing', n:'Marketing', i:'\u{1F4E3}', d:'Ads, social, SEO, video, print and the website',
+        who:'For whoever runs the ads, posts, website, video and print. Start at the top and work down.',
+        kinds:['design'],
+        as:{ 'ghl':{ d:'Feed posts get scheduled here, in the Social Planner. Leads and the pipeline live here too' } },
+        groups:[
+          { n:'Start here', start:true, d:'Day one: read the brand guide. After that, these two are the weekly job: post this week’s content, then share it in the Facebook groups.', ids:['sdlr-brand-guide','sdlr-this-week','sdlr-fb-groups'] },
+          { n:'Social media', d:'The 90-day posting plan and the accounts we post from.', ids:['sdlr-social','ghl','instagram','linkedin'] },
+          { n:'Video', d:'Every script is in one box. Open it, pick a script, film it from the teleprompter.', ids:['@video-scripts','@shoot-edit','@youtube'] },
+          { n:'Ads & leads', d:'How the Google and Facebook ads are doing, where to change them, and where each lead came from. The ad scripts are in Video.', ids:['sdlr-ads-live','google-ads','meta-ads','fb-leads','sdlr-lead-map','@phone-lines'] },
+          { n:'Website & SEO', d:'The website has one job: come up first on Google for pergolas and full backyard remodels.', ids:['site-sdlr','sdlr-page-one','sdlr-seo','gsc','ga4','@seo-tools'] },
+          { n:'Print & designs', d:'Each design opens on its final version, with the print files inside.', ids:['sdlr-gallery','@signs','@handouts','@apparel','@wrap','@print-shops','sdlr-design-wall'] },
+          { n:'Referrals & networking', d:'BNI, 1-to-1 meetings and the card people save to their phone.', ids:['sdlr-bni','bni-connect','sdlr-deck','sdlr-ecard'] },
+          { n:'Photos & images', d:'Before and after photos that line up, images and renders, and saving videos from social media.', ids:['same-spot','magnific','freepik','@downloaders'] }
+        ] },
+      { id:'estimator', n:'Estimator', i:'\u{1F4D0}', d:'Site visits, estimates, proposals and job costs',
+        who:'For whoever walks the yard, prices the job and sends the proposal.',
+        groups:[
+          { n:'Start here', start:true, d:'Every estimate is written in Proposals: type or talk the job, it writes it in the house style, and the client gets a link to accept, ask for changes or decline. Review it live with every decision maker. The lead and the booked visit are in GoHighLevel.', ids:['sdlr-proposals','ghl','gcal'] },
+          { n:'At the visit', d:'Take the before photos, show the work, and leave something behind.', ids:['same-spot','sdlr-leave-behind-kit','sdlr-business-card','sdlr-ecard','site-sdlr'] },
+          { n:'After the visit', d:'Concept renders, what the job really cost, and the other estimate tools.', ids:['@renders','tally','@more-estimate'] }
+        ] },
+      { id:'admin', n:'Admin', i:'\u{260E}\u{FE0F}', d:'Front desk: new leads, the first call, booking and the phones',
+        who:'For whoever answers the phone. Start with the First Call Guide.',
+        groups:[
+          { n:'Start here', start:true, d:'The guide covers every new lead, from the first five minutes to a booked consultation. GoHighLevel is where the leads, calls, texts and calendar live.', ids:['sdlr-first-call','ghl'] },
+          { n:'Leads & phones', d:'New Facebook leads, every lead on a map, and the tracking numbers.', ids:['fb-leads','sdlr-lead-map','sdlr-hq','@phone-lines'] },
+          { n:'Office', d:'Calendar, email, documents and receipts.', ids:['gcal','gws-sdlr','gdocs','tally'] },
+          { n:'Send to callers', d:'The website and the tap-to-save business card.', ids:['site-sdlr','sdlr-ecard'] }
+        ] }
+    ]
+  }
 };
 
 window.DOCK_ITEMS = [
@@ -95,7 +138,7 @@ window.DOCK_ITEMS = [
   { id:'sdlr-seo', n:'SEO Grid', d:'Local rank-tracking grid', u:'sdlr-seo-tracker.html', k:'app', b:['sdlr'], i:'📍', c:'#2e3e2c', ours:true, add:'2026-06-01' },
   { id:'sdlr-page-one', n:'Page One Plan', d:'The plan to rank #1 for pergolas and full backyard remodels', u:'sdlr-page-one-plan.html', k:'app', b:['sdlr'], i:'🥇', c:'#35472f', ours:true, add:'2026-09-23' },
   { id:'sdlr-video-playbook', n:'Video Playbook', d:'20 scripts, batch plan and a 30-day filming calendar', u:'sdlr-video-playbook.html', k:'app', b:['sdlr'], i:'🎬', c:'#4a3f2a', ours:true, add:'2026-07-15' },
-  { id:'sdlr-video-system', n:'Video System', d:'How SDLR video gets shot, cut and posted', u:'sdlr-video-system.html', k:'app', b:['sdlr'], i:'🎞️', c:'#4f442d', ours:true, add:'2026-09-13' },
+  { id:'sdlr-video-system', n:'Video System', d:'9 scripts in one place, The Process VSL and 8 more, with a Copy button that sends just the spoken words to the teleprompter', u:'sdlr-video-system.html', k:'app', b:['sdlr'], i:'🎞️', c:'#4f442d', ours:true, add:'2026-09-13' },
   { id:'sdlr-ad-scripts', n:'Founder-Led Ad Scripts', d:'Ad scripts Gio reads to camera', u:'sdlr-ad-scripts.html', k:'app', b:['sdlr'], i:'🎙️', c:'#544830', ours:true, add:'2026-08-27' },
   { id:'sdlr-nc-ads', n:'North County Ads', d:'Front and back yard ad scripts, best combos, test plan, teleprompter', u:'sdlr-north-county-ads.html', k:'app', b:['sdlr'], i:'🎯', c:'#5a4c33', ours:true, add:'2026-10-08' },
   { id:'sdlr-vsl', n:'Video Scripts', d:'VSL and 8 scripts, editable, copy to teleprompter', u:'https://claude.ai/code/artifact/aa8ea77b-b6d6-4a99-b8e2-3fb37fb799f1', k:'app', b:['sdlr'], i:'📜', c:'#5f5036', ours:true, add:'2026-10-01' },

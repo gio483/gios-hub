@@ -110,6 +110,27 @@
   .role.on{border-color:var(--rc);background:color-mix(in srgb,var(--rc) 22%,var(--card));box-shadow:inset 0 0 0 1px var(--rc)}
   .role.on .rt em{color:var(--text)}
   @media (max-width:1180px){ .roles{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  /* role sections + boxes */
+  .rolesec .sub{margin:-6px 0 14px}
+  .rolesec.start{background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:16px 16px 18px}
+  .rolesec.start .sec-h h3{color:var(--accent)}
+  .thumb.box{background:var(--card2);box-shadow:inset 0 0 0 1px var(--line2)}
+  .thumb > .minis{position:absolute;inset:9px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px}
+  .minis.n1{grid-template-columns:1fr;grid-template-rows:1fr}
+  .minis.n2{grid-template-rows:1fr}
+  .minis.n3 .mini:first-child{grid-row:span 2}
+  .minis .mini{border-radius:6px;background:var(--c,#2a2d33);display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;min-width:0;min-height:0;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  .minis .mini.pic img{width:100%;height:100%;object-fit:cover}
+  .minis .mini.lg img{width:42%;max-width:34px;height:auto;object-fit:contain}
+  .minis .mini img.bm{width:60%;height:auto}
+  .thumb > .cnt{top:auto;bottom:8px;left:auto;right:8px;background:rgba(0,0,0,.72);color:#fff;font-family:var(--mono);font-weight:500}
+  .card.fold .meta .nm .bi{font-style:normal;margin-right:6px}
+  .card.fold .meta .nm{white-space:normal}
+  @media (max-width:900px){ .price.open{display:none} .rolesec.start{padding:14px 12px 16px} }
+  .price.open{color:var(--accent)}
+  .card.fold:hover .thumb{transform:translateY(-3px);box-shadow:inset 0 0 0 1px var(--text),var(--shadow)}
+  .boxhead .crumb{display:inline-block;margin:0 0 12px;font-family:var(--cond);font-weight:600;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);text-decoration:none}
+  .boxhead .crumb:hover{color:var(--text)}
   .role-who{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:12px 0 0;color:var(--muted);font-size:13px}
   .role-who button{background:none;border:0;padding:0;cursor:pointer;font-family:var(--cond);font-weight:600;letter-spacing:.12em;font-size:13px;color:var(--accent);text-transform:uppercase}
   .role-who button:hover{color:var(--text)}
@@ -326,7 +347,7 @@
 </form></dialog>
 <div class="toast" id="toast"></div>
 
-<script src="dock-data.js?v=84"></script>
+<script src="dock-data.js?v=85"></script>
 <script>
 /* ============ STATE ============ */
 const BIZ = window.DOCK_BIZ, BASE = window.DOCK_ITEMS;
@@ -343,14 +364,50 @@ const PRINT_G = ['signs','handouts','apparel','wrap'];
 const JUMP = { app:'Apps', site:'Websites', design:'Designs', tool:'Tools & subs', util:'Utilities', course:'Courses' };
 // #sdlr/print style links: the part after the slash scrolls to that block of the business page
 const PARTS = { apps:'app', websites:'site', sites:'site', designs:'design', print:'design', online:'d-online', brand:'d-brand', tools:'tool', utilities:'util', courses:'course' };
-// role tabs (DOCK_ROLES in dock-data.js): #sdlr/admin opens a business page on one job's tools
+// role tabs (DOCK_ROLES in dock-data.js): #sdlr/admin opens a business page on one job's tools,
+// #sdlr/marketing/video-scripts opens one box on it
 const ROLES = window.DOCK_ROLES || {};
+const RB = biz => { const x = ROLES[biz]; if(!x) return { roles:[], folders:{}, as:{} };
+  return Array.isArray(x) ? { roles:x, folders:{}, as:{} } : Object.assign({ roles:[], folders:{}, as:{} }, x); };
 const ROLE_ALIAS = { mkt:'marketing', marketer:'marketing', estimating:'estimator', estimates:'estimator', estimate:'estimator', sales:'estimator',
   desk:'admin', 'front-desk':'admin', frontdesk:'admin', office:'admin', everything:'', all:'' };
-const roleOf = biz => (ROLES[biz]||[]).find(r => r.id === (ui.roles||{})[biz]) || null;
-const inRole = (r, it) => (r.ids||[]).includes(it.id) || (r.kinds||[]).includes(it.k) || (it.r||[]).includes(r.id);
-const roleOrder = r => { const at = Object.fromEntries((r.ids||[]).map((id,i)=>[id,i])); return (a,b) => (a.id in at ? at[a.id] : 1e3) - (b.id in at ? at[b.id] : 1e3); };
+const roleOf = biz => RB(biz).roles.find(r => r.id === (ui.roles||{})[biz]) || null;
 const bizHash = biz => '#'+biz + (roleOf(biz) ? '/'+roleOf(biz).id : '');
+let folder = '', backY = 0;          // the open box, and where the page was before it opened
+const fIds = f => f.parts ? f.parts.flatMap(p => p.ids||[]) : (f.ids||[]);
+/* A role tab laid out: its sections top to bottom, each a mix of tiles and boxes (see DOCK_ROLES) */
+function roleLayout(biz, role, every){
+  const rb = RB(biz), F = rb.folders || {}, by = Object.fromEntries(every.map(i => [i.id, i]));
+  const explicit = new Set();
+  (role.groups||[]).forEach(g => (g.ids||[]).forEach(x => x[0]==='@' ? fIds(F[x.slice(1)]||{}).forEach(id => explicit.add(id)) : explicit.add(x)));
+  const placed = new Set();
+  const take = id => { const it = by[id]; if(!it || placed.has(id)) return null; placed.add(id);
+    return Object.assign({}, it, (rb.as||{})[id], (role.as||{})[id]); };
+  const box = fid => {
+    const f = F[fid]; if(!f) return null;
+    const parts = (f.parts || [{ ids:f.ids||[] }]).map(p => ({ n:p.n, d:p.d, items:(p.ids||[]).map(take).filter(Boolean) }));
+    if(f.g) parts[parts.length-1].items.push(...every.filter(i => i.k==='design' && i.g===f.g && !explicit.has(i.id)).map(i => take(i.id)).filter(Boolean));
+    const items = parts.flatMap(p => p.items);
+    return items.length ? { folder:true, id:fid, n:f.n, i:f.i, d:f.d, parts:parts.filter(p => p.items.length), items, href:'#'+biz+'/'+role.id+'/'+fid } : null;
+  };
+  const groups = (role.groups||[]).map(g => ({ n:g.n, d:g.d, start:g.start,
+    entries:(g.ids||[]).map(x => x[0]==='@' ? box(x.slice(1)) : take(x)).filter(Boolean) })).filter(g => g.entries.length);
+  const rest = every.filter(i => !placed.has(i.id) && ((role.kinds||[]).includes(i.k) || (i.r||[]).includes(role.id))).map(i => take(i.id)).filter(Boolean);
+  if(rest.length) groups.push({ n:'More', d:'Added for this job, not sorted into a section yet.', entries:rest });
+  const boxes = Object.fromEntries(groups.flatMap(g => g.entries.filter(e => e.folder).map(e => [e.id, e])));
+  return { groups, boxes, count:placed.size };
+}
+/* On the Everything tab, a box marked everything:true folds its tiles into one */
+function everythingBoxes(biz, every){
+  const F = RB(biz).folders || {}, by = Object.fromEntries(every.map(i => [i.id, i])), out = {};
+  for(const [fid, f] of Object.entries(F)){
+    if(!f.everything) continue;
+    const parts = (f.parts || [{ ids:f.ids||[] }]).map(p => ({ n:p.n, d:p.d, items:(p.ids||[]).map(id => by[id]).filter(Boolean) })).filter(p => p.items.length);
+    const items = parts.flatMap(p => p.items);
+    if(items.length > 1) out[fid] = { folder:true, id:fid, n:f.n, i:f.i, d:f.d, parts, items, href:'#'+biz+'/everything/'+fid };
+  }
+  return out;
+}
 
 let store = read(LS, {});           // synced: it:<id> = edits/additions, op:<id> = open counts
 let ui = Object.assign({ view:'used', layout:'grid', theme:'dark', closed:{ recent:true, added:true }, biz:'', roles:{} }, read(LS_UI, {}));
@@ -466,6 +523,7 @@ const STATUS = { live:'Live', preview:'Preview', local:'On the Mac', building:'B
 const PEN = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>';
 const bizTags = it => (it.b||[]).filter(b=>BIZMAP[b]).map(b => `<span style="color:${BIZMAP[b].c}">${BIZMAP[b].short}</span>`).join('');
 function card(it){
+  if(it.folder) return boxCard(it);
   return `<a class="card" ${linkAttrs(it)}>
     <div class="thumb ${it.th ? 'pic' : branded(it) ? 'co' : it.ours && !it.dom ? 'ours' : ''} ${!it.th && !branded(it) && isLight(it.c)?'light':''}" style="--c:${esc(tileColor(it))};${vary(it.id)}">
       ${it.th ? `<img class="shot" src="${esc(it.th)}" alt="" loading="lazy">` : art(it)}
@@ -475,19 +533,32 @@ function card(it){
       <span class="bar">${(it.b||[]).filter(b=>BIZMAP[b]).map(b=>`<span style="background:${BIZMAP[b].c}"></span>`).join('')}</span>
       <button class="edit" data-edit="${esc(it.id)}" aria-label="Edit ${esc(it.n)}">${PEN}</button>
     </div>
-    <div class="meta"><span class="nm">${esc(it.n)}</span>${priceLabel(it)}</div>
+    <div class="meta"><span class="nm">${esc(it.n)}</span>${noPrice ? '' : priceLabel(it)}</div>
     <p class="desc">${esc(it.d)}</p>
-    <div class="tags">${bizTags(it)}</div>
+    ${noPrice ? '' : `<div class="tags">${bizTags(it)}</div>`}
   </a>`;
 }
 function row(it){
+  if(it.folder) return `<a class="row" href="${esc(it.href)}"><span class="ri" style="--c:var(--card2)">${esc(it.i||'\u{1F4C1}')}</span><span style="min-width:0"><div class="rn">${esc(it.n)}</div><div class="rd">${esc(it.d||'')}</div></span><span class="tags"></span><span class="rk">Box</span><span class="rp"><span class="price">${it.items.length} inside</span></span><span></span></a>`;
   return `<a class="row" ${linkAttrs(it)}>
     <span class="ri" style="--c:${esc(tileColor(it))}">${art(it, true)}</span>
     <span style="min-width:0"><div class="rn">${esc(it.n)}</div><div class="rd">${esc(it.d)}</div></span>
     <span class="tags">${bizTags(it)}</span>
     <span class="rk">${({app:'App',site:'Site',tool:'Tool',util:'Utility',course:'Course',design:'Design'})[it.k]||''}</span>
-    <span class="rp">${priceLabel(it) || (it.s ? `<span class="price">${STATUS[it.s]}</span>` : '')}</span>
+    <span class="rp">${(noPrice ? '' : priceLabel(it)) || (it.s ? `<span class="price">${STATUS[it.s]}</span>` : '')}</span>
     <button class="flat-edit" data-edit="${esc(it.id)}" aria-label="Edit ${esc(it.n)}">${PEN}</button>
+  </a>`;
+}
+let noPrice = false;   // role tabs leave prices off: they're for the people doing the job, Money is for Gio
+const miniArt = it => it.th ? `<span class="mini pic"><img src="${esc(it.th)}" alt="" loading="lazy"></span>`
+  : `<span class="mini ${it.dom && !(it.ours && it.i) ? 'lg' : ''}" style="--c:${esc(tileColor(it))}">${it.ours && it.i ? esc(it.i) : art(it, true)}</span>`;
+function boxCard(e){
+  const n = e.items.length;
+  return `<a class="card fold" href="${esc(e.href)}">
+    <div class="thumb box"><span class="minis n${Math.min(4,n)}">${e.items.slice(0,4).map(miniArt).join('')}</span>
+      <span class="pill cnt">${n} inside</span></div>
+    <div class="meta"><span class="nm">${e.i ? `<i class="bi">${esc(e.i)}</i>` : ''}${esc(e.n)}</span><span class="price open">Open \u2192</span></div>
+    <p class="desc">${esc(e.d||'')}</p>
   </a>`;
 }
 const collection = list => !list.length ? `<div class="empty">Nothing here yet.</div>`
@@ -567,23 +638,55 @@ function viewHTML(all){
       + section('added', 'Recently added', added, { toggle:true, right:`${added.length}` });
   }
   if(BIZMAP[v]){
-    const b = BIZMAP[v], roles = ROLES[v] || [], role = roleOf(v);
+    const b = BIZMAP[v], roles = RB(v).roles, role = roleOf(v);
     const every = all.filter(i => (i.b||[]).includes(v));
-    const mine = role ? every.filter(i => inRole(role, i)).sort(roleOrder(role)) : every;
+    const lay = role ? roleLayout(v, role, every) : null;
+    const mine = role ? [] : every;
     const burn = mine.reduce((s,i) => s + perMonth(i.p) / Math.max(1,(i.b||[]).length), 0);
     const unknown = mine.filter(needsPrice).length;
     const tabs = !roles.length ? '' : `<div class="roles-k">Who\u2019s using the hub?</div>
       <div class="roles" role="tablist">${[{ id:'', n:'Everything', i:'\u{1F5C2}\u{FE0F}', d:'Every app, design and tool' }, ...roles].map(r => {
-        const on = (role ? role.id : '') === r.id, n = r.id ? every.filter(i => inRole(r, i)).length : every.length;
+        const on = (role ? role.id : '') === r.id, n = r.id ? roleLayout(v, r, every).count : every.length;
         return `<button class="role ${on?'on':''}" role="tab" aria-selected="${on}" data-role="${esc(r.id)}" style="--rc:${b.c}">
           <span class="rt"><i>${r.i||''}</i><b>${esc(r.n)}</b><em>${n}</em></span><small>${esc(r.d||'')}</small></button>`; }).join('')}</div>
-      ${role ? `<p class="role-who"><span>${esc(role.who||role.d||'')}</span><button data-copyrole="${esc(v+'/'+role.id)}">Copy link to this tab</button></p>` : ''}`;
-    let html = `<section class="sec"><div class="sec-h"><h2 style="color:${b.c}">${esc(b.n)}</h2><span class="right">${role ? esc(role.n)+' \u00b7 ' : ''}${mine.length} links</span></div>
+      ${role && !folder ? `<p class="role-who"><span>${esc(role.who||role.d||'')}</span><button data-copyrole="${esc(v+'/'+role.id)}">Copy link to this tab</button></p>` : ''}`;
+    let html = `<section class="sec"><div class="sec-h"><h2 style="color:${b.c}">${esc(b.n)}</h2><span class="right">${role ? esc(role.n)+' \u00b7 '+lay.count : mine.length} links</span></div>
       ${role ? '' : `<p class="sub">Known tool costs: <b style="color:var(--text)">${money(burn)}/mo</b>${unknown ? ` · <a href="#money" data-view="money" style="color:var(--warn)">${unknown} still need a price</a>` : ''}</p>`}${tabs}</section>`;
+    // an open box: its tiles, split into its parts
+    const boxes = role ? lay.boxes : everythingBoxes(v, every), open = folder && boxes[folder];
+    if(open){
+      noPrice = !!role;
+      const back = role ? '#'+v+'/'+role.id : '#'+v+'/everything', backName = role ? role.n : 'Everything';
+      let out = html + `<section class="sec boxhead"><a class="crumb" href="${esc(back)}">\u2190 Back to ${esc(backName)}</a>
+        <div class="sec-h"><h2>${open.i ? esc(open.i)+' ' : ''}${esc(open.n)}</h2><span class="right">${open.items.length} inside</span></div>
+        <p class="sub" style="margin:0">${esc(open.d||'')}</p></section>`;
+      open.parts.forEach((p, i) => { out += `<section class="sec" id="sec-${v}-box-${i}">${p.n ? `<div class="sec-h"><h3>${esc(p.n)}</h3><span class="right">${p.items.length}</span></div>${p.d ? `<p class="sub">${esc(p.d)}</p>` : ''}` : ''}${collection(p.items)}</section>`; });
+      noPrice = false;
+      return out;
+    }
     const jumps = []; let body = '';
+    // a role tab: sections by the job, top to bottom
+    if(role){
+      noPrice = true;
+      lay.groups.forEach((g, i) => {
+        const id = v+'-g-'+i;
+        body += `<section class="sec rolesec ${g.start ? 'start' : ''}" id="sec-${id}"><div class="sec-h"><h3>${esc(g.n)}</h3><span class="right">${g.entries.length}</span></div>
+          ${g.d ? `<p class="sub">${esc(g.d)}</p>` : ''}${collection(g.entries)}</section>`;
+        jumps.push([id, g.n, g.entries.length]);
+      });
+      noPrice = false;
+      if(jumps.length > 1) html += `<div class="chips jump">${jumps.map(([id,label]) => `<button class="chip" data-jump="${esc(id)}">${esc(label)}</button>`).join('')}</div>`;
+      return html + body;
+    }
     for(const k of KIND_ORDER){
-      const list = mine.filter(i => i.k===k);
+      let list = mine.filter(i => i.k===k);
       if(!list.length) continue;
+      // fold a box's tiles into one when they all sit in this section (the video scripts)
+      for(const e of Object.values(boxes)){
+        if(!e.items.every(it => list.includes(it))) continue;
+        const at = list.indexOf(e.items[0]);
+        list = list.filter(it => !e.items.includes(it)); list.splice(Math.min(at, list.length), 0, e);
+      }
       if(k==='tool') list.sort(sortTools);
       if(k==='design' && list.some(i => i.g)){
         // designs sorted the same way as the business's Design Gallery: print material, online, brand
@@ -686,7 +789,7 @@ function render(){
 /* ============ ACTIONS ============ */
 function go(view){
   if(view==='add'){ closeSide(); openEditor(); return; }
-  ui.view = view; q = ''; qEl.value = '';
+  ui.view = view; q = ''; qEl.value = ''; folder = '';
   write(LS_UI, ui);
   history.replaceState(null, '', view==='used' ? location.pathname : BIZMAP[view] ? bizHash(view) : '#'+view);
   closeSide(); render(); window.scrollTo(0,0);
@@ -767,7 +870,7 @@ document.addEventListener('click', e => {
   if(jp){ jumpTo(jp.dataset.jump); return; }
   const rl = e.target.closest('[data-role]');
   if(rl && BIZMAP[ui.view]){
-    ui.roles[ui.view] = rl.dataset.role; write(LS_UI, ui);
+    ui.roles[ui.view] = rl.dataset.role; write(LS_UI, ui); folder = '';
     history.replaceState(null, '', bizHash(ui.view));
     render(); return;
   }
@@ -828,11 +931,12 @@ scrim.onclick = closeSide;
 /* old hub links (#sdlr, #ksh, #personal …) still land on the right bucket */
 let pendingJump = '';
 function route(){
-  const [h, part] = location.hash.replace('#','').split('/');
+  const [h, part, sub] = location.hash.replace('#','').split('/');
   const v = ({ tools:'tool', sites:'site', websites:'site', designs:'design', courses:'course' })[h] || h;
   if(v && (BIZMAP[v] || KINDS[v] || ['used','ours','all','money'].includes(v))) ui.view = v;
   const p = (part||'').toLowerCase(), rid = p in ROLE_ALIAS ? ROLE_ALIAS[p] : p;
-  if(BIZMAP[v] && part != null && (rid === '' || (ROLES[v]||[]).some(r => r.id === rid))){ ui.roles[v] = rid; write(LS_UI, ui); }
+  if(BIZMAP[v] && part != null && (rid === '' || RB(v).roles.some(r => r.id === rid))){ ui.roles[v] = rid; write(LS_UI, ui); }
+  folder = BIZMAP[v] && sub ? sub : '';
   pendingJump = BIZMAP[v] && PARTS[part] ? v+'-'+PARTS[part] : '';
 }
 function landed(){
@@ -842,7 +946,13 @@ function landed(){
   setTimeout(hop, 60); setTimeout(hop, 700);
   if(document.readyState !== 'complete') window.addEventListener('load', hop, { once:true });
 }
-window.addEventListener('hashchange', () => { route(); render(); landed(); });
+window.addEventListener('hashchange', () => {
+  const was = folder, y = window.scrollY;
+  route(); render();
+  if(folder && folder !== was){ if(!was) backY = y; window.scrollTo(0, 0); }       // opened a box: start at its top
+  else if(!folder && was) window.scrollTo(0, backY);                              // closed it: back where you were
+  landed();
+});
 route(); render(); landed(); pull();
 document.addEventListener('visibilitychange', () => { if(!document.hidden) pull(); });
 </script>
