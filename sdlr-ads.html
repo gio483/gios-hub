@@ -81,7 +81,8 @@
 
 <script>
 (function () {
-  var API = '/api/lifeos?ns=sdlrads';
+  // Data lives on Cloudflare since 2026-11-30 (the hub's free Vercel Blob allowance ran out).
+  var API = 'https://sdlr-ads-feed.shiftvisionphotos.workers.dev/?ns=sdlrads';
   var KEY_STORE = 'sdlrAdsKey';
   var app = document.getElementById('app');
   var state = { data: null, period: 'month' };

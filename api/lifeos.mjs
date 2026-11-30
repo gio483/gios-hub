@@ -19,6 +19,9 @@ async function readBlob(p) {
 
 
 // --- SDLR Google Ads live dashboard (added 2026-11-12) -------------------
+// RETIRED 2026-11-30: the feed moved to the Cloudflare Worker sdlr-ads-feed
+// (~/Projects/sdlr-ads-feed) after hourly put+list calls helped use up the
+// Hobby Blob allowance (2,000 advanced ops / 30 days). Kept only as a fallback.
 // Written hourly by a Google Ads Script inside the SDLR Ads account; read by
 // sdlr-ads.html. Both directions need a key in the x-key header; only the
 // SHA-256 hashes live here because this repo is public.
