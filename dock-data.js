@@ -59,7 +59,7 @@ window.DOCK_ROLES = {
     folders: {
       'video-scripts': { n:'Video scripts', i:'\u{1F4DC}', d:'Every script we film from, in one place: ads, trust videos and social posts', everything:true, parts:[
         { n:'Ads', d:'Scripts for paid Facebook and Instagram video ads', ids:['sdlr-nc-ads','sdlr-ad-scripts'] },
-        { n:'Trust videos & VSL', d:'The longer videos that explain how we work', ids:['sdlr-video-system','sdlr-vsl'] },
+        { n:'Trust videos & VSL', d:'The longer videos that explain how we work', ids:['sdlr-video-system'] },
         { n:'Social posts', d:'Short videos for the feed, with a filming calendar and a teleprompter', ids:['sdlr-video-playbook'] } ] },
       'shoot-edit':   { n:'Shoot & edit', i:'\u{1F3A5}', d:'Camera settings, the color look, quick edits and the logo animations', ids:['color-pipeline','capcut','sdlr-logo-animations'] },
       'youtube':      { n:'YouTube', i:'\u{25B6}\u{FE0F}', d:'Gio’s channel: the playbook, channel art and thumbnails', ids:['youtube-playbook','youtube-channel-art','sdlr-youtube-thumbs'] },
@@ -80,7 +80,6 @@ window.DOCK_ROLES = {
       'gws-sdlr': { n:'SDLR email', u:'https://mail.google.com', d:'The team inboxes on Google Workspace' },
       'sdlr-hq':  { d:'The in-house CRM with the BidForge estimate builder' },
       'sdlr-video-system': { n:'Trust Video Scripts', d:'The Process VSL and 8 more. Copy sends just the spoken words to the teleprompter' },
-      'sdlr-vsl': { n:'Trust Video Scripts (editable)', d:'The VSL and 8 scripts as a page you can edit, then copy to the teleprompter' },
       'sdlr-video-playbook': { n:'Social Video Scripts', d:'20 short videos for the feed: read one, record it with the teleprompter, mark it filmed. Includes the 30-day filming calendar' },
       'sdlr-nc-ads': { n:'North County Ad Scripts', d:'Front and back yard ad scripts, the best combinations, the test plan and a teleprompter' }
     },
@@ -141,7 +140,6 @@ window.DOCK_ITEMS = [
   { id:'sdlr-video-system', n:'Video System', d:'9 scripts in one place, The Process VSL and 8 more, with a Copy button that sends just the spoken words to the teleprompter', u:'sdlr-video-system.html', k:'app', b:['sdlr'], i:'🎞️', c:'#4f442d', ours:true, add:'2026-09-13' },
   { id:'sdlr-ad-scripts', n:'Founder-Led Ad Scripts', d:'Ad scripts Gio reads to camera', u:'sdlr-ad-scripts.html', k:'app', b:['sdlr'], i:'🎙️', c:'#544830', ours:true, add:'2026-08-27' },
   { id:'sdlr-nc-ads', n:'North County Ads', d:'Front and back yard ad scripts, best combos, test plan, teleprompter', u:'sdlr-north-county-ads.html', k:'app', b:['sdlr'], i:'🎯', c:'#5a4c33', ours:true, add:'2026-10-08' },
-  { id:'sdlr-vsl', n:'Video Scripts', d:'VSL and 8 scripts, editable, copy to teleprompter', u:'https://claude.ai/code/artifact/aa8ea77b-b6d6-4a99-b8e2-3fb37fb799f1', k:'app', b:['sdlr'], i:'📜', c:'#5f5036', ours:true, add:'2026-10-01' },
 
   /* ---------------- SDLR · designs ----------------
      g = the section it files under (same keys as the Design Gallery: signs | handouts | apparel | wrap | online | brand)
