@@ -1,6 +1,12 @@
 {
   "weeks": [
     {
+      "label": "Week of Jan 25 – Jan 29, 2027 · The Still Water",
+      "folder": "week-2027-01-25",
+      "manifest": "sdlr-content/week-2027-01-25/manifest.json",
+      "generated": "2026-11-29"
+    },
+    {
       "label": "Week of Jan 18 – Jan 22, 2027 · Process Carousel · The Green Weeks",
       "folder": "week-2027-01-18",
       "manifest": "sdlr-content/week-2027-01-18/manifest.json",
