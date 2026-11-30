@@ -25,6 +25,13 @@
      g      designs only: the section it files under, so a business's designs group into print / online / brand
             (signs | handouts | apparel | wrap | online | brand; same keys as `cat` in designs.html)
      th     designs only: tile picture, an 800 x 600 JPG in design-thumbs/ (also used by the Design Gallery)
+     r      optional: role tabs it shows under on its business page, e.g. r:['admin'] (role ids in DOCK_ROLES below)
+
+   ROLE TABS (DOCK_ROLES, below DOCK_CLIENTS): a business page can be split by the job someone is doing
+   (SDLR: Marketing / Estimator / Admin · Front desk). A tile shows under a role when its id is in that role's
+   `ids`, its kind is in the role's `kinds`, or its own `r` names the role. Order in `ids` = order on the tab.
+   Share a tab with #<business>/<role>, e.g. gios-hub.vercel.app/#sdlr/admin.
+   When something new is built for one of those jobs, add its id to that role's `ids` (or give it `r`).
    ===================================================================== */
 
 window.DOCK_BIZ = [
@@ -41,8 +48,36 @@ window.DOCK_CLIENTS = [
   { id:'swo', n:'Starts With One Properties', short:'SWO', bg:'#000000', logo:'brand/swo-logo.png', mark:'brand/swo-mark.png', lw:'80%', lh:'62%' }
 ];
 
+/* Role tabs on a business page: who is using the hub right now. See the header for how a tile lands on a tab. */
+window.DOCK_ROLES = {
+  sdlr: [
+    { id:'marketing', n:'Marketing', i:'\u{1F4E3}', d:'Ads, social, SEO, video, print and the website',
+      who:'For whoever runs the ads, posts, website, video and print. Every design is here too.',
+      kinds:['design'],
+      ids:['sdlr-ads-live','sdlr-this-week','sdlr-fb-groups','sdlr-social','sdlr-bni','sdlr-seo','sdlr-geogrid','sdlr-page-one','sdlr-lead-map',
+           'sdlr-video-playbook','sdlr-video-system','sdlr-nc-ads','sdlr-ad-scripts','sdlr-vsl','youtube-playbook','same-spot','color-pipeline','video-studio','mediavault',
+           'site-sdlr',
+           'ghl','svm-highlevel','google-ads','sdlr-google-ads-spend','meta-ads','fb-leads','gsc','ga4','clarity','instagram','linkedin','bni-connect',
+           'sdlr-yard-sign-number','sdlr-door-hanger-number','magnific','freepik','capcut','gotprint','signs-com','qr-generator','featurable','answerthepublic','pagespeed',
+           'snapyt','snapsave','saveclip'] },
+    { id:'estimator', n:'Estimator', i:'\u{1F4D0}', d:'Site visits, estimates, proposals and job costs',
+      who:'For whoever walks the yard, prices the job and sends the proposal.',
+      ids:['sdlr-proposals','sdlr-estimator','sdlr-intake','sdlr-hq','same-spot','tally',
+           'site-sdlr',
+           'sdlr-leave-behind-kit','sdlr-business-card','sdlr-ecard',
+           'ghl','svm-highlevel','gcal','gdocs','magnific','freepik'] },
+    { id:'admin', n:'Admin', i:'\u{260E}\u{FE0F}', d:'Front desk: new leads, the first call, booking and the phones',
+      who:'For whoever answers the phone: what to do when a lead comes in, the first call script, booking the consultation and keeping the pipeline clean.',
+      ids:['sdlr-first-call','sdlr-hq','sdlr-lead-map','tally',
+           'site-sdlr',
+           'sdlr-ecard',
+           'ghl','svm-highlevel','fb-leads','gcal','gws-sdlr','gdocs','sdlr-yard-sign-number','sdlr-door-hanger-number','stripe'] }
+  ]
+};
+
 window.DOCK_ITEMS = [
   /* ---------------- SDLR · our apps ---------------- */
+  { id:'sdlr-first-call', n:'First Call Guide', d:'Front desk: what to do the minute a lead comes in, the first call script word for word, booking the consultation, what to log after, which phone line is which and quick answers for callers', u:'sdlr-first-call.html', k:'app', b:['sdlr'], i:'\u{260E}\u{FE0F}', c:'#2E382B', ours:true, s:'live', p:'free', add:'2026-11-30' },
   { id:'sdlr-ads-live', n:'Ads Live', d:'Live Google Ads numbers for SDLR: spend, clicks, leads, cost per lead, what people searched and ad approvals. Updates every hour; passcode protected', u:'sdlr-ads.html', k:'app', b:['sdlr'], i:'\u{1F4C8}', c:'#2f3d2a', ours:true, s:'live', p:'free', add:'2026-11-12' },
   { id:'sdlr-hq', n:'Command Center', d:'CRM, inbox, follow-ups, BidForge estimates. The GoHighLevel replacement', u:'https://sdlr-hq.vercel.app', k:'app', b:['sdlr'], i:'🏛️', c:'#2f3a22', ours:true, s:'live', add:'2026-09-28' },
   { id:'swo-ledger', n:'One Ledger', d:'Starts With One Properties: every investment property\u2019s money in one place \u2014 rent, mortgages, insurance, contractor payments, receipts, ARV history and profit per deal. Live and shared across every phone and computer; each person signs in with their name + PIN', u:'https://swo-ledger.shiftvisionphotos.workers.dev', k:'app', b:['svm'], cl:'swo', i:'\u{1F3E0}', c:'#b8923d', ours:true, s:'live', p:'free', add:'2026-11-14', note:'Client app for Starts With One (SVM client). Cloudflare Worker + D1; source ~/Projects/swo-ledger, repo gio483/swo-ledger' },

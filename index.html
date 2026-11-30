@@ -96,6 +96,24 @@
   .sec-h .right a.golink{font-family:var(--cond);font-weight:600;letter-spacing:.12em;font-size:13px;color:var(--accent);text-decoration:none;text-transform:uppercase}
   .sec-h .right a.golink:hover{color:var(--text)}
 
+  /* ---------- role tabs (a business page split by the job someone is doing) ---------- */
+  .roles-k{margin:18px 0 8px;font-family:var(--cond);font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .role{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;cursor:pointer;min-width:0;
+    background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:11px 13px 12px;transition:border-color .15s,background .15s}
+  .role:hover{border-color:var(--text)}
+  .role .rt{display:flex;align-items:center;gap:8px;width:100%}
+  .role .rt i{font-style:normal;font-size:18px;line-height:1}
+  .role .rt b{flex:1;min-width:0;font-family:var(--cond);font-weight:700;font-size:19px;letter-spacing:.06em;text-transform:uppercase;line-height:1.05;overflow-wrap:anywhere}
+  .role .rt em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--faint)}
+  .role small{color:var(--muted);font-size:12px;line-height:1.35}
+  .role.on{border-color:var(--rc);background:color-mix(in srgb,var(--rc) 22%,var(--card));box-shadow:inset 0 0 0 1px var(--rc)}
+  .role.on .rt em{color:var(--text)}
+  @media (max-width:1180px){ .roles{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  .role-who{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:12px 0 0;color:var(--muted);font-size:13px}
+  .role-who button{background:none;border:0;padding:0;cursor:pointer;font-family:var(--cond);font-weight:600;letter-spacing:.12em;font-size:13px;color:var(--accent);text-transform:uppercase}
+  .role-who button:hover{color:var(--text)}
+
   /* ---------- grid cards ---------- */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:18px 14px}
   .card{position:relative;display:flex;flex-direction:column;text-decoration:none;color:inherit;cursor:pointer;min-width:0}
@@ -241,6 +259,9 @@
     .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
     .chips::-webkit-scrollbar{display:none}
     .chip{flex:none}
+    .roles{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .role small{display:none}
+    .role .rt b{font-size:17px}
     .mrow{grid-template-columns:30px 1fr auto}
     .mrow .flat-edit{display:none}
     .mrow:has(.setp){grid-template-columns:30px 1fr}
@@ -305,7 +326,7 @@
 </form></dialog>
 <div class="toast" id="toast"></div>
 
-<script src="dock-data.js?v=83"></script>
+<script src="dock-data.js?v=84"></script>
 <script>
 /* ============ STATE ============ */
 const BIZ = window.DOCK_BIZ, BASE = window.DOCK_ITEMS;
@@ -322,9 +343,18 @@ const PRINT_G = ['signs','handouts','apparel','wrap'];
 const JUMP = { app:'Apps', site:'Websites', design:'Designs', tool:'Tools & subs', util:'Utilities', course:'Courses' };
 // #sdlr/print style links: the part after the slash scrolls to that block of the business page
 const PARTS = { apps:'app', websites:'site', sites:'site', designs:'design', print:'design', online:'d-online', brand:'d-brand', tools:'tool', utilities:'util', courses:'course' };
+// role tabs (DOCK_ROLES in dock-data.js): #sdlr/admin opens a business page on one job's tools
+const ROLES = window.DOCK_ROLES || {};
+const ROLE_ALIAS = { mkt:'marketing', marketer:'marketing', estimating:'estimator', estimates:'estimator', estimate:'estimator', sales:'estimator',
+  desk:'admin', 'front-desk':'admin', frontdesk:'admin', office:'admin', everything:'', all:'' };
+const roleOf = biz => (ROLES[biz]||[]).find(r => r.id === (ui.roles||{})[biz]) || null;
+const inRole = (r, it) => (r.ids||[]).includes(it.id) || (r.kinds||[]).includes(it.k) || (it.r||[]).includes(r.id);
+const roleOrder = r => { const at = Object.fromEntries((r.ids||[]).map((id,i)=>[id,i])); return (a,b) => (a.id in at ? at[a.id] : 1e3) - (b.id in at ? at[b.id] : 1e3); };
+const bizHash = biz => '#'+biz + (roleOf(biz) ? '/'+roleOf(biz).id : '');
 
 let store = read(LS, {});           // synced: it:<id> = edits/additions, op:<id> = open counts
-let ui = Object.assign({ view:'used', layout:'grid', theme:'dark', closed:{ recent:true, added:true }, biz:'' }, read(LS_UI, {}));
+let ui = Object.assign({ view:'used', layout:'grid', theme:'dark', closed:{ recent:true, added:true }, biz:'', roles:{} }, read(LS_UI, {}));
+if(!ui.roles || typeof ui.roles !== 'object') ui.roles = {};
 let dirty = new Set();
 let q = '';
 
@@ -537,11 +567,19 @@ function viewHTML(all){
       + section('added', 'Recently added', added, { toggle:true, right:`${added.length}` });
   }
   if(BIZMAP[v]){
-    const b = BIZMAP[v], mine = all.filter(i => (i.b||[]).includes(v));
+    const b = BIZMAP[v], roles = ROLES[v] || [], role = roleOf(v);
+    const every = all.filter(i => (i.b||[]).includes(v));
+    const mine = role ? every.filter(i => inRole(role, i)).sort(roleOrder(role)) : every;
     const burn = mine.reduce((s,i) => s + perMonth(i.p) / Math.max(1,(i.b||[]).length), 0);
     const unknown = mine.filter(needsPrice).length;
-    let html = `<section class="sec"><div class="sec-h"><h2 style="color:${b.c}">${esc(b.n)}</h2><span class="right">${mine.length} links</span></div>
-      <p class="sub">Known tool costs: <b style="color:var(--text)">${money(burn)}/mo</b>${unknown ? ` · <a href="#money" data-view="money" style="color:var(--warn)">${unknown} still need a price</a>` : ''}</p></section>`;
+    const tabs = !roles.length ? '' : `<div class="roles-k">Who\u2019s using the hub?</div>
+      <div class="roles" role="tablist">${[{ id:'', n:'Everything', i:'\u{1F5C2}\u{FE0F}', d:'Every app, design and tool' }, ...roles].map(r => {
+        const on = (role ? role.id : '') === r.id, n = r.id ? every.filter(i => inRole(r, i)).length : every.length;
+        return `<button class="role ${on?'on':''}" role="tab" aria-selected="${on}" data-role="${esc(r.id)}" style="--rc:${b.c}">
+          <span class="rt"><i>${r.i||''}</i><b>${esc(r.n)}</b><em>${n}</em></span><small>${esc(r.d||'')}</small></button>`; }).join('')}</div>
+      ${role ? `<p class="role-who"><span>${esc(role.who||role.d||'')}</span><button data-copyrole="${esc(v+'/'+role.id)}">Copy link to this tab</button></p>` : ''}`;
+    let html = `<section class="sec"><div class="sec-h"><h2 style="color:${b.c}">${esc(b.n)}</h2><span class="right">${role ? esc(role.n)+' \u00b7 ' : ''}${mine.length} links</span></div>
+      ${role ? '' : `<p class="sub">Known tool costs: <b style="color:var(--text)">${money(burn)}/mo</b>${unknown ? ` · <a href="#money" data-view="money" style="color:var(--warn)">${unknown} still need a price</a>` : ''}</p>`}${tabs}</section>`;
     const jumps = []; let body = '';
     for(const k of KIND_ORDER){
       const list = mine.filter(i => i.k===k);
@@ -650,7 +688,7 @@ function go(view){
   if(view==='add'){ closeSide(); openEditor(); return; }
   ui.view = view; q = ''; qEl.value = '';
   write(LS_UI, ui);
-  history.replaceState(null, '', view==='used' ? location.pathname : '#'+view);
+  history.replaceState(null, '', view==='used' ? location.pathname : BIZMAP[view] ? bizHash(view) : '#'+view);
   closeSide(); render(); window.scrollTo(0,0);
 }
 function jumpTo(id, instant){
@@ -727,6 +765,20 @@ document.addEventListener('click', e => {
   if(bz){ ui.biz = bz.dataset.biz; write(LS_UI, ui); render(); return; }
   const jp = e.target.closest('[data-jump]');
   if(jp){ jumpTo(jp.dataset.jump); return; }
+  const rl = e.target.closest('[data-role]');
+  if(rl && BIZMAP[ui.view]){
+    ui.roles[ui.view] = rl.dataset.role; write(LS_UI, ui);
+    history.replaceState(null, '', bizHash(ui.view));
+    render(); return;
+  }
+  const cr = e.target.closest('[data-copyrole]');
+  if(cr){
+    const link = location.origin + location.pathname + '#' + cr.dataset.copyrole;
+    const done = () => toast('Link copied. Send it to whoever does this job');
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, () => prompt('Copy this link', link));
+    else prompt('Copy this link', link);
+    return;
+  }
   const tg = e.target.closest('[data-toggle]');
   if(tg){ ui.closed[tg.dataset.toggle] = !ui.closed[tg.dataset.toggle]; write(LS_UI, ui); render(); return; }
   const rs = e.target.closest('[data-restore]');
@@ -779,6 +831,8 @@ function route(){
   const [h, part] = location.hash.replace('#','').split('/');
   const v = ({ tools:'tool', sites:'site', websites:'site', designs:'design', courses:'course' })[h] || h;
   if(v && (BIZMAP[v] || KINDS[v] || ['used','ours','all','money'].includes(v))) ui.view = v;
+  const p = (part||'').toLowerCase(), rid = p in ROLE_ALIAS ? ROLE_ALIAS[p] : p;
+  if(BIZMAP[v] && part != null && (rid === '' || (ROLES[v]||[]).some(r => r.id === rid))){ ui.roles[v] = rid; write(LS_UI, ui); }
   pendingJump = BIZMAP[v] && PARTS[part] ? v+'-'+PARTS[part] : '';
 }
 function landed(){

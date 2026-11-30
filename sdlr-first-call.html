@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SDLR First Call Guide</title>
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--g:#2E382B;--g2:#425443;--gold:#B08D57;--cream:#f6f1e7;--ink:#1f2620;--mut:#646b61;--line:#e3dccd;--tint:#eef0e6;--warn:#fbecd6;--warnink:#7a4a10}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
+header{background:var(--g);color:#fff;padding:16px 16px 4px}
+.navbar{background:var(--g);position:sticky;top:0;z-index:5;padding:0 16px;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.hin{max-width:760px;margin:0 auto}
+a.back{color:#cfd3c6;font-size:13px;text-decoration:none}
+a.back:hover{color:#fff}
+header h1{font:600 24px/1.2 Georgia,serif;margin:6px 0 2px}
+header p{margin:0 0 10px;color:#cfd3c6;font-size:13px}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -4px}
+nav::-webkit-scrollbar{display:none}
+nav a{color:#cfd3c6;font-weight:600;font-size:14px;padding:11px 10px;border-bottom:3px solid transparent;text-decoration:none;white-space:nowrap}
+nav a.on,nav a:hover{color:#fff;border-color:var(--gold)}
+main{max-width:760px;margin:0 auto;padding:6px 16px 60px}
+section{scroll-margin-top:56px;padding-top:22px}
+.card a,.lead a{color:var(--g2);font-weight:600}
+h2{font:600 21px/1.25 Georgia,serif;margin:0 0 4px;color:var(--g)}
+.lead{color:var(--mut);margin:0 0 14px}
+h3{font-size:15px;margin:0 0 6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
+.card p{margin:0 0 8px}.card p:last-child{margin:0}
+.goal{background:var(--g);color:#fff;border:0}
+.goal b{color:#e9d3a8}
+.note{background:var(--warn);color:var(--warnink);border:0;font-size:14px}
+ul,ol{margin:0;padding-left:20px}
+li{margin:0 0 6px}li:last-child{margin:0}
+.step{display:grid;grid-template-columns:34px 1fr;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 12px;margin:0 0 10px}
+.step .n{width:30px;height:30px;border-radius:50%;background:var(--g2);color:#fff;font:700 14px/30px inherit;text-align:center}
+.step h3{margin:3px 0 6px}
+.step.key{border:2px solid var(--gold)}
+.step.key .n{background:var(--gold)}
+.tag{display:inline-block;font:700 10.5px/1 inherit;letter-spacing:.06em;text-transform:uppercase;background:var(--gold);color:#fff;border-radius:99px;padding:4px 7px;margin-left:6px;vertical-align:2px}
+.say{border-left:3px solid var(--gold);background:var(--tint);border-radius:0 10px 10px 0;padding:9px 12px;margin:6px 0;font-family:Georgia,serif;font-size:15.5px}
+.do{font-size:14px;color:var(--mut);margin:6px 0 0}
+.branch{display:grid;gap:8px;margin-top:10px}
+.branch div{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px}
+.branch b{display:block;font-size:13px;color:var(--g)}
+.check{list-style:none;padding:0}
+.check li{display:flex;gap:10px;align-items:flex-start}
+.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--g2);flex:none}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 12px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{background:var(--g2);color:#fff;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td a{color:var(--g2);font-weight:700;white-space:nowrap}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.pills span{background:var(--tint);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:13px}
+.flow{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:13px}
+.flow span{background:var(--tint);border-radius:6px;padding:3px 8px}
+.flow i{color:var(--mut);font-style:normal}
+.qa{background:#fff;border:1px solid var(--line);border-radius:14px;margin:0 0 10px;overflow:hidden}
+.qa summary{cursor:pointer;padding:13px 16px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"+";color:var(--gold);font-size:20px;line-height:1}
+.qa[open] summary::after{content:"\2212"}
+.qa .body{padding:0 16px 14px}
+.words{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.words .card{margin:0}
+.words h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.yes h3{color:#2c7a4b}.no h3{color:#a33b2b}
+foot,.foot{display:block;color:var(--mut);font-size:12.5px;margin-top:26px}
+@media (max-width:560px){ .words{grid-template-columns:1fr} header h1{font-size:21px} }
+@media print{ .navbar,a.back{display:none} .qa{break-inside:avoid} .qa .body{display:block} section{scroll-margin-top:0} }
+</style>
+</head>
+<body>
+<header><div class="hin">
+  <a class="back" href="./#sdlr/admin">&#8592; Hub &middot; SDLR Admin</a>
+  <h1>First Call Guide</h1>
+  <p>Front desk &middot; San Diego Landscape Remodeling &middot; from the moment a lead comes in to a booked consultation</p>
+</div></header>
+<div class="navbar"><div class="hin">
+  <nav id="nav">
+    <a href="#new">New lead</a>
+    <a href="#call">The call</a>
+    <a href="#book">Book it</a>
+    <a href="#after">After</a>
+    <a href="#phones">Phones</a>
+    <a href="#answers">Quick answers</a>
+  </nav>
+</div></div>
+
+<main>
+
+<section id="new">
+  <h2>When a lead comes in</h2>
+  <div class="card goal"><p><b>The goal:</b> a real person calls them back <b>within 5 minutes</b> during business hours. The first company to call usually sets the tone for the whole job.</p></div>
+
+  <div class="card">
+    <h3>Where leads show up</h3>
+    <ul>
+      <li><b>GoHighLevel</b> (the app on your phone, or app.shiftvisionmedia.com on a computer): new messages land in <b>Conversations</b>, and website leads get a card in <b>New Inquiry</b> on the Remodel Consultation pipeline.</li>
+      <li><b>Facebook instant-form leads:</b> check the Facebook Leads List once a day.</li>
+      <li><b>Phone calls</b> to our three numbers (see <a href="#phones">Phones</a>).</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>What the system already did</h3>
+    <ul>
+      <li>A website lead got <b>one text and one email</b> from us right away. Your call is the first time they hear a real person.</li>
+      <li>A missed call from a new number got <b>one text back</b> (8 am to 8 pm) asking for their name and neighborhood.</li>
+    </ul>
+  </div>
+
+  <div class="step"><span class="n">1</span><div><h3>Read the card</h3><p>What they want built, which yard, their area and how they found us. Write anything useful down before you dial.</p></div></div>
+  <div class="step"><span class="n">2</span><div><h3>Call within 5 minutes</h3><p>During business hours, call right away. After hours, the automatic text has already gone out, so call first thing the next morning.</p></div></div>
+  <div class="step"><span class="n">3</span><div><h3>No answer?</h3><p>Leave a short voicemail with your name and our number, then send a text. Try <b>three times over seven days</b>. If you never reach them, close the card as Lost with the reason <b>No response</b>.</p></div></div>
+
+  <div class="card note"><b>New on the front desk?</b> Ask Gio to add you to the new-lead text alert and to the phone lines. Today they ring Gio and Mike only.</div>
+</section>
+
+<section id="call">
+  <h2>The first call (10 to 15 minutes)</h2>
+  <p class="lead">You are sorting, not quoting. You don't need to know prices: the homeowner places themselves in a range. Write down their exact words. The team uses them at the visit.</p>
+
+  <div class="step"><span class="n">1</span><div><h3>Open (30 seconds)</h3>
+    <div class="say">"Hi [Name], this is [your name] with San Diego Landscape Remodeling. You reached out about your [backyard / front yard]. Do you have about ten minutes? I want to make sure we're a good fit before we come out, so nobody's time gets wasted."</div></div></div>
+
+  <div class="step"><span class="n">2</span><div><h3>Why now</h3>
+    <div class="say">"What made you reach out now?"</div>
+    <div class="say">"What's going on with the yard today that you want to change?"</div>
+    <p class="do">Let them talk. Write down their exact words.</p></div></div>
+
+  <div class="step"><span class="n">3</span><div><h3>The dream</h3>
+    <div class="say">"If we absolutely nailed this, what does a perfect Saturday out there look like?"</div></div></div>
+
+  <div class="step"><span class="n">4</span><div><h3>Scope</h3>
+    <div class="say">"Which areas are we talking about: front, back, side, or all of it?"</div>
+    <div class="say">"Is there anything that has to come out first, like lawn, concrete or an old patio? Or is it mostly dirt?"</div>
+    <div class="say">"Any materials or features you already have in mind: pavers, turf, a kitchen, a fire feature, a cover?"</div>
+    <div class="say">"Do you have any plans, photos or inspiration you can text me before the visit?"</div></div></div>
+
+  <div class="step"><span class="n">5</span><div><h3>Past experience</h3>
+    <div class="say">"Have you had anyone else out yet? What did you think of them?"</div>
+    <div class="say">"Have you done a project like this before? How did it go?"</div></div></div>
+
+  <div class="step"><span class="n">6</span><div><h3>Timeline</h3>
+    <div class="say">"When would you love to be using it?"</div></div></div>
+
+  <div class="step key"><span class="n">7</span><div><h3>The range <span class="tag">Most important</span></h3>
+    <div class="say">"So I can respect your time, here's how our projects usually land. A front yard or smaller refresh usually runs from the low twenties to about forty thousand. A full backyard is usually forty to a hundred. Bigger builds, with lots of demo, kitchens, covers or premium finishes, go a hundred and up. Where yours lands depends on the location, the scope and the finishes. Which of those is closest to what you had in mind?"</div>
+    <div class="branch">
+      <div><b>They pick a range that fits the scope</b>Keep going.</div>
+      <div><b>They go quiet, or say "less than that"</b><span class="say" style="display:block;margin:6px 0 0">"Totally fair. Would you be opposed to phasing it, doing the most important part first and the rest later?"</span></div>
+      <div><b>It's smaller than these ranges</b>Don't turn it away on the call. Keep going, write the budget on the card, and let Gio or Mike decide on the visit. Smaller jobs that are quick to build are welcome.</div>
+    </div></div></div>
+
+  <div class="step"><span class="n">8</span><div><h3>Decision makers</h3>
+    <div class="say">"Who else is part of the decision?"</div>
+    <div class="say">"Great. We'll want both of you there when we walk it, so nothing gets lost in translation. What day works for both of you?"</div>
+    <p class="do">Every decision maker must be at the visit. If one can't make it, move the visit instead of going without them.</p></div></div>
+
+  <div class="step"><span class="n">9</span><div><h3>How they found us</h3>
+    <div class="say">"Out of curiosity, how did you hear about us?"</div>
+    <p class="do">This goes in the card's Source. It's how we know which ads, signs and referrals work.</p></div></div>
+
+  <div class="step"><span class="n">10</span><div><h3>Set up the visit, then book it</h3>
+    <div class="say">"Here's how it works. Our team walks the yard with you, about an hour. We look at grade, drainage and access, the things that make or break a yard. Before we leave, we'll give you a realistic range so there are no surprises later. Then we'll set a time to walk you through the full proposal together. Fair enough?"</div>
+    <p class="do">Book it while they're on the phone: date, time, every decision maker confirmed. How to book is next.</p></div></div>
+</section>
+
+<section id="book">
+  <h2>Book the consultation</h2>
+  <div class="card">
+    <h3>Book it when all four are true</h3>
+    <ul class="check">
+      <li><input type="checkbox" aria-label="Scope fits"><span>The project is something we build.</span></li>
+      <li><input type="checkbox" aria-label="Range fits"><span>The range fits the scope, or they're open to phasing.</span></li>
+      <li><input type="checkbox" aria-label="Decision makers"><span>Every decision maker will be at the visit.</span></li>
+      <li><input type="checkbox" aria-label="Timeline"><span>They want it done within about six months.</span></li>
+    </ul>
+    <p class="do" style="margin-top:10px">If one is missing, don't say no on the call. Tell them the team will follow up, and flag the card for Gio or Mike.</p>
+  </div>
+  <div class="card">
+    <h3>How to book it in GoHighLevel</h3>
+    <ol>
+      <li>Open the contact, then <b>Appointments &rarr; Book</b>, and pick the calendar <b>SDLR Consultation</b>.</li>
+      <li>Pick the arrival time. Slots run Monday to Saturday, 8 am to 6 pm, one hour each, at least one day out.</li>
+      <li>Put the property address on the appointment. Save.</li>
+    </ol>
+    <p class="do" style="margin-top:10px">Book every visit there and nowhere else. That calendar sends their confirmation and reminders and moves the card to Consultation Scheduled. A visit typed straight into Google Calendar sends nothing and moves nothing. Reschedules and cancellations also happen on the GoHighLevel appointment.</p>
+  </div>
+</section>
+
+<section id="after">
+  <h2>After the call (within an hour)</h2>
+  <div class="step"><span class="n">1</span><div><h3>Don't send your own confirmation</h3><p>The calendar already texts and emails it, plus reminders the day before and an hour before.</p></div></div>
+  <div class="step"><span class="n">2</span><div><h3>Text them what to have ready</h3><p>Inspiration photos, HOA rules and any plans, sent before the visit.</p></div></div>
+  <div class="step"><span class="n">3</span><div><h3>Send one piece of proof</h3><p>One project from sandiegolandscaperemodeling.com/projects/ or one of our videos. Something to look at before we arrive.</p></div></div>
+  <div class="step"><span class="n">4</span><div><h3>Fill in the card</h3>
+    <ul>
+      <li><b>Source</b>, one of:<div class="pills"><span>Website form</span><span>Google call</span><span>Meta ad</span><span>Facebook group</span><span>Referral</span><span>BNI</span><span>Yard sign</span><span>Door hanger</span><span>Other</span></div></li>
+      <li>The range they picked, who the decision makers are, and whether they qualified.</li>
+      <li><b>Next Action</b> and <b>Next Action Due</b>. Type the date as numbers, year first (2026-12-04).</li>
+    </ul></div></div>
+  <div class="step"><span class="n">5</span><div><h3>Not moving forward?</h3><p>Close it as Lost and pick the reason. Never use "Abandoned".</p>
+    <div class="pills"><span>No response</span><span>Chose another contractor</span><span>Timing or postponed</span><span>Budget</span><span>Insufficient Project</span><span>Not a fit</span><span>Spam or not a real lead</span></div></div></div>
+
+  <div class="card">
+    <h3>The pipeline, for reference</h3>
+    <div class="flow"><span>New Inquiry</span><i>&rarr;</i><span>Consultation Scheduled</span><i>&rarr;</i><span>Design &amp; Proposal Prep</span><i>&rarr;</i><span>Proposal Received Confirmation</span><i>&rarr;</i><span>Follow Up</span><i>&rarr;</i><span>Decision Pending</span><i>&rarr;</i><span>Accepted &middot; Deposit Pending</span><i>&rarr;</i><span>Signed + Deposit Paid</span></div>
+    <p class="do" style="margin-top:10px">One rule runs it all: if it's not in GoHighLevel, it didn't happen. Every open card needs a Next Action with a date. A card with no touch for 14 days is stale (30 days in Decision Pending).</p>
+  </div>
+</section>
+
+<section id="phones">
+  <h2>Phones and call sorting</h2>
+  <table>
+    <tr><th>Number</th><th>Printed on</th><th>Source to log</th></tr>
+    <tr><td><a href="tel:+16196132511">(619) 613-2511</a><br>Main line</td><td>Website, Google, ads, business cards</td><td>Ask how they heard about us</td></tr>
+    <tr><td><a href="tel:+16196132201">(619) 613-2201</a><br>Sign line</td><td>Jobsite yard signs and fence banners only</td><td>Yard sign</td></tr>
+    <tr><td><a href="tel:+16196132855">(619) 613-2855</a><br>Door hanger line</td><td>Door hangers only</td><td>Door hanger</td></tr>
+  </table>
+  <div class="card note">Only ever give callers the main line. The sign and door hanger numbers exist to count calls from signs and hangers, so they never go on the website, emails or cards.</div>
+
+  <div class="card">
+    <h3>Sort the day's calls (five minutes, end of day)</h3>
+    <p>Every call from someone we don't know yet is tagged <b>call-untriaged</b>. Toll-free numbers are marked Spam on their own.</p>
+    <ol>
+      <li>In GoHighLevel open <b>Contacts &rarr; Untriaged calls</b> (a saved list).</li>
+      <li>Open each one and set <b>Call Outcome</b>:<div class="pills"><span>Lead</span><span>Existing client</span><span>Vendor</span><span>Spam</span><span>Wrong number</span></div></li>
+      <li><b>Lead:</b> make the card on the spot in New Inquiry with source, address and a Next Action, then call them back. <b>Vendor:</b> also add the tag <b>vendor</b>.</li>
+    </ol>
+    <p class="do" style="margin-top:10px">Setting the Call Outcome is what clears the list. A number from out of state gets an <b>out-of-area</b> tag, but that's only a flag. Plenty of real buyers keep an out-of-state cell number.</p>
+  </div>
+</section>
+
+<section id="answers">
+  <h2>Quick answers for callers</h2>
+  <p class="lead">Tap a question to see the answer.</p>
+
+  <details class="qa"><summary>Are you licensed?</summary><div class="body">
+    <div class="say">"Yes. We're a licensed general contractor, CSLB number 1139785. We're bonded and we carry general liability insurance."</div>
+    <p class="do">Never say "fully insured" or "licensed and insured".</p></div></details>
+
+  <details class="qa"><summary>What do you build?</summary><div class="body">
+    <p>Full backyard and front yard remodels, pergolas and patio covers, patios and pavers, outdoor kitchens, fire pits and fireplaces, pools and pool decks, artificial turf, landscape lighting, retaining walls, fences and gates, driveways, and drainage and grading. We also offer design as its own service.</p></div></details>
+
+  <details class="qa"><summary>How much does it cost?</summary><div class="body">
+    <div class="say">"Every yard is priced after we walk it, because the location, the scope and the finishes change everything."</div>
+    <p class="do">Then ask the range question (step 7). Don't guess a number for their yard.</p></div></details>
+
+  <details class="qa"><summary>Is the estimate free?</summary><div class="body">
+    <div class="say">"The first step is a consultation at your home. Our team walks the yard with you and gives you a realistic range before we leave."</div>
+    <p class="do">Call it a <b>consultation</b>. Never "free estimate" or "free quote".</p></div></details>
+
+  <details class="qa"><summary>Who will I be working with?</summary><div class="body">
+    <div class="say">"Your project manager is your one point of contact, from the first visit to the finished yard, and our design partner leads the design."</div>
+    <p class="do">Don't promise that Gio or Mike will personally run their job or visit.</p></div></details>
+
+  <details class="qa"><summary>Can I go see a project you've done?</summary><div class="body">
+    <div class="say">"We don't publish personal client information, and our clients' homes never become our showroom. That's why we document and photograph every project."</div>
+    <p class="do">Send them sandiegolandscaperemodeling.com/projects/. Never offer to visit or drive past a finished job.</p></div></details>
+
+  <details class="qa"><summary>Do you fix drainage? Should we wait for rain?</summary><div class="body">
+    <p>Yes, we do drainage and grading. The visit can happen on any day. There's no need to wait for rain.</p></div></details>
+
+  <details class="qa"><summary>Where do you work?</summary><div class="body">
+    <p>Across San Diego County.</p></div></details>
+
+  <div class="words" style="margin-top:14px">
+    <div class="card yes"><h3>Say</h3><ul><li>"Consultation"</li><li>"Your project manager"</li><li>"We" and "our team"</li><li>"General liability insured", "bonded"</li></ul></div>
+    <div class="card no"><h3>Never say</h3><ul><li>"Free estimate" or "free quote"</li><li>"Fully insured"</li><li>That Gio or Mike will personally handle it</li><li>That we don't do small jobs</li></ul></div>
+  </div>
+
+  <span class="foot">Built from the SDLR booking call script and the GoHighLevel pipeline SOP, updated to the rules in force on November 30, 2026.</span>
+</section>
+
+</main>
+
+<script>
+// highlight the tab for the section on screen
+const links = [...document.querySelectorAll('#nav a')];
+const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+function mark(){
+  let cur = 0;
+  secs.forEach((s,i) => { if(s && s.getBoundingClientRect().top < 90) cur = i; });
+  links.forEach((a,i) => a.classList.toggle('on', i===cur));
+}
+document.addEventListener('scroll', mark, { passive:true }); mark();
+</script>
+</body>
+</html>
