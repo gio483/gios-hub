@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team Cheat Sheet: who to ask for what</title>
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<!--
+  TEAM CHEAT SHEET
+  Source of truth: 01 Claude/agents/team-cheat-sheet.html in the Claude AI workspace.
+  Published copy:  gios-hub.vercel.app/team-cheat-sheet.html (repo gio483/gios-hub).
+  To update: edit the lists in the script block at the bottom (FINDER, TEAM, SKILLS, PICK, AUTOS, RENAMED),
+  change UPDATED, then copy this file to the hub repo and push.
+  Keep it public-safe: no client names beyond Gio's own businesses, no numbers, no logins, no phone numbers.
+-->
+<style>
+  :root{
+    --bg:#0c0d0f; --card:#16171a; --card2:#1c1d21; --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.18);
+    --text:#eceef0; --muted:#9a9ea6; --faint:#6a6e76; --accent:#f2b544; --accentink:#1a1305;
+    --skill:#6fc3ff; --agent:#b79cff; --auto:#7bc47f; --warn:#e8a33d; --bad:#ef7d6e;
+    --cond:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#f3f2ef; --card:#ffffff; --card2:#f7f6f3; --line:rgba(0,0,0,.09); --line2:rgba(0,0,0,.2);
+      --text:#15161a; --muted:#5a5e66; --faint:#8d9097; --accent:#a96d05; --accentink:#ffffff;
+      --skill:#0b6cb0; --agent:#5b3fc4; --auto:#2f8a37; --warn:#a05f00; --bad:#b93a2a;
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+  header{padding:22px 0 10px}
+  a.back{color:var(--muted);font-size:13px;text-decoration:none}
+  a.back:hover{color:var(--text)}
+  h1{font:700 40px/1 var(--cond);letter-spacing:.02em;margin:8px 0 6px;text-transform:uppercase}
+  .sub{color:var(--muted);margin:0;max-width:720px}
+  .bar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+  .search{display:flex;gap:8px;align-items:center}
+  .search input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line2);color:var(--text);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;outline:none}
+  .search input:focus{border-color:var(--accent)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .chip{background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+  .chip.on{background:var(--accent);color:var(--accentink);border-color:var(--accent)}
+  nav.jump{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;margin-top:8px;font-size:13px}
+  nav.jump::-webkit-scrollbar{display:none}
+  nav.jump a{color:var(--muted);text-decoration:none;white-space:nowrap;font-weight:600}
+  nav.jump a:hover{color:var(--text)}
+  section{padding:26px 0 4px;scroll-margin-top:150px}
+  h2{font:700 26px/1.1 var(--cond);letter-spacing:.03em;text-transform:uppercase;margin:0 0 4px}
+  .lead{color:var(--muted);margin:0 0 14px;max-width:760px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .box h3{margin:0 0 6px;font-size:16px}
+  .box p{margin:0 0 8px;color:var(--muted)}
+  .box p:last-child{margin:0}
+  .box b{color:var(--text)}
+  .tag{display:inline-block;font-weight:700;font-size:11px;line-height:1;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:4px 7px;vertical-align:1px}
+  .tag.skill{background:color-mix(in srgb,var(--skill) 18%,transparent);color:var(--skill)}
+  .tag.agent{background:color-mix(in srgb,var(--agent) 18%,transparent);color:var(--agent)}
+  .tag.auto{background:color-mix(in srgb,var(--auto) 18%,transparent);color:var(--auto)}
+  .tag.biz{background:var(--card2);color:var(--muted);border:1px solid var(--line)}
+  /* finder */
+  .finder{display:grid;gap:8px}
+  .row{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;align-items:start}
+  .row .ask{font-weight:600}
+  .row .ask small{display:block;color:var(--faint);font-weight:500;margin-top:2px}
+  .row .use{display:flex;flex-direction:column;gap:5px}
+  .row .who{font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px}
+  .row .get{color:var(--muted);font-size:14px}
+  /* cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+  .card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .card h3{margin:0;font:700 15px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace}
+  .card .role{color:var(--text);font-weight:600;margin:0}
+  .card .what{color:var(--muted);margin:0;font-size:14px}
+  .card ul{margin:0;padding-left:18px;font-size:14px}
+  .card li{margin:0 0 3px}
+  .card .lbl{font-weight:700;font-size:11px;line-height:1;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin-top:2px}
+  .say{display:flex;flex-direction:column;gap:5px}
+  .say button{all:unset;cursor:pointer;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:13.5px;color:var(--text);line-height:1.35}
+  .say button:hover{border-color:var(--accent)}
+  .say button.done{border-color:var(--auto);color:var(--auto)}
+  .not{font-size:13.5px;color:var(--muted)}
+  .not code,.get code,.lead code,td code,.box code{font:600 12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--card2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--text);white-space:nowrap}
+  .grp{font-weight:700;font-size:13px;line-height:1;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:18px 0 8px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);background:var(--card2)}
+  .st{font-weight:700;white-space:nowrap}
+  .st.ok{color:var(--auto)} .st.warn{color:var(--warn)} .st.off{color:var(--faint)} .st.bad{color:var(--bad)}
+  .rules{columns:2;column-gap:28px;padding-left:18px;margin:0}
+  .rules li{break-inside:avoid;margin:0 0 7px}
+  .empty{display:none;color:var(--muted);padding:18px;text-align:center;border:1px dashed var(--line2);border-radius:12px}
+  footer{color:var(--faint);font-size:13px;padding:30px 0 50px}
+  .hide{display:none!important}
+  @media (max-width:720px){
+    h1{font-size:32px}
+    .two,.row{grid-template-columns:1fr}
+    .rules{columns:1}
+    section{scroll-margin-top:190px}
+    table.resp thead{display:none}
+    table.resp tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}
+    table.resp td{display:block;border:0;padding:3px 12px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="./">&larr; Gio's Hub</a>
+    <h1>Team Cheat Sheet</h1>
+    <p class="sub">Who to ask for what. Type what you are trying to do, or tap a business. Tap any grey phrase to copy it, then paste it into Claude.</p>
+  </header>
+</div>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="search"><input id="q" type="search" placeholder="What are you trying to do?  (estimate, follow up, sign, ads, GoHighLevel, video...)" autocomplete="off"></div>
+    <div class="chips" id="chips"></div>
+    <nav class="jump">
+      <a href="#finder">Say this, get that</a>
+      <a href="#how">Skill or agent?</a>
+      <a href="#skills">Skills</a>
+      <a href="#team">The team</a>
+      <a href="#pick">Which one?</a>
+      <a href="#autos">Runs by itself</a>
+      <a href="#renamed">What changed</a>
+      <a href="#rules">House rules</a>
+    </nav>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section id="finder">
+    <h2>Say this, get that</h2>
+    <p class="lead">The fastest way in. Find the line closest to what you want. The name on the right is who does it.</p>
+    <div class="finder" id="finderList"></div>
+    <div class="empty" id="finderEmpty">Nothing matches. Try a simpler word, or just ask Claude in plain words and it will pick the right helper.</div>
+  </section>
+
+  <section id="how">
+    <h2>Skill or agent?</h2>
+    <p class="lead">You do not have to pick. Claude picks from what you say. But here is the difference, in case you want to steer.</p>
+    <div class="two">
+      <div class="box">
+        <h3><span class="tag skill">Skill</span> &nbsp;A recipe Claude follows with you</h3>
+        <p>It runs <b>in the chat you are in</b>. You watch each step, and it can stop and ask you a question. Best for hands-on work: an estimate, a campaign, a GoHighLevel change.</p>
+        <p><b>How to call it:</b> just describe the job, or type <code>/</code> and its name.</p>
+      </div>
+      <div class="box">
+        <h3><span class="tag agent">Agent</span> &nbsp;A specialist who goes away and comes back</h3>
+        <p>It works <b>on its own, in the background</b>, and returns with a finished answer. It cannot ask you questions halfway. Best for a big hand-off: a strategy, a design, a pipeline review, a deep research job.</p>
+        <p><b>How to call it:</b> "Have the <code>cfo</code> look at this" or "Acting as CMO for SDLR, ..."</p>
+      </div>
+    </div>
+    <div class="box" style="margin-top:12px">
+      <p><b>The 10-second rule:</b> if you want to steer it as it goes, it is a skill. If you want to hand it off and get a finished thing back, it is an agent. Two jobs have both doors on purpose (GoHighLevel and video ad scripts): same instructions, one for hands-on, one for hand-off.</p>
+      <p><b>Always name the business</b> if it is not SDLR. Claude assumes SDLR first because it is the top priority.</p>
+    </div>
+  </section>
+
+  <section id="skills">
+    <h2>Skills</h2>
+    <p class="lead">Six of your own. They live in the workspace, so they work on both Macs with nothing to install.</p>
+    <div class="grid" id="skillGrid"></div>
+    <div class="box" style="margin-top:12px">
+      <p><b>Built in, no setup:</b> ask for a Word doc, a PowerPoint, an Excel sheet or a PDF and Claude makes the real file. Ask for "deep research" and it reads many sources and writes a report. Ask to "schedule" something and it sets up a task that runs by itself.</p>
+    </div>
+  </section>
+
+  <section id="team">
+    <h2>The team</h2>
+    <p class="lead">Seventeen specialists. Each one reads the client's file and your house rules before it starts.</p>
+    <div id="teamGroups"></div>
+    <div class="empty" id="teamEmpty">No one on the team matches that search.</div>
+  </section>
+
+  <section id="pick">
+    <h2>Which one? The lookalikes</h2>
+    <p class="lead">These get mixed up the most.</p>
+    <table class="resp" id="pickTable"><thead><tr><th style="width:30%">You want</th><th>Use</th><th>Not</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section id="autos">
+    <h2>What runs by itself</h2>
+    <p class="lead">Scheduled work on the always-on Mac. "Check" means it started on schedule but nobody has confirmed it finished. Last looked at: <span class="upd"></span>.</p>
+    <table class="resp" id="autoTable"><thead><tr><th style="width:34%">What</th><th style="width:20%">When</th><th>What it does</th><th style="width:15%">State</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section id="renamed">
+    <h2>What changed on December 4, 2026</h2>
+    <p class="lead">Fourteen skills became six, and eighteen agents became seventeen. If you remember an old name, here is the new one. The old files are archived, not deleted.</p>
+    <table class="resp" id="renTable"><thead><tr><th style="width:52%">Old name</th><th>Now use</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section id="rules">
+    <h2>House rules every helper follows</h2>
+    <p class="lead">Your corrections, written down once so you never have to give them twice.</p>
+    <div class="box">
+      <ol class="rules">
+        <li><b>Plain English.</b> Story first, then the numbers, and every number gets a "so what".</li>
+        <li><b>No em dashes.</b> In anything written for you or a client.</li>
+        <li><b>Fix the obvious, ask on the rest.</b> A typo or dead link gets fixed and reported. Sending, spending, deleting and customer-facing copy wait for your yes.</li>
+        <li><b>Show the finished thing.</b> It opens on your screen. "It's done" is not enough.</li>
+        <li><b>Never overwrite a version.</b> A revision is a new file. Old ones stay.</li>
+        <li><b>Print work is a layered Illustrator file</b> you can edit by hand.</li>
+        <li><b>Every word on a design has a job.</b> No filler.</li>
+        <li><b>Client video gets a neutral grade.</b> The camera maker's LUT comes first. No extra stabilizing on GoPro.</li>
+        <li><b>Images are made in the browser</b> where the unlimited plan applies.</li>
+        <li><b>New things go on the Dock.</b> Nothing private goes on the hub.</li>
+        <li><b>SDLR:</b> "Book a Consultation", "concept render", "your project manager", never turn a smaller job away.</li>
+        <li><b>Paused means paused.</b> Nothing you switched off gets switched back on without you.</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>
+    Updated <span class="upd"></span>. Skills live in <code>.claude/skills/</code> and agents in <code>.claude/agents/</code> inside the Claude AI workspace. The full house rules are in <code>01 Claude/agents/HOUSE-RULES.md</code>.
+  </footer>
+</div>
+
+<script>
+const UPDATED = "December 4, 2026";
+
+/* biz: sdlr | svm | all | personal | workspace     type: skill | agent */
+const FINDER = [
+  // SDLR
+  {ask:"I need an estimate for this job", hint:"walk-through notes, a scope, a price", who:"sdlr-estimate", type:"skill", get:"A priced estimate in the house format, through the Proposals app, ready to review live.", biz:"sdlr", k:"quote bid proposal price estimate"},
+  {ask:"Measure this yard from the satellite view", hint:"square feet, a scope draft, render prompts, a site plan", who:"sdlr-estimate", type:"skill", get:"The site workup before pricing: measurements by area, scope, selections.", biz:"sdlr", k:"measure google maps drone takeoff workup"},
+  {ask:"Who do I need to follow up with?", hint:"stalled proposals, quiet leads", who:"account-lead", type:"agent", get:"Every open deal marked real, stalled or dead, with one next step and a date. Drafts the messages for you to send.", biz:"sdlr", k:"pipeline follow up stalled proposal lead"},
+  {ask:"Write the follow-up for this estimate", who:"account-lead", type:"agent", get:"A message ready to paste, in your voice, with the real details of their job.", biz:"sdlr", k:"follow up text email proposal"},
+  {ask:"Should we do this?", hint:"a go or no-go on an idea, an offer, a spend", who:"hormozi-strategist", type:"agent", get:"GO, FIX FIRST, NO GO or PARK, with the math against your goal. It logs the decision.", biz:"sdlr", k:"decision offer pricing hormozi verdict coach"},
+  {ask:"Run a campaign", hint:"or one piece: ad angles, ad images, a landing page, nurture emails, a Meta launch", who:"sdlr-campaign", type:"skill", get:"The funnel, stage by stage, stopping for your OK on the angle, the funnel and the spend.", biz:"sdlr", k:"meta facebook ads landing page funnel nurture email creative campaign"},
+  {ask:"How are the Google Ads doing?", hint:"what to change, what to block, is it paying off", who:"digital-marketer", type:"agent", get:"A plain-English read of the numbers and what to do next.", biz:"sdlr", k:"google ads search terms cost per lead budget"},
+  {ask:"Why are we not ranking for pergolas?", hint:"SEO, Google Business Profile, tracking", who:"digital-marketer", type:"agent", get:"What is holding the page back and the fixes in order.", biz:"all", k:"seo rank search console gbp google business tracking analytics"},
+  {ask:"Can GoHighLevel do this?", hint:"or: set it up, fix it, what does it cost", who:"gohighlevel", type:"skill", get:"A straight yes or no from HighLevel's own docs, the click path, the cost, and the work done where possible.", biz:"all", k:"ghl highlevel workflow form pipeline calendar automation phone"},
+  {ask:"Research this GoHighLevel question in depth", hint:"an audit, a long build spec", who:"ghl-expert", type:"agent", get:"The same playbook as the skill, run as a hand-off, with a saved research note.", biz:"all", k:"ghl highlevel audit research"},
+  {ask:"Design a sign, door hanger, card or shirt", hint:"or revise one, or critique one", who:"brand-designer", type:"agent", get:"A layered Illustrator file, a printer PDF, a new version on the Design Gallery and a job-of-every-line table.", biz:"all", k:"design print logo banner wrap apparel illustrator brand"},
+  {ask:"What should we post?", hint:"a reel plan for a job, a calendar, an Instagram audit", who:"social-media-manager", type:"agent", get:"A plan you can shoot and post from: pillars, hooks, shot lists, cadence.", biz:"all", k:"social instagram facebook reels content calendar tiktok linkedin"},
+  {ask:"Write the words", hint:"an ad, a page, an email, a caption, the copy on a print piece", who:"copywriter", type:"agent", get:"Finished copy in the brand's voice, with headline options and what to test.", biz:"all", k:"copy ad landing page email caption headline text write"},
+  {ask:"Cut this footage", hint:"captions, vertical export, color, a timeline in Premiere or Resolve", who:"video-editor", type:"agent", get:"A plan, a preview, then the finished edit filed in the shoot folder.", biz:"all", k:"video edit reel captions color grade lut premiere resolve export"},
+  {ask:"Write the SOP for this", hint:"how should this run without me, who owns what, plan a hire", who:"coo", type:"agent", get:"A short checklist someone else can run, with a named owner for each step.", biz:"all", k:"sop process system hire checklist operations automate"},
+  {ask:"Did we make money on this job?", hint:"what to charge, can we afford this, a pay plan", who:"cfo", type:"agent", get:"The math in plain English, with ranges where the numbers are not known yet.", biz:"all", k:"margin pricing cash flow job cost budget commission money"},
+  {ask:"Is this contract or claim OK?", hint:"licensed, insured, warranty, reviews, privacy", who:"legal-liaison", type:"agent", get:"A list of the exact questions to take to an attorney. It flags. It never gives legal advice.", biz:"all", k:"legal contract claim license insurance risk attorney"},
+  // cross
+  {ask:"What should I work on this week?", hint:"a Monday briefing, where everything stands", who:"chief-of-staff", type:"agent", get:"The two or three things that move money this week, across every business.", biz:"all", k:"priorities briefing weekly review scorecard plan"},
+  {ask:"What is our marketing plan?", hint:"positioning, channels, where the funnel is stuck", who:"cmo", type:"agent", get:"A diagnosis, one to three moves in order, and a brief for whoever does the work.", biz:"all", k:"strategy marketing plan positioning funnel channels"},
+  // SVM
+  {ask:"Onboard this new client", hint:"or build a starter file for a prospect", who:"client-onboarding", type:"agent", get:"The 40-question intake, saved word for word, turned into the client's operating file.", biz:"svm", k:"onboard intake questionnaire new client prospect"},
+  {ask:"Write video ads for this contractor", hint:"hooks, offers, a full script package", who:"svm-ad-scriptwriter", type:"skill", get:"Checks the offer first, then 12 hooks, body sections, 5 offers and 6 CTAs, written to be spoken.", biz:"svm", k:"video ad script hooks meta teleprompter contractor"},
+  {ask:"This client is upset", hint:"or: kickoff, status update, change order, renewal", who:"account-lead", type:"agent", get:"What happened, the fix, what we owe them, and the message to send.", biz:"svm", k:"client unhappy kickoff status change order retention upsell"},
+  {ask:"Follow up on this website preview", hint:"a prospect has seen the pitch and gone quiet", who:"account-lead", type:"agent", get:"A short, personal follow-up and a clear next step.", biz:"svm", k:"prospect pitch preview follow up website"},
+  // workspace
+  {ask:"Rename this chat", hint:"or: clean up my chat names", who:"rename-chat", type:"skill", get:"A searchable title set on the chat and a line added to the sessions log.", biz:"workspace", k:"rename title chat session log"},
+  {ask:"Move this to my other Mac", hint:"hand this off, resume the handoff", who:"desktop-handoff", type:"skill", get:"A handoff file with everything the other Mac needs to rebuild the work.", biz:"workspace", k:"handoff laptop desktop mac studio move"},
+  // personal
+  {ask:"How is my money this month?", hint:"refresh the dashboard, subscriptions, spending habits", who:"personal-finance", type:"agent", get:"Where the money went, where it is leaking, and one move to make.", biz:"personal", k:"money budget spending subscriptions dashboard personal finance"},
+  {ask:"What can I cook with what I have?", hint:"a recipe, a meal-prep plan, a shopping list", who:"chef", type:"agent", get:"The answer first, then the technique, in your cookbook's format.", biz:"personal", k:"cook recipe meal prep shopping food kitchen"}
+];
+
+const SKILLS = [
+  {id:"sdlr-estimate", biz:"sdlr", role:"Everything estimating for SDLR",
+   what:"One skill for the priced estimate and for the measuring that comes before it.",
+   use:["A priced estimate or proposal from walk-through notes","Measuring a yard from Google Maps or drone shots","A scope draft, material selections, render prompts","A true-scale site plan"],
+   say:["Build an estimate for [client] from these notes","Measure this property and draft the scope"],
+   not:"Following up after the estimate goes out is <code>account-lead</code>."},
+  {id:"sdlr-campaign", biz:"sdlr", role:"A paid campaign for SDLR, whole or in pieces",
+   what:"Six stages in order: message, ad images, landing page, emails, wiring and a test lead, Meta launch. It stops for your OK three times.",
+   use:["A full Meta campaign from a brief","Just ad angles and copy","Just a landing page, or just the nurture emails","Launching, checking or adjusting Meta ads"],
+   say:["Run a campaign for SDLR for [offer]","Give me five ad angles for pergolas","Build a landing page for this campaign"],
+   not:"Google Ads changes use the build sheet with <code>digital-marketer</code>. Organic posts are <code>social-media-manager</code>."},
+  {id:"gohighlevel", biz:"all", role:"Anything in GoHighLevel",
+   what:"Looks it up in HighLevel's own docs first, tells you plainly what it can and cannot do, then does the work where the connector allows.",
+   use:["Can GHL do this, and what does it cost","Build or fix a workflow, form, pipeline or calendar","What is new in GoHighLevel","An audit of a sub-account"],
+   say:["Can GoHighLevel text a lead only between 7 am and 8 pm?","Fix the alert on the short contact form"],
+   not:"For a big research job you want handed off, say <code>ghl-expert</code>."},
+  {id:"svm-ad-scriptwriter", biz:"svm", role:"Video ad scripts for contractors",
+   what:"Shift Vision Media's script system. Checks the offer is worth advertising before it writes a word.",
+   use:["A full script package for a client","Hooks, offers and CTAs","An ad brief from a filled-in questionnaire","Why an ad is not working, and a testing plan"],
+   say:["Write video ads for [client] from their questionnaire","Give me 12 hooks for a roofing offer"],
+   not:"Other copy (pages, emails, captions) is <code>copywriter</code>. Buying the ads is <code>digital-marketer</code>."},
+  {id:"rename-chat", biz:"workspace", role:"Name a chat so you can find it later",
+   what:"Sets a clear title on the chat by itself and adds a line to the sessions log.",
+   use:["Naming the chat you are in","Cleaning up a batch of vague chat names"],
+   say:["Rename this chat","Clean up my recent chat names"],
+   not:""},
+  {id:"desktop-handoff", biz:"workspace", role:"Move work between your two Macs",
+   what:"Writes a handoff file into the synced folder so the other Mac can rebuild the work with no chat history.",
+   use:["You built something on the laptop that must run on the always-on Mac","Picking up a handoff on the other machine"],
+   say:["Hand this off to my desktop","Any pending handoffs?"],
+   not:""}
+];
+
+const TEAM = [
+  {group:"Front door", list:[
+    {id:"client-onboarding", biz:"svm", role:"New client intake", what:"Runs the 40 questions and builds the client's operating file. Every other helper waits for it.",
+     use:["Onboarding a signed client","Turning returned questionnaire answers into a client file","A starter file for a prospect, built from public sources"],
+     say:["Onboard [client]","Build a prospect file for [business] from their website"], not:"Strategy and copy come after, from the others."}
+  ]},
+  {group:"Direction", list:[
+    {id:"chief-of-staff", biz:"all", role:"Chief of Staff", what:"The only one that looks across every business at once. Turns numbers into this week's priorities.",
+     use:["What to work on this week","A Monday briefing or weekly review","A decision memo with options","Where every project stands"],
+     say:["Give me my Monday briefing","What are the three things that matter this week?"], not:"It does not set strategy or do the work. It points."},
+    {id:"hormozi-strategist", biz:"sdlr", role:"The Hormozi coach", what:"A hard gatekeeper. Scores an idea against your goal and gives a verdict, with sources.",
+     use:["Should we do this","An offer, a price, a lead plan","Working through the three books"],
+     say:["Should we add a design fee?","Run this offer through the value equation"], not:"Finished copy is <code>copywriter</code>. Margin math is <code>cfo</code>."},
+    {id:"cmo", biz:"all", role:"Marketing strategy", what:"Finds where the funnel is stuck and picks one to three moves. Writes briefs, not copy.",
+     use:["A marketing plan or a channel decision","Positioning","Why leads are not turning into jobs"],
+     say:["Acting as CMO for SDLR, where is the funnel stuck?","Should SVM run ads or double down on referrals?"], not:"A yes or no on one bet is <code>hormozi-strategist</code>."},
+    {id:"cfo", biz:"all", role:"Business money", what:"Calm and conservative. Pricing, margin, cash and can-we-afford-it calls.",
+     use:["Did this job make money","What to charge","Can we afford this hire, tool or ad budget","A commission or pay plan"],
+     say:["Cost out the [client] job and tell me the real margin","Can SDLR afford the print order this month?"], not:"Your personal money is <code>personal-finance</code>."},
+    {id:"coo", biz:"all", role:"Systems and SOPs", what:"Turns what you do by hand into a short process someone else can run.",
+     use:["An SOP or checklist","Who should own what","A hiring scorecard and first-90-days plan","What to automate next"],
+     say:["Write the kickoff-to-final-walk checklist for SDLR","How should lead follow-up run without me?"], not:"Building it inside GoHighLevel is the <code>gohighlevel</code> skill."}
+  ]},
+  {group:"Marketing and creative", list:[
+    {id:"copywriter", biz:"all", role:"Finished words", what:"Ads, pages, emails, texts, captions and the words on print pieces, in the brand's voice.",
+     use:["Google or Meta ad copy","A landing page or website page","An email or text sequence","The copy for a sign, door hanger or mailer"],
+     say:["Write the Google ads for the pergola campaign","Write the back of the door hanger"], not:"What to post and when is <code>social-media-manager</code>. Video ad scripts are <code>svm-ad-scriptwriter</code>."},
+    {id:"social-media-manager", biz:"all", role:"Organic social plan", what:"What gets posted, where, when and why. Reels from real jobs first.",
+     use:["A reel and shot plan for a job on the calendar","A content calendar","An Instagram or Facebook audit","Hooks, Stories and Highlights"],
+     say:["Plan the reels for next week's deck build","Audit the SDLR Instagram"], not:"The generated SDLR image feed is paused. It will not restart it."},
+    {id:"brand-designer", biz:"all", role:"Designer who builds the files", what:"Makes the real file, layered and editable, and files each version on the Design Gallery.",
+     use:["A sign, banner, door hanger, card, shirt or wrap","A revision as a new version","A critique of any design","A photo or shot brief"],
+     say:["Make v2 of the door hanger with the new headline","Critique this flyer"], not:"It does not write the words or order the print."},
+    {id:"digital-marketer", biz:"all", role:"Ads, SEO, email, tracking", what:"Reads the numbers and says what to change in the ad account, on the site and in the inbox.",
+     use:["Google Ads decisions","SEO and Google Business Profile","Email lifecycle plans","Tracking and attribution"],
+     say:["Read this week's Google Ads numbers and tell me what to do","Why do our service pages rank so low?"], not:"A whole SDLR Meta funnel is the <code>sdlr-campaign</code> skill."},
+    {id:"svm-ad-scriptwriter", biz:"svm", role:"Video ad scripts, as a hand-off", what:"The same script system as the skill, run in the background for a full package.",
+     use:["A complete script package for a client","An ad brief from a questionnaire","A testing plan"],
+     say:["Have the scriptwriter build the full package for [client]"], not:"For a few quick hooks, use the skill of the same name."}
+  ]},
+  {group:"Sales and clients", list:[
+    {id:"account-lead", biz:"all", role:"Sales and client care", what:"Owns the relationship from first touch to renewal. Drafts every message; you send.",
+     use:["A pipeline review","Follow-up for a stalled proposal","Prep for a call or walkthrough","Kickoff, status updates, an unhappy client"],
+     say:["Review my pipeline and tell me who to call today","Prep me for tomorrow's walkthrough"], not:"Pricing the estimate is the <code>sdlr-estimate</code> skill."}
+  ]},
+  {group:"Platforms and production", list:[
+    {id:"ghl-expert", biz:"all", role:"GoHighLevel, as a hand-off", what:"The same playbook as the skill, for deep research or an audit you want handed off.",
+     use:["A deep can-it-do-this question","An audit of a sub-account","A long build spec"],
+     say:["Have the GHL expert audit the SDLR workflows"], not:"For quick or hands-on GoHighLevel work, use the <code>gohighlevel</code> skill."},
+    {id:"video-editor", biz:"all", role:"Video editor", what:"Watches the footage, plans the cut, edits, captions, colors and files the final with the footage.",
+     use:["A rough cut or a finished edit","Captions and exports in every ratio","Color: the house look, or a neutral client grade","A live timeline in Premiere or Resolve"],
+     say:["Cut a 30-second vertical from the deck build footage","Add captions and export all three ratios"], not:"Scripts are <code>svm-ad-scriptwriter</code>. What to film is <code>social-media-manager</code>."}
+  ]},
+  {group:"Risk", list:[
+    {id:"legal-liaison", biz:"all", role:"Legal risk spotter", what:"Flags only. Lists the exact questions for an attorney, the broker or the licence board.",
+     use:["Before signing or sending a contract","Before publishing a claim","Worker, licence, insurance or privacy questions"],
+     say:["Check this agreement for anything I should ask a lawyer","Is this warranty line a risk?"], not:"It never gives legal advice or writes legal wording."}
+  ]},
+  {group:"Personal", list:[
+    {id:"personal-finance", biz:"personal", role:"Your money gatekeeper", what:"Guards the money dashboard, finds leaks and talks them through. Checks your goals are current first.",
+     use:["How am I doing this month","A subscription or habit review","Refreshing the dashboard"],
+     say:["Refresh my money dashboard and tell me what changed"], not:"Business pricing and cash are <code>cfo</code>. It never moves money."},
+    {id:"chef", biz:"personal", role:"Cooking coach", what:"Teaches the technique, writes recipes in your cookbook's format and builds shopping lists.",
+     use:["What to cook with what you have","A meal-prep plan","A new recipe for the cookbook"],
+     say:["Plan Sunday meal prep with chicken thighs","Why did my rice come out mushy?"], not:""}
+  ]}
+];
+
+const PICK = [
+  ["Words for an ad, page or email","<code>copywriter</code>","<code>svm-ad-scriptwriter</code> (video ad scripts only)"],
+  ["Video ad scripts for a contractor","<code>svm-ad-scriptwriter</code>","<code>copywriter</code>"],
+  ["A whole SDLR Meta campaign","<code>sdlr-campaign</code> skill","Asking five agents one at a time"],
+  ["A yes or no on a business idea","<code>hormozi-strategist</code>","<code>cmo</code> (plans) or <code>chief-of-staff</code> (priorities)"],
+  ["What to do this week","<code>chief-of-staff</code>","<code>hormozi-strategist</code>"],
+  ["Business money","<code>cfo</code>","<code>personal-finance</code>"],
+  ["Your own money","<code>personal-finance</code>","<code>cfo</code>"],
+  ["A price for an SDLR job","<code>sdlr-estimate</code> skill","<code>cfo</code> (it judges margin, it does not write estimates)"],
+  ["Following up after the estimate","<code>account-lead</code>","<code>sdlr-estimate</code>"],
+  ["A quick GoHighLevel fix you want to watch","<code>gohighlevel</code> skill","<code>ghl-expert</code>"],
+  ["A long GoHighLevel audit","<code>ghl-expert</code>","<code>gohighlevel</code> skill"],
+  ["What to post","<code>social-media-manager</code>","<code>copywriter</code> (it writes what the plan calls for)"],
+  ["A print piece","<code>brand-designer</code> for the file, <code>copywriter</code> for the words","<code>sdlr-campaign</code> (that is for ad images)"],
+  ["Google Ads","<code>digital-marketer</code>","<code>sdlr-campaign</code> (Meta only)"],
+  ["How a process should run","<code>coo</code>","<code>gohighlevel</code> (it builds what the COO designs)"]
+];
+
+/* state: ok | warn | off | bad */
+const AUTOS = [
+  ["SDLR inbox organizer","Every day, early morning","Sorts the office inbox.","Running","ok"],
+  ["SDLR weekly pipeline numbers","Monday morning","Sends the pipeline numbers as a message.","Running","ok"],
+  ["SDLR pipeline digest","Monday morning","Emails the week's pipeline summary. Overlaps the one above.","Running","ok"],
+  ["SDLR Google Ads search-terms check","Monday and Thursday morning","Blocks junk searches and logs clicks, cost and leads. Changes nothing else.","Running","ok"],
+  ["SDLR reels coach check-in","Monday and Thursday afternoon","Checks the real-job reels plan. Read only.","Running","ok"],
+  ["SDLR weekly SEO","Monday morning","Tracks rankings. Its keyword list is missing pergola and patio-cover terms.","Running, needs a tune-up","warn"],
+  ["Google Ads dashboard feed","Every hour","Feeds the ads dashboard on the hub.","Running","ok"],
+  ["SDLR weekly website recap","Monday morning","Weekly site traffic report. Fails when it cannot choose a browser.","Failing most weeks","bad"],
+  ["SDLR hub publish (backstop)","Monday, overnight","Publishes the week's SDLR content to the hub.","Check","warn"],
+  ["SDLR blog draft","Monday, early morning","Drafts a blog post. Named monthly, scheduled weekly.","Check","warn"],
+  ["SDLR weekly content (two builders)","Sunday evening","Built and scheduled the generated Instagram and Facebook posts.","Paused Nov 30","off"],
+  ["Money dashboard weekly refresh","Friday morning","Refreshes the personal money dashboard.","Not found","bad"]
+];
+
+const RENAMED = [
+  ["sdlr-campaign-runner, sdlr-campaign-messaging, sdlr-ad-creative, sdlr-landing-page, sdlr-email-nurture, sdlr-lead-ops, sdlr-meta-launch","<code>sdlr-campaign</code> (one skill, six stages)"],
+  ["sdlr-estimator skill, landscape-estimate skill, estimator agent","<code>sdlr-estimate</code> (one skill)"],
+  ["gohighlevel-expert skill","<code>gohighlevel</code> skill. The <code>ghl-expert</code> agent stays for hand-offs and follows the same file."],
+  ["svm-ad-scriptwriter (uploaded copy)","Same name, now in the workspace. The agent of the same name follows it."],
+  ["rename-chat, desktop-handoff (uploaded copies)","Same names, now in the workspace and updated. Rename now sets the title by itself."]
+];
+
+const BIZ = [["any","Everything"],["sdlr","SDLR"],["svm","Agency (SVM)"],["workspace","Workspace"],["personal","Personal"]];
+
+/* ---------- render ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const bizLabel = b => ({sdlr:"SDLR",svm:"Agency",all:"Any business",workspace:"Workspace",personal:"Personal"}[b] || b);
+let biz = "any", q = "";
+
+function sayBtns(list){ return list.map(t => `<button type="button" data-copy="${esc(t)}" title="Tap to copy">${esc(t)}</button>`).join(""); }
+
+function card(o, type){
+  const hay = [o.id, o.role, o.what, (o.use||[]).join(" "), (o.say||[]).join(" "), o.not||""].join(" ").toLowerCase();
+  return `<div class="card" data-biz="${o.biz}" data-hay="${esc(hay)}">
+    <div class="top"><h3>${esc(o.id)}</h3><span><span class="tag ${type}">${type}</span></span></div>
+    <p class="role">${esc(o.role)} <span class="tag biz">${bizLabel(o.biz)}</span></p>
+    <p class="what">${esc(o.what)}</p>
+    <div class="lbl">Use it for</div><ul>${o.use.map(u => `<li>${esc(u)}</li>`).join("")}</ul>
+    <div class="lbl">Say</div><div class="say">${sayBtns(o.say)}</div>
+    ${o.not ? `<div class="not">${o.not}</div>` : ""}
+  </div>`;
+}
+
+function render(){
+  $("#chips").innerHTML = BIZ.map(([id,n]) => `<button class="chip${id===biz?" on":""}" data-biz="${id}">${n}</button>`).join("");
+  $("#finderList").innerHTML = FINDER.map(f => {
+    const hay = [f.ask, f.hint||"", f.who, f.get, f.k||""].join(" ").toLowerCase();
+    return `<div class="row" data-biz="${f.biz}" data-hay="${esc(hay)}">
+      <div class="ask">&ldquo;${esc(f.ask)}&rdquo;${f.hint ? `<small>${esc(f.hint)}</small>` : ""}</div>
+      <div class="use"><div><span class="who">${esc(f.who)}</span> &nbsp;<span class="tag ${f.type}">${f.type}</span> <span class="tag biz">${bizLabel(f.biz)}</span></div><div class="get">${esc(f.get)}</div></div>
+    </div>`;
+  }).join("");
+  $("#skillGrid").innerHTML = SKILLS.map(s => card(s,"skill")).join("");
+  $("#teamGroups").innerHTML = TEAM.map(g => `<div class="tg"><div class="grp">${esc(g.group)}</div><div class="grid">${g.list.map(a => card(a,"agent")).join("")}</div></div>`).join("");
+  $("#pickTable tbody").innerHTML = PICK.map(r => `<tr data-hay="${esc(r.join(" ").toLowerCase())}"><td><b>${r[0]}</b></td><td>${r[1]}</td><td style="color:var(--muted)">${r[2]}</td></tr>`).join("");
+  $("#autoTable tbody").innerHTML = AUTOS.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td style="color:var(--muted)">${esc(r[2])}</td><td class="st ${r[4]}">${esc(r[3])}</td></tr>`).join("");
+  $("#renTable tbody").innerHTML = RENAMED.map(r => `<tr><td style="color:var(--muted)">${esc(r[0])}</td><td>${r[1]}</td></tr>`).join("");
+  document.querySelectorAll(".upd").forEach(e => e.textContent = UPDATED);
+  filter();
+}
+
+function matches(el){
+  const b = el.dataset.biz;
+  const bizOk = biz === "any" || !b || b === biz || b === "all";
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hay = el.dataset.hay || "";
+  return bizOk && words.every(w => hay.includes(w));
+}
+
+function filter(){
+  let n = 0;
+  document.querySelectorAll("#finderList .row").forEach(el => { const ok = matches(el); el.classList.toggle("hide", !ok); if (ok) n++; });
+  $("#finderEmpty").style.display = n ? "none" : "block";
+  document.querySelectorAll("#skillGrid .card").forEach(el => el.classList.toggle("hide", !matches(el)));
+  let t = 0;
+  document.querySelectorAll("#teamGroups .tg").forEach(g => {
+    let c = 0;
+    g.querySelectorAll(".card").forEach(el => { const ok = matches(el); el.classList.toggle("hide", !ok); if (ok) c++; });
+    g.classList.toggle("hide", !c); t += c;
+  });
+  $("#teamEmpty").style.display = t ? "none" : "block";
+  document.querySelectorAll("#pickTable tbody tr").forEach(el => el.classList.toggle("hide", !matches(el)));
+}
+
+document.addEventListener("click", e => {
+  const chip = e.target.closest(".chip");
+  if (chip){ biz = chip.dataset.biz; document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === chip)); filter(); return; }
+  const b = e.target.closest("button[data-copy]");
+  if (b){
+    const text = b.dataset.copy, old = b.textContent;
+    const done = () => { b.classList.add("done"); b.textContent = "Copied. Paste it into Claude."; setTimeout(() => { b.classList.remove("done"); b.textContent = old; }, 1400); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done); else done();
+  }
+});
+$("#q").addEventListener("input", e => { q = e.target.value; filter(); });
+render();
+</script>
+</body>
+</html>
