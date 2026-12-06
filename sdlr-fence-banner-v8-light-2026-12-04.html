@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fence Banner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#F5F1E8;--ink:#1F1F1F;--muted:#5A5A55;--forest:#2E382B;--sage7:#3E4A3A;--gold8:#826D45;--line:#E5DECA;--card:#FFFFFF}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--paper);color:var(--ink);font:16px/1.6 Inter,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:44px 16px 80px}
+  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold8);font-weight:600}
+  h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(34px,5vw,54px);line-height:1.05;margin:10px 0 14px;color:var(--forest)}
+  h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:28px;margin:46px 0 10px;color:var(--forest)}
+  h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:22px;margin:28px 0 6px;color:var(--forest)}
+  .lede{font-size:18px;color:#33332F;max-width:780px}
+  .rule{height:2px;width:64px;background:var(--gold8);margin:22px 0 4px}
+  figure{margin:26px 0 0}
+  figure img{display:block;width:100%;height:auto;border-radius:4px;border:1px solid var(--line);background:#fff}
+  figcaption{font-size:14px;color:var(--muted);margin-top:9px;max-width:820px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media (max-width:760px){.two,.three{grid-template-columns:1fr}}
+  ul.changes{max-width:820px;padding-left:20px;margin:8px 0 0}
+  ul.changes li{margin:5px 0}
+  .tbl{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}
+  td,th{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top;text-align:left}
+  th{font-weight:600;color:var(--sage7)}
+  td:first-child{width:210px;color:var(--muted);font-weight:500}
+  .note{font-size:14px;color:var(--muted);margin-top:10px;max-width:820px}
+  .flag{border-left:3px solid var(--gold8);background:#EFE9DB;padding:14px 18px;margin:22px 0;max-width:860px}
+  .flag p{margin:0}
+  .dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .dl a,.dl button{display:inline-block;padding:11px 16px;border-radius:999px;background:var(--forest);color:var(--paper);text-decoration:none;font:600 14px/1.2 Inter,sans-serif;letter-spacing:.02em;border:0;cursor:pointer}
+  .dl a.alt,.dl button.alt{background:transparent;color:var(--forest);border:1.5px solid var(--forest)}
+  code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:#ece6d8;padding:1px 6px;border-radius:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">San Diego Landscape Remodeling · Fence banner · Version 8 · Light · December 4, 2026 · Not approved yet</div>
+  <h1>The banner, on cream like the yard signs</h1>
+  <p class="lede">Version 7 has a large dark green field. Version 8 turns that field cream and keeps everything else: the headline, the photo, the sign number. Version 7 is still the approved banner until you say otherwise.</p>
+  <div class="rule"></div>
+  <figure><img src="sdlr-fence-banner/2026-12-04-v8-light/v7-vs-v8.jpg" alt="The printed Version 7 banner above the light Version 8">
+    <figcaption>The banner printed in November (top) and the light version (bottom).</figcaption></figure>
+
+  <h2>Two ways to do it. Option A is the one to pick.</h2>
+  <div class="two">
+    <figure><img src="sdlr-fence-banner/2026-12-04-v8-light/option-a.jpg" alt="Option A: cream field with a slim dark green strip for the gold logo">
+      <figcaption><b>Option A, recommended.</b> Cream field, dark green words, and a slim green strip for the gold logo. This is how the yard signs are built.</figcaption></figure>
+    <figure><img src="sdlr-fence-banner/2026-12-04-v8-light/option-b.jpg" alt="Option B: all cream with a dark green logo">
+      <figcaption><b>Option B.</b> All cream, dark green logo, no green strip and no gold.</figcaption></figure>
+  </div>
+  <figure><img src="sdlr-fence-banner/2026-12-04-v8-light/street-test.jpg" alt="Both options shrunk to what a driver sees from 80 feet">
+    <figcaption>What a driver sees from 80 feet. In Option A the green strip keeps the name apart from the headline. In Option B the logo and the headline run together into one dark block.</figcaption></figure>
+
+  <h2>What changed</h2>
+  <ul class="changes">
+    <li><b>The big dark green field is now cream.</b> The headline is dark green on cream instead of cream on green.</li>
+    <li><b>"Ready to remodel yours?" is dark green</b> instead of gold, because gold cannot be read on cream.</li>
+    <li><b>The photo is the same one, a little brighter,</b> because the last print run came back darker than the screen. This has not been checked on a printed banner.</li>
+    <li><b>Every word, the number (619) 613-2201 and both sizes are the same.</b></li>
+  </ul>
+
+  <h2>Print files (Option A)</h2>
+  <div class="dl">
+    <a href="sdlr-fence-banner/2026-12-04-v8-light/sdlr-fence-banner-v8-light-A-10x5ft-2026-12-04.pdf">10 × 5 ft print PDF · 27 MB</a>
+    <a href="sdlr-fence-banner/2026-12-04-v8-light/sdlr-fence-banner-v8-light-A-8x4ft-2026-12-04.pdf">8 × 4 ft print PDF · 27 MB</a>
+  </div>
+  <p class="note">PDFs with bleed, the same kind of file the November banners were printed from. Option B's print files are in the SDLR folder under assets/print-ready/fence-banner/print-files/v8-light-2026-12-04.</p>
+
+  <div class="flag"><p><b>Before printing.</b> The November banners are already hanging and do not need replacing; this is for the next ones. Ask the print shop how cream looks on mesh vinyl, since mesh can make light colours look greyer.</p></div>
+</div>
+
+</body>
+</html>

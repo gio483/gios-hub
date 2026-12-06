@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SDLR Leave-Behind Booklet</title>
+<meta name="description" content="Flip through the SDLR consultation booklet (v8, the light version, 12 pages) and the folder it comes in, page by page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --forest:#2E382B; --sage7:#3E4A3A; --gold:#BDA572; --gold8:#826D45; --paper:#F5F1E8; --sage-t:#BAC0AF;
+    --table:#DCD5C4; --table2:#F3EEE2; --ink-on-dark:#2E382B; --muted-on-dark:#6B7266;
+    --bar-h:56px; --ctl-h:58px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--table);color:var(--ink-on-dark);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  button{font:inherit;color:inherit}
+
+  /* ---- the table the booklet sits on ---- */
+  .desk{position:relative;height:100vh;height:100dvh;min-height:560px;display:flex;flex-direction:column;
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 42%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%),
+      radial-gradient(ellipse at 50% 45%, var(--table2) 0%, var(--table) 72%);
+    overflow:hidden}
+  .desk::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.10;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+  /* ---- top bar ---- */
+  .bar{height:var(--bar-h);flex:0 0 auto;display:flex;align-items:center;gap:14px;padding:0 16px;position:relative;z-index:5;
+    border-bottom:1px solid rgba(46,56,43,.14);background:rgba(255,255,255,.55);backdrop-filter:blur(6px)}
+  .brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+  .brand b{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:21px;letter-spacing:.06em;color:var(--forest)}
+  .brand span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-on-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tabs{margin-left:auto;display:flex;gap:4px;padding:3px;border:1px solid rgba(46,56,43,.25);border-radius:999px;background:rgba(255,255,255,.5)}
+  .tabs button{background:none;border:0;cursor:pointer;padding:6px 14px;border-radius:999px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-on-dark)}
+  .tabs button.on{background:var(--forest);color:var(--paper);font-weight:600}
+  .tools{display:flex;gap:6px}
+  .tool{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 12px;border-radius:8px;cursor:pointer;
+    border:1px solid rgba(46,56,43,.28);background:rgba(255,255,255,.5);color:var(--ink-on-dark);font-size:12px;letter-spacing:.06em;text-decoration:none}
+  .tool:hover{border-color:var(--forest)}
+  .tool svg{width:16px;height:16px}
+
+  /* ---- stage ---- */
+  .stage{position:relative;flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:18px 16px 6px;min-height:0}
+  .view{position:absolute;inset:18px 16px 6px;display:flex;align-items:center;justify-content:center}
+  .view[hidden]{display:none}
+  .book{transition:transform .65s cubic-bezier(.3,.7,.2,1);filter:drop-shadow(0 20px 24px rgba(70,58,30,.26)) drop-shadow(0 3px 5px rgba(70,58,30,.22))}
+  .page{background:var(--paper);overflow:hidden}
+  .page img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+  /* the fold: paper curves into the spine, so the gutter darkens and the crest just off it catches light */
+  .page .fold{position:absolute;top:0;bottom:0;width:14%;pointer-events:none}
+  .pg-r .fold{left:0;background:linear-gradient(to right,rgba(0,0,0,.24) 0,rgba(0,0,0,.09) 2.2%,rgba(255,255,255,.07) 5%,rgba(255,255,255,0) 11%)}
+  .pg-l .fold{right:0;background:linear-gradient(to left,rgba(0,0,0,.24) 0,rgba(0,0,0,.09) 2.2%,rgba(255,255,255,.07) 5%,rgba(255,255,255,0) 11%)}
+  .pg-cover .fold{opacity:.45}
+  .hard .fold{opacity:.35}
+  /* paper tooth */
+  .page::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>")}
+  /* saddle-stitch staples: only seen on the centre spread, lying along the fold */
+  .staple{position:absolute;width:3px;height:4.6%;pointer-events:none;border-radius:1px;
+    background:linear-gradient(90deg,#7d8287,#eef0f2 45%,#a7acb1);box-shadow:0 0 1px rgba(0,0,0,.45)}
+  .pg-l .staple{right:0}.pg-r .staple{left:0}
+  .staple.s1{top:22%}.staple.s2{top:73.4%}
+
+  .hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:4;pointer-events:none;
+    background:rgba(255,255,255,.92);border:1px solid rgba(46,56,43,.2);color:var(--ink-on-dark);
+    font-size:12.5px;letter-spacing:.02em;padding:9px 16px;border-radius:999px;white-space:nowrap;transition:opacity .6s}
+  .hint.gone{opacity:0}
+
+  /* ---- controls ---- */
+  .ctl{height:var(--ctl-h);flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:16px;position:relative;z-index:5}
+  .arrow{width:42px;height:42px;border-radius:50%;border:1px solid rgba(46,56,43,.35);background:rgba(255,255,255,.6);cursor:pointer;display:grid;place-items:center;color:var(--forest)}
+  .arrow:hover:not(:disabled){border-color:var(--forest);background:#fff}
+  .arrow:disabled{opacity:.25;cursor:default}
+  .arrow svg{width:18px;height:18px}
+  .where{min-width:250px;text-align:center;line-height:1.25}
+  .where .n{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold8);font-weight:600}
+  .where .t{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;color:var(--ink-on-dark)}
+  .rail-toggle{position:absolute;right:16px}
+
+  .rail{flex:0 0 auto;display:flex;gap:10px;justify-content:flex-start;overflow-x:auto;padding:4px 16px 14px;position:relative;z-index:5;scrollbar-width:thin}
+  .rail::before,.rail::after{content:"";margin:auto}   /* centred when it fits, scrollable from the first page when it doesn't */
+  .rail[hidden]{display:none}
+  .thumb{flex:0 0 auto;display:flex;gap:0;padding:3px;border-radius:4px;border:1px solid transparent;background:none;cursor:pointer;opacity:.8;transition:opacity .2s,border-color .2s}
+  .thumb img{height:54px;width:auto;display:block;box-shadow:0 2px 6px rgba(70,58,30,.3)}
+  .thumb:hover{opacity:1}
+  .thumb.on{opacity:1;border-color:var(--forest)}
+
+  /* ---- notes below the desk ---- */
+  .notes{background:var(--paper);color:#1F1F1F;padding:56px 20px 80px}
+  .notes .in{max-width:860px;margin:0 auto}
+  .eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--sage7);font-weight:500}
+  .rule{width:64px;height:2px;background:var(--gold8);margin:12px 0 16px}
+  .notes h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:34px;line-height:1.1;margin:0 0 18px;color:#1F1F1F}
+  .notes h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:22px;margin:30px 0 8px}
+  .notes p,.notes li{font-size:15px;line-height:1.65;color:#2b2b28}
+  .notes ul{padding-left:20px;margin:6px 0}
+  .flag{border-left:3px solid var(--gold8);background:#EFE9DB;padding:14px 18px;margin:22px 0}
+  .flag p{margin:0}
+  .dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .dl a{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:8px;background:var(--forest);color:var(--paper);text-decoration:none;font-size:14px}
+  .dl a span{color:var(--sage-t);font-size:12px}
+  table.pages{border-collapse:collapse;width:100%;margin-top:8px;font-size:14px}
+  table.pages td{border-top:1px solid #E5DECA;padding:8px 10px;vertical-align:top}
+  table.pages td:first-child{white-space:nowrap;color:var(--gold8);font-weight:600;width:110px}
+
+  @media (max-width:760px){
+    :root{--bar-h:52px}
+    .brand span{display:none}
+    .tools .tool .lbl{display:none}
+    .tools .tool{padding:0 10px}
+    .where{min-width:0}
+    .where .t{font-size:16px}
+    .rail-toggle{display:none}
+    .hint{white-space:normal;width:min(88vw,360px);text-align:center}
+    .notes h2{font-size:28px}
+  }
+</style>
+</head>
+<body>
+
+<div class="desk" id="desk">
+  <header class="bar">
+    <div class="brand"><b>SDLR</b><span>Leave-behind kit · v8 light · Dec 4, 2026</span></div>
+    <nav class="tabs" aria-label="What to look at">
+      <button type="button" data-view="booklet" class="on">Booklet</button>
+      <button type="button" data-view="folder">Folder</button>
+    </nav>
+    <div class="tools">
+      <a class="tool" id="pdf" href="sdlr-leave-behind-kit/2026-12-04-v8/SDLR-leave-behind-booklet-v8-2026-12-04-print-CMYK.pdf" title="Download the print PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg><span class="lbl">PDF</span></a>
+      <button class="tool" id="fs" type="button" title="Full screen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lbl">Full screen</span></button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="view" id="v-booklet"><div class="book" id="book"></div></div>
+    <div class="view" id="v-folder" hidden><div class="book" id="folder"></div></div>
+    <div class="hint" id="hint">Click a page or drag its corner to turn it. The arrow keys work too.</div>
+  </main>
+
+  <div class="ctl">
+    <button class="arrow" id="prev" type="button" aria-label="Previous page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="where" aria-live="polite"><span class="n" id="where-n">Front cover</span><span class="t" id="where-t">Why families choose SDLR</span></div>
+    <button class="arrow" id="next" type="button" aria-label="Next page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="tool rail-toggle" id="railBtn" type="button" title="Show or hide the page strip">Pages</button>
+  </div>
+  <div class="rail" id="rail"></div>
+</div>
+
+<section class="notes">
+  <div class="in">
+    <div class="eyebrow">Version 8 · Light · December 4, 2026 · Not approved yet</div>
+    <div class="rule"></div>
+    <h2>The same kit, on the bright side.</h2>
+    <p>After the door hangers printed dark, Gio asked for every print piece on the light side, like the yard signs. Version 7 had dark green covers and several dusk photos. Version 8 keeps the same words, the same 12 pages and the same layout, and moves all of it onto cream with daylight photos. Version 7 is still in the Versions list above; nothing was thrown away.</p>
+    <img src="sdlr-leave-behind-kit/2026-12-04-v8/v7-vs-v8.jpg" alt="Version 7 and Version 8 of the folder and booklet side by side" style="width:100%;height:auto;display:block;border-radius:6px;margin:14px 0 6px">
+
+    <h3>Is the kit complete?</h3>
+    <ul>
+      <li><b>Yes, every page is finished.</b> All 12 booklet pages and all four folder faces are filled in. No placeholder words and no empty slot. Every face was looked at.</li>
+      <li><b>Both QR codes work.</b> The one on the folder back and the one on the booklet's back cover both open the booking page. Each is tagged, so folder scans and booklet scans are counted on their own.</li>
+      <li><b>The details are right.</b> Main line (619) 613-2511 in all four places, CSLB #1139785, and the La Mesa office address.</li>
+      <li><b>The print files are made.</b> Layered Illustrator files and print PDFs for the folder and the booklet.</li>
+      <li><b>What is left is yours:</b> the yes or no list below, and picking the printers.</li>
+    </ul>
+
+    <h3>What changed from Version 7</h3>
+    <table class="pages">
+      <tr><td>Folder front</td><td>A daylight photo of the pergola and stone fireplace replaces the blue-hour one. The logo is dark green. The headline sits on cream.</td></tr>
+      <tr><td>Folder back</td><td>The solid dark green face is now cream, with dark green words and QR code.</td></tr>
+      <tr><td>Pockets</td><td>Cream with a slim dark green band along the top. They were solid dark green.</td></tr>
+      <tr><td>Page 2</td><td>The "With SDLR" column sits on white, so it stands out from the "Too often" column.</td></tr>
+      <tr><td>Page 4</td><td>The fireplace at dusk became the same fireplace and pergola in daylight.</td></tr>
+      <tr><td>Page 7</td><td>The dusk shot of Chelsea Street became the lounge under the olive tree, in daylight.</td></tr>
+      <tr><td>Page 8</td><td>The blue-hour pool became the same pool at golden hour.</td></tr>
+      <tr><td>Page 10</td><td>North Park is still an evening photo. It is the only kind that exists of that house, so it was brightened instead.</td></tr>
+      <tr><td>Page 12</td><td>The dark green band became a white card with dark green words and QR code.</td></tr>
+      <tr><td>Every page</td><td>Words are dark green on cream. Every photo was brightened a little for paper.</td></tr>
+    </table>
+    <p>One mark changed in the words: the long dash after "CSLB #1139785" became a dot, in two places. Nothing else was rewritten.</p>
+
+    <div class="flag">
+      <p><b>Read before printing.</b> Nothing has been ordered. The brightening is a best guess until there is ink on paper, so ask the printer for one printed proof before the full run. As in Version 7, every image in Our Work is a design rendering, and page 6 says so in one small line.</p>
+    </div>
+
+    <h3>Yes or no, Gio and Mike</h3>
+    <p>The booklet makes these promises to a homeowner. Each line stays in until one of you says otherwise.</p>
+    <ol style="padding-left:22px;margin:6px 0">
+      <li>Every material in a proposal is listed by brand and product line.</li>
+      <li>A project manager is on site through every phase, and is the client's direct line from the first walk to the final inspection.</li>
+      <li>Projects are "planned months ahead", and the client always knows what happens this week and next.</li>
+      <li>The number the client approves is the number we build to, and any change is written down and approved first.</li>
+      <li>The six "How we build" items are true on every job (drainage planned first, base compacted in layers, installed to the maker's instructions, permitted where required).</li>
+      <li>Every client gets a handover binder with every material, warranty and care instruction.</li>
+      <li>The 10-Month Walk-Through happens on every project, at no charge.</li>
+      <li>"Ongoing outdoor care" is a service you offer today.</li>
+      <li>Keep all six projects in Our Work, or show Chelsea Street only.</li>
+      <li>The kit says nothing about insurance. Leave it that way, or add "General liability insured".</li>
+    </ol>
+
+    <h3>Your call on the design</h3>
+    <ul>
+      <li>Page 10: keep North Park with its evening photo, or leave North Park out until there is a daylight picture.</li>
+      <li>Page 7: the lounge photo (used here), or the wide daylight shot of the whole yard. The wide one is sharper, but it repeats the big photo on page 6.</li>
+      <li>Page 6: the small "design renderings" line is very light grey, the same as Version 7. It can go one shade darker.</li>
+    </ul>
+
+    <h3>To order (nothing ordered yet)</h3>
+    <ul>
+      <li>Booklet: 12 pages, 8.5 × 11, saddle stitch (two staples on the fold), self-cover, 100 lb silk or gloss text, full colour, full bleed. The PDF is 12 single pages in reading order, which is what booklet printers ask for.</li>
+      <li>Folder: 9 × 12 two-pocket presentation folder; the panels go onto the printer's die template at order time.</li>
+    </ul>
+    <div class="dl">
+      <a href="sdlr-leave-behind-kit/2026-12-04-v8/SDLR-leave-behind-booklet-v8-2026-12-04-print-CMYK.pdf">Booklet print PDF <span>12 pages · 18 MB</span></a>
+      <a href="sdlr-leave-behind-kit/2026-12-04-v8/SDLR-leave-behind-folder-v8-2026-12-04-print-CMYK.pdf">Folder print PDF <span>4 pages · 4 MB</span></a>
+    </div>
+
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+<script>
+(function(){
+  var A = 'sdlr-leave-behind-kit/2026-12-04-v8/';
+  var MIN_W = 360;                       // a page narrower than this shows one page at a time
+
+  var BOOKLET = {
+    el: 'book', ratio: 8.5 / 11, hard: false,
+    pages: ['p01','p02','p03','p04','p05','p06','p07','p08','p09','p10','p11','p12'],
+    staples: [5, 6],                     // pages 6 and 7: the centre spread
+    names: ['Front cover','Five worries','How we build','Materials','How a project works','Our work',
+            'Chelsea Street, La Jolla','Rancho Santa Fe','Del Mar · Mount Helix','North Park · Point Loma',
+            'After we finish','Back cover'],
+    spreadTitle: { 0:'Why families choose SDLR', 1:'Five worries · How we build', 3:'Materials · How a project works',
+                   5:'Our work · Chelsea Street, La Jolla', 7:'Rancho Santa Fe · Del Mar, Mount Helix',
+                   9:'North Park, Point Loma · After we finish', 11:'Book a consultation' }
+  };
+  var FOLDER = {
+    el: 'folder', ratio: 9 / 12, hard: true,
+    pages: ['folder-front','folder-inside-left','folder-inside-right','folder-back'],
+    staples: [],
+    names: ['Folder front','Inside left','Inside right','Folder back'],
+    spreadTitle: { 0:'Done right, the first time.', 1:'The letter, and the booklet in its pocket', 3:'Book a consultation' }
+  };
+
+  var stage = document.getElementById('stage');
+  var views = { booklet: document.getElementById('v-booklet'), folder: document.getElementById('v-folder') };
+  var active = 'booklet';
+  var books = {};
+
+  function build(cfg){
+    var host = document.getElementById(cfg.el);
+    var n = cfg.pages.length;
+    cfg.pages.forEach(function(name, i){
+      var d = document.createElement('div');
+      var side = (i % 2 === 0) ? 'pg-r' : 'pg-l';
+      d.className = 'page ' + side + ((i === 0 || i === n - 1) ? ' pg-cover' : '') + (cfg.hard ? ' hard' : '');
+      d.setAttribute('data-density', cfg.hard ? 'hard' : 'soft');
+      var img = document.createElement('img');
+      img.src = A + 'pages/' + name + '.jpg';
+      img.alt = cfg.names[i];
+      img.draggable = false;
+      d.appendChild(img);
+      var f = document.createElement('i'); f.className = 'fold'; d.appendChild(f);
+      if (cfg.staples.indexOf(i) > -1) {
+        ['s1','s2'].forEach(function(s){ var st = document.createElement('i'); st.className = 'staple ' + s; d.appendChild(st); });
+      }
+      host.appendChild(d);
+    });
+    size(cfg);
+    var pf = new St.PageFlip(host, {
+      width: 850, height: Math.round(850 / cfg.ratio), size: 'stretch',
+      minWidth: MIN_W, maxWidth: 1200, minHeight: Math.round(MIN_W / cfg.ratio), maxHeight: Math.round(1200 / cfg.ratio),
+      showCover: true, usePortrait: true, autoSize: true, drawShadow: true, maxShadowOpacity: 0.38,
+      flippingTime: cfg.hard ? 1100 : 900, showPageCorners: true, mobileScrollSupport: true, swipeDistance: 24
+    });
+    pf.loadFromHTML(host.querySelectorAll('.page'));
+    size(cfg); pf.update();              // the library sets width:100% on start; fit the book to the desk again
+    // a self-cover booklet is one paper all the way through: keep its covers soft (the library stiffens covers)
+    if (!cfg.hard) {
+      try { var pc = pf.getPageCollection(); [0, n - 1].forEach(function(i){ pc.getPage(i).setDensity('soft'); }); } catch(e) {}
+    }
+    var b = { cfg: cfg, pf: pf, host: host, n: n };
+    pf.on('flip', function(){ settle(b); report(b); });
+    pf.on('changeOrientation', function(){ settle(b); report(b); });
+    pf.on('changeState', function(e){
+      // as soon as a closed book starts to open, slide it to the middle of the desk
+      if ((e.data === 'flipping' || e.data === 'user_fold') && b.host.style.transform) {
+        var i = pf.getCurrentPageIndex();
+        if (i === 0 || i === n - 1) b.host.style.transform = '';
+      }
+      hideHint();
+    });
+    books[cfg.el] = b;
+    settle(b); report(b); rail(b);
+    return b;
+  }
+
+  // size the book to the desk: a two-page spread when there's room, otherwise one page
+  function size(cfg){
+    var r = stage.getBoundingClientRect();
+    var W = Math.max(280, r.width - 32), H = Math.max(300, r.height - 30);
+    var spreadW = Math.min(W, H * 2 * cfg.ratio);
+    var landscape = spreadW >= 2 * MIN_W && W > H * 1.0;
+    var w = landscape ? spreadW : Math.min(W, H * cfg.ratio, 2 * MIN_W - 1);
+    document.getElementById(cfg.el).style.width = Math.floor(w) + 'px';
+  }
+
+  // closed on the front, the book sits in the middle of the desk; closed on the back, likewise
+  function settle(b){
+    var pf = b.pf, i = pf.getCurrentPageIndex();
+    if (pf.getOrientation() !== 'landscape') { b.host.style.transform = ''; return; }
+    var pw = b.host.getBoundingClientRect().width / 4;
+    b.host.style.transform = i === 0 ? 'translateX(' + (-pw) + 'px)' : (i === b.n - 1 ? 'translateX(' + pw + 'px)' : '');
+  }
+
+  function report(b){
+    if (b.cfg.el !== (active === 'booklet' ? 'book' : 'folder')) return;
+    var pf = b.pf, i = pf.getCurrentPageIndex(), n = b.n, land = pf.getOrientation() === 'landscape';
+    var label, title;
+    if (land && i > 0 && i < n - 1) {
+      var L = i % 2 === 1 ? i : i - 1;
+      label = b.cfg.hard ? 'Inside' : ('Pages ' + (L + 1) + '–' + (L + 2) + ' of ' + n);
+      title = b.cfg.spreadTitle[L] || (b.cfg.names[L] + ' · ' + b.cfg.names[L + 1]);
+    } else {
+      label = b.cfg.hard ? b.cfg.names[i] : (i === 0 ? 'Front cover' : (i === n - 1 ? 'Back cover' : 'Page ' + (i + 1) + ' of ' + n));
+      title = b.cfg.hard ? (b.cfg.spreadTitle[i] || b.cfg.spreadTitle[i - 1] || '') : (i === 0 || i === n - 1 ? b.cfg.spreadTitle[i] : b.cfg.names[i]);
+    }
+    document.getElementById('where-n').textContent = label;
+    document.getElementById('where-t').textContent = title;
+    document.getElementById('prev').disabled = i === 0;
+    document.getElementById('next').disabled = land ? (i >= n - 1 || (i === n - 2 && i % 2 === 1)) : i >= n - 1;
+    var groups = document.querySelectorAll('#rail .thumb');
+    var R = document.getElementById('rail');
+    groups.forEach(function(t){
+      var a = +t.dataset.a, z = +t.dataset.z, on = i >= a && i <= z;
+      t.classList.toggle('on', on);
+      if (on && R.scrollWidth > R.clientWidth) R.scrollTo({ left: t.offsetLeft - R.clientWidth / 2 + t.offsetWidth / 2, behavior: 'smooth' });
+    });
+  }
+
+  function rail(b){
+    var R = document.getElementById('rail'); R.innerHTML = '';
+    var n = b.n, groups = [[0]];
+    for (var k = 1; k < n - 1; k += 2) groups.push(k + 1 < n - 1 ? [k, k + 1] : [k]);
+    groups.push([n - 1]);
+    groups.forEach(function(g){
+      var t = document.createElement('button'); t.type = 'button'; t.className = 'thumb';
+      t.dataset.a = g[0]; t.dataset.z = g[g.length - 1];
+      t.title = g.map(function(i){ return b.cfg.names[i]; }).join(' · ');
+      g.forEach(function(i){ var im = document.createElement('img'); im.src = A + 'thumbs/' + b.cfg.pages[i] + '.jpg'; im.alt = ''; t.appendChild(im); });
+      t.onclick = function(){ hideHint(); var cur = b.pf.getCurrentPageIndex(); if (g.indexOf(cur) < 0) b.pf.flip(g[0]); };
+      R.appendChild(t);
+    });
+    report(b);
+  }
+
+  function current(){ return books[active === 'booklet' ? 'book' : 'folder']; }
+
+  // tabs
+  document.querySelectorAll('.tabs button').forEach(function(btn){
+    btn.onclick = function(){
+      active = btn.dataset.view;
+      document.querySelectorAll('.tabs button').forEach(function(x){ x.classList.toggle('on', x === btn); });
+      views.booklet.hidden = active !== 'booklet'; views.folder.hidden = active !== 'folder';
+      document.getElementById('pdf').href = 'sdlr-leave-behind-kit/2026-12-04-v8/' + (active === 'booklet' ? 'SDLR-leave-behind-booklet-v8-2026-12-04-print-CMYK.pdf' : 'SDLR-leave-behind-folder-v8-2026-12-04-print-CMYK.pdf');
+      var b = current();
+      if (!b) b = build(active === 'booklet' ? BOOKLET : FOLDER);
+      else { size(b.cfg); b.pf.update(); settle(b); rail(b); }
+    };
+  });
+
+  document.getElementById('prev').onclick = function(){ hideHint(); current().pf.flipPrev(); };
+  document.getElementById('next').onclick = function(){ hideHint(); current().pf.flipNext(); };
+  document.addEventListener('keydown', function(e){
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (e.key === 'ArrowRight') { hideHint(); current().pf.flipNext(); }
+    if (e.key === 'ArrowLeft') { hideHint(); current().pf.flipPrev(); }
+  });
+  document.getElementById('railBtn').onclick = function(){ var R = document.getElementById('rail'); R.hidden = !R.hidden; window.dispatchEvent(new Event('resize')); };
+
+  window.addEventListener('resize', function(){
+    Object.keys(books).forEach(function(k){ size(books[k].cfg); });
+    setTimeout(function(){ Object.keys(books).forEach(function(k){ settle(books[k]); }); }, 60);
+  });
+
+  document.getElementById('fs').onclick = function(){
+    var d = document.getElementById('desk');
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    if (d.requestFullscreen && document.fullscreenEnabled) d.requestFullscreen().catch(function(){ window.open(location.href, '_blank'); });
+    else window.open(location.href, '_blank');
+  };
+  document.addEventListener('fullscreenchange', function(){ setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 80); });
+
+  var hint = document.getElementById('hint'), hintT = setTimeout(hideHint, 7000);
+  function hideHint(){ clearTimeout(hintT); hint.classList.add('gone'); }
+
+  build(BOOKLET);
+})();
+</script>
+</body>
+</html>

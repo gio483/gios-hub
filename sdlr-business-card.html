@@ -19,8 +19,11 @@
 // So when a version is approved, mark it `final: true` (and take that off the old one).
 const VIEWER = { title:'Business Card', company:'sdlr', section:'handouts' };
 const VERSIONS = [
+  { date: '2026-12-04', label: 'Friday, December 4, 2026', items: [
+    { file: 'sdlr-business-card-v4-light-2026-12-04.html', name: 'Version 4 \u00b7 light', note: 'New, not approved yet: the front on cream with a dark green logo and a soft sage plan drawing, to match the yard signs. The back is unchanged. Foil files included' }
+  ]},
   { date: '2026-11-21', label: 'Saturday, November 21, 2026', items: [
-    { file: 'sdlr-business-card-v3-2026-11-21.html', name: 'Final \u00b7 Version 3', note: 'FINAL, approved November 22. Same pool idea finished: paving lines dropped so the garden carries the drawing, hot-foil set ready, Book a Consultation moved beside the QR' },
+    { file: 'sdlr-business-card-v3-2026-11-21.html', name: 'Final \u00b7 Version 3', final: true, note: 'FINAL, approved November 22. Same pool idea finished: paving lines dropped so the garden carries the drawing, hot-foil set ready, Book a Consultation moved beside the QR' },
     { file: 'sdlr-business-card-v2-2026-11-21.html', name: 'Version 2 \u00b7 site plan', note: 'The picked direction finished for Gio and Mike: pen-and-ink backyard plan tone-on-tone, gold logo in the pool, layered Illustrator file, print PDFs, finishes and prices' },
     { file: 'sdlr-business-card-v1-2026-11-21.html', name: 'Version 1 \u00b7 three directions', note: 'Monogram, site plan and split, against the April 2026 card' }
   ]}

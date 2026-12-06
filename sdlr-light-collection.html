@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F1E8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+<title>SDLR Light Collection</title>
+<meta name="description" content="Every San Diego Landscape Remodeling print piece on the light side, with the pieces that were already light, the leave-behind kit to flip through, and the new pieces.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#F5F1E8;--ink:#1F1F1F;--muted:#5A5A55;--forest:#2E382B;--sage7:#3E4A3A;--gold8:#826D45;--line:#E5DECA;--card:#FFFFFF}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Inter,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+  header{padding:30px 0 6px}
+  .back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-size:.9rem;font-weight:500}
+  .back:hover{color:var(--ink)}
+  .eyebrow{margin:20px 0 6px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold8);font-weight:600}
+  h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(38px,6vw,64px);line-height:1.02;margin:0;color:var(--forest)}
+  h1 em{font-style:italic;font-weight:500;color:var(--gold8)}
+  .lede{font-size:18px;color:#33332F;max-width:760px;margin:14px 0 0}
+  nav.jump{position:sticky;top:0;z-index:5;background:rgba(245,241,232,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);margin-top:26px}
+  nav.jump .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+  nav.jump a{flex:0 0 auto;text-decoration:none;font-size:13px;font-weight:600;color:var(--forest);border:1.5px solid var(--forest);border-radius:999px;padding:7px 13px;white-space:nowrap}
+  nav.jump a:hover{background:var(--forest);color:var(--paper)}
+  section{padding:54px 0 0;scroll-margin-top:54px}
+  h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 6px;color:var(--forest)}
+  .sub{color:var(--muted);max-width:760px;margin:0 0 6px}
+  .rule{height:2px;width:64px;background:var(--gold8);margin:16px 0 0}
+  .piece{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px 22px 24px;margin-top:22px;scroll-margin-top:70px}
+  .p-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+  .p-head h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:28px;line-height:1.1;margin:0;color:var(--forest)}
+  .chip{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;white-space:nowrap}
+  .chip.new{background:var(--forest);color:var(--paper)}
+  .chip.ok{background:#E3EADD;color:var(--forest)}
+  .what{max-width:820px;margin:10px 0 0;color:#33332F}
+  figure{margin:18px 0 0}
+  figure img{display:block;width:100%;height:auto;border-radius:4px;border:1px solid var(--line);background:#fff}
+  figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .two.narrow{max-width:720px}
+  @media (max-width:760px){.two{grid-template-columns:1fr}}
+  .dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .dl a{display:inline-block;padding:11px 16px;border-radius:999px;background:var(--forest);color:var(--paper);text-decoration:none;font:600 14px/1.2 Inter,sans-serif}
+  .dl a.alt{background:transparent;color:var(--forest);border:1.5px solid var(--forest)}
+  .flip{margin-top:18px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#DCD5C4}
+  .flip iframe{display:block;width:100%;height:min(82vh,860px);min-height:560px;border:0}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:20px}
+  .tile{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 12px 14px;text-decoration:none}
+  .tile:hover{border-color:var(--forest)}
+  .tile img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:5px;border:1px solid var(--line);background:var(--paper)}
+  .tile b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:21px;line-height:1.15;margin-top:11px;color:var(--forest)}
+  .tile span{display:block;font-size:14px;color:var(--muted);margin-top:4px;line-height:1.45}
+  ul.plain{max-width:860px;padding-left:20px;margin:14px 0 0}
+  ul.plain li{margin:8px 0}
+  .callbox{background:#EFE9DB;border-left:3px solid var(--gold8);padding:18px 22px;margin-top:20px;max-width:900px}
+  .callbox ol{margin:0;padding-left:20px}
+  .callbox li{margin:8px 0}
+  footer{padding:60px 0 70px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="back" href="index.html#sdlr/marketing">&larr; SDLR on the hub</a>
+  <div class="eyebrow">San Diego Landscape Remodeling · December 2026</div>
+  <h1>The <em>Light</em> Collection</h1>
+  <p class="lede">The door hangers printed dark. The yard signs look right. So every print piece now has a light version in the yard signs' look: cream field, dark green words, bright daylight photos. Nothing was deleted. Every earlier version is still on its own page.</p>
+</div></header>
+<nav class="jump"><div class="wrap">
+  <a href="#new">Remade light</a><a href="#kit">Leave-behind kit</a><a href="#already">Already light</a><a href="#handouts">New print pieces</a><a href="#online">New online pieces</a><a href="#left">Left alone</a><a href="#call">Your call</a>
+</div></nav>
+<main class="wrap">
+  <section id="new">
+    <h2>Remade light</h2>
+    <p class="sub">Same layout and words as before, turned light. None of these is approved or ordered. The version that was printed still opens first on each piece's own page.</p>
+    <div class="rule"></div>
+    <article class="piece" id="door-hanger">
+  <div class="p-head"><span class="chip new">New light version</span><h3>Door Hanger · Version 10</h3></div>
+  <p class="what">Same layout, same words and the same number, (619) 613-2855. The dusk photo under a dark green shade is gone. A daylight backyard now fades into cream, the logo is dark green, and only sky sits where the printer punches the hole.</p>
+  <figure><a href="sdlr-door-hangers/2026-12-04-v10-light/v9-vs-v10.jpg" target="_blank" rel="noopener"><img src="sdlr-door-hangers/2026-12-04-v10-light/v9-vs-v10.jpg" alt="The printed dark door hanger next to the new light one" loading="lazy"></a><figcaption>The one that was printed (left) and the light version (right).</figcaption></figure><div class="two narrow"><figure><a href="sdlr-door-hangers/2026-12-04-v10-light/on-door-front.jpg" target="_blank" rel="noopener"><img src="sdlr-door-hangers/2026-12-04-v10-light/on-door-front.jpg" alt="The light door hanger front on a door" loading="lazy"></a><figcaption>Front, on a door.</figcaption></figure><figure><a href="sdlr-door-hangers/2026-12-04-v10-light/on-door-back.jpg" target="_blank" rel="noopener"><img src="sdlr-door-hangers/2026-12-04-v10-light/on-door-back.jpg" alt="The light door hanger back on a door" loading="lazy"></a><figcaption>Back, on a door.</figcaption></figure></div>
+  
+  <div class="dl"><a href="sdlr-door-hangers.html?v=sdlr-door-hangers-v10-light-2026-12-04.html">Open the door hanger</a><a href="sdlr-door-hangers/2026-12-04-v10-light/SDLR-door-hanger-mailer-v10-light-2026-12-04-print-outlined-CMYK.pdf" class=alt>Print PDF</a></div>
+</article>
+<article class="piece" id="business-card">
+  <div class="p-head"><span class="chip new">New light version</span><h3>Business Card · Version 4</h3></div>
+  <p class="what">The front was solid dark green. It is now cream, with the same backyard plan and the logo in dark green. The back was already cream and has not changed. Gold foil files are included if you still want a gold logo.</p>
+  <figure><a href="sdlr-business-card/2026-12-04-v4-light/v3-vs-v4.jpg" target="_blank" rel="noopener"><img src="sdlr-business-card/2026-12-04-v4-light/v3-vs-v4.jpg" alt="The dark green card front next to the new cream one" loading="lazy"></a><figcaption>Version 3 (left) and the light version (right). The back was already cream and has not changed.</figcaption></figure><figure><a href="sdlr-business-card/2026-12-04-v4-light/mockup-gio.jpg" target="_blank" rel="noopener"><img src="sdlr-business-card/2026-12-04-v4-light/mockup-gio.jpg" alt="The light business card, front and back" loading="lazy"></a><figcaption>Front and back.</figcaption></figure>
+  
+  <div class="dl"><a href="sdlr-business-card.html?v=sdlr-business-card-v4-light-2026-12-04.html">Open the business card</a><a href="sdlr-business-card/2026-12-04-v4-light/SDLR-business-card-gio-PRINT-2026-12-04-v4-light.pdf" class=alt>Gio, print PDF</a><a href="sdlr-business-card/2026-12-04-v4-light/SDLR-business-card-mike-PRINT-2026-12-04-v4-light.pdf" class=alt>Michael, print PDF</a></div>
+</article>
+<article class="piece" id="fence-banner">
+  <div class="p-head"><span class="chip new">New light version</span><h3>Fence Banner · Version 8</h3></div>
+  <p class="what">The printed banner has a big dark green block. Version 8 puts the headline on cream in dark green letters, like the yard signs. Same words, same photo, same number, (619) 613-2201. There are two ways to do the top, shown below. On see-through mesh, cream can look a little greyer than on solid vinyl.</p>
+  <figure><a href="sdlr-fence-banner/2026-12-04-v8-light/v7-vs-v8.jpg" target="_blank" rel="noopener"><img src="sdlr-fence-banner/2026-12-04-v8-light/v7-vs-v8.jpg" alt="The printed fence banner above the new light one" loading="lazy"></a><figcaption>The one that was printed (top) and the light version, option A (bottom).</figcaption></figure><div class="two"><figure><a href="sdlr-fence-banner/2026-12-04-v8-light/option-a.jpg" target="_blank" rel="noopener"><img src="sdlr-fence-banner/2026-12-04-v8-light/option-a.jpg" alt="Option A: green logo strip" loading="lazy"></a><figcaption>Option A: a green strip for the gold logo, like the yard signs.</figcaption></figure><figure><a href="sdlr-fence-banner/2026-12-04-v8-light/option-b.jpg" target="_blank" rel="noopener"><img src="sdlr-fence-banner/2026-12-04-v8-light/option-b.jpg" alt="Option B: all cream" loading="lazy"></a><figcaption>Option B: all cream, dark green logo.</figcaption></figure></div>
+  
+  <div class="dl"><a href="sdlr-fence-banner.html?v=sdlr-fence-banner-v8-light-2026-12-04.html">Open the fence banner</a><a href="sdlr-fence-banner/2026-12-04-v8-light/sdlr-fence-banner-v8-light-A-10x5ft-2026-12-04.pdf" class=alt>10 × 5 ft print PDF</a><a href="sdlr-fence-banner/2026-12-04-v8-light/sdlr-fence-banner-v8-light-A-8x4ft-2026-12-04.pdf" class=alt>8 × 4 ft print PDF</a></div>
+</article>
+  </section>
+
+  <section id="kit">
+    <h2>The leave-behind kit, to flip through</h2>
+    <div class="rule"></div>
+    <article class="piece">
+      <div class="p-head"><span class="chip new">New light version</span><h3>Leave-Behind Kit · Version 8</h3></div>
+      <p class="what">The folder and the 12-page booklet, moved onto cream with daylight photos. Same words and pages as Version 7. The kit is complete: every page is finished, nothing is blank, and both QR codes open the booking page. Click a page or drag its corner to turn it. The button at the top switches between the booklet and the folder.</p>
+<div class="flip"><iframe src="sdlr-leave-behind-kit-v8-light-2026-12-04.html" title="Leave-behind kit flipbook" loading="lazy" allow="fullscreen"></iframe></div>
+<div class="dl"><a href="sdlr-leave-behind-kit-v8-light-2026-12-04.html">Open the flipbook full screen</a><a href="sdlr-leave-behind-kit/2026-12-04-v8/SDLR-leave-behind-booklet-v8-2026-12-04-print-CMYK.pdf" class=alt>Booklet print PDF</a><a href="sdlr-leave-behind-kit/2026-12-04-v8/SDLR-leave-behind-folder-v8-2026-12-04-print-CMYK.pdf" class=alt>Folder print PDF</a></div>
+<figure><a href="sdlr-leave-behind-kit/2026-12-04-v8/v7-vs-v8.jpg" target="_blank" rel="noopener"><img src="sdlr-leave-behind-kit/2026-12-04-v8/v7-vs-v8.jpg" alt="The earlier dark folder next to the light one" loading="lazy"></a><figcaption>Version 7 (dark) next to Version 8 (light).</figcaption></figure>
+<p class="what"><b>Still needed from you and Mike:</b> ten yes or no answers about the promises the booklet makes (a handover binder for every client, the 10-Month Walk-Through on every job, and so on). The list is under the flipbook when you open it full screen.</p>
+    </article>
+  </section>
+
+  <section id="already">
+    <h2>Already light. Left as they are.</h2>
+    <p class="sub">The pieces that set the look.</p>
+    <div class="rule"></div>
+    <article class="piece" id="coroplast">
+  <div class="p-head"><span class="chip ok">Already light · printed</span><h3>Coroplast Yard Sign · Version 10</h3></div>
+  <p class="what">Big dark green words on cream, with a slim green strip for the gold logo. This is the look you said works, so nothing was changed.</p>
+  <div class="two"><figure><a href="sdlr-coroplast-sign/2026-11-25-v10/backyard.jpg" target="_blank" rel="noopener"><img src="sdlr-coroplast-sign/2026-11-25-v10/backyard.jpg" alt="Coroplast yard sign, backyard face" loading="lazy"></a></figure><figure><a href="sdlr-coroplast-sign/2026-11-25-v10/front-yard.jpg" target="_blank" rel="noopener"><img src="sdlr-coroplast-sign/2026-11-25-v10/front-yard.jpg" alt="Coroplast yard sign, front yard face" loading="lazy"></a></figure></div>
+  
+  <div class="dl"><a href="sdlr-coroplast-sign.html">Open the coroplast sign</a></div>
+</article>
+<article class="piece" id="metal">
+  <div class="p-head"><span class="chip ok">Already light · printed</span><h3>Metal Yard Sign · Version 6</h3></div>
+  <p class="what">The 36 × 24 metal sign and its rider, in the same look. Not changed.</p>
+  <div class="two"><figure><a href="sdlr-metal-sign/2026-11-25-v6/cream-side1-backyard-with-rider.jpg" target="_blank" rel="noopener"><img src="sdlr-metal-sign/2026-11-25-v6/cream-side1-backyard-with-rider.jpg" alt="Metal yard sign with rider, backyard face" loading="lazy"></a></figure><figure><a href="sdlr-metal-sign/2026-11-25-v6/cream-side2-front-yard-with-rider.jpg" target="_blank" rel="noopener"><img src="sdlr-metal-sign/2026-11-25-v6/cream-side2-front-yard-with-rider.jpg" alt="Metal yard sign with rider, front yard face" loading="lazy"></a></figure></div>
+  
+  <div class="dl"><a href="sdlr-metal-sign.html">Open the metal sign</a></div>
+</article>
+  </section>
+
+  <section id="handouts">
+    <h2>New print pieces</h2>
+    <p class="sub">Five pieces that did not exist before, in the same light look. First drafts, nothing ordered.</p>
+    <div class="rule"></div>
+    <div class="tiles"><a class="tile" href="sdlr-light-handouts.html"><img src="sdlr-light-handouts/2026-12-04-v1/1-thank-you-card-thumb.jpg" alt="Thank-you note card" loading="lazy"><b>Thank-you note card</b><span>Your project manager writes it by hand at handover.</span></a><a class="tile" href="sdlr-light-handouts.html"><img src="sdlr-light-handouts/2026-12-04-v1/2-referral-card-thumb.jpg" alt="Referral card" loading="lazy"><b>Referral card</b><span>A happy client writes their name on it and passes it to a friend.</span></a><a class="tile" href="sdlr-light-handouts.html"><img src="sdlr-light-handouts/2026-12-04-v1/3-review-card-thumb.jpg" alt="Review card" loading="lazy"><b>Review card</b><span>The QR code opens the Google review form.</span></a><a class="tile" href="sdlr-light-handouts.html"><img src="sdlr-light-handouts/2026-12-04-v1/4-services-one-sheet-thumb.jpg" alt="Services one-sheet" loading="lazy"><b>Services one-sheet</b><span>Everything SDLR builds and how a project runs. Print it or email it.</span></a><a class="tile" href="sdlr-light-handouts.html"><img src="sdlr-light-handouts/2026-12-04-v1/5-before-we-visit-thumb.jpg" alt=""Before we visit" guide" loading="lazy"><b>"Before we visit" guide</b><span>Send it when someone books, so they come ready.</span></a></div>
+    <div class="dl"><a href="sdlr-light-handouts.html">Open the new handouts</a></div>
+  </section>
+
+  <section id="online">
+    <h2>New online pieces</h2>
+    <p class="sub">Made to match. Nothing has been uploaded or switched on anywhere.</p>
+    <div class="rule"></div>
+    <div class="tiles"><a class="tile" href="sdlr-email-signatures.html"><img src="design-thumbs/sdlr-email-signatures.jpg" alt="Email signatures" loading="lazy"><b>Email signatures</b><span>For Gio, Michael and the office. Copy and paste into Gmail.</span></a><a class="tile" href="sdlr-social-covers.html"><img src="design-thumbs/sdlr-social-covers.jpg" alt="Social covers" loading="lazy"><b>Social covers</b><span>Facebook cover, LinkedIn banner and nine Instagram Highlight covers.</span></a><a class="tile" href="sdlr-ecard.html?v=sdlr-ecard-v2-light-2026-12-04.html"><img src="sdlr-ecard/2026-12-04-v2/thumb.jpg" alt="Digital e-card, light" loading="lazy"><b>Digital e-card, light</b><span>The tap-to-save card on cream. The old one stays live until you approve this.</span></a></div>
+  </section>
+
+  <section id="left">
+    <h2>Left alone, and why</h2>
+    <div class="rule"></div>
+    <ul class="plain"><li><b>The October yard signs.</b> Already retired. The cream coroplast and metal signs replaced them.</li><li><b>The Model Y wrap.</b> A wrap is the colour of the car, not ink on paper, so the dark print problem does not apply. Say the word if you want a light wrap drawn.</li><li><b>The black and gold uniform and the shirts.</b> You picked black shirts with gold on November 24, and shirts are fabric, not paper. A cream or white shirt option can be drawn if you want one.</li><li><b>The September postcard.</b> Its offer and wording are out of date. It needs a new offer from you before it is worth redrawing.</li><li><b>The one-to-one deck.</b> It is only ever shown on a screen, where dark looks fine.</li><li><b>The website, ads and social posts.</b> Not part of this pass.</li></ul>
+  </section>
+
+  <section id="call">
+    <h2>Your call</h2>
+    <p class="sub">Short answers are enough.</p>
+    <div class="callbox"><ol><li><b>Which light versions to approve.</b> Until you say so, the printed or approved version of each piece stays the one that opens first.</li><li><b>Fence banner:</b> option A (a green strip for the gold logo, like the yard signs) or option B (all cream). A is the one I would pick.</li><li><b>Door hanger, second run:</b> keep the QR code going to /door, or point it to /door/2 so you can tell the two runs apart.</li><li><b>Leave-behind kit:</b> the ten yes or no promises, listed under the flipbook.</li><li><b>Business card:</b> is the light front the one to print when the card order comes off hold? And does the michael@ inbox exist?</li><li><b>E-card:</b> make the light one the live card, or keep the current one.</li><li><b>Handouts:</b> a few small choices are listed at the bottom of the handouts page, including the wording on the review card.</li><li><b>Before any print order:</b> get one printed proof. The photos were brightened for paper, but that is a best guess until ink is on paper.</li></ol></div>
+  </section>
+</main>
+<footer><div class="wrap">Put together December 4 and 5, 2026. Print files for every piece are in the SDLR folder under assets/print-ready.</div></footer>
+</body>
+</html>

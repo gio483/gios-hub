@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Door Hanger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#F5F1E8;--ink:#1F1F1F;--muted:#5A5A55;--forest:#2E382B;--sage7:#3E4A3A;--gold8:#826D45;--line:#E5DECA;--card:#FFFFFF}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--paper);color:var(--ink);font:16px/1.6 Inter,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:44px 16px 80px}
+  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold8);font-weight:600}
+  h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(34px,5vw,54px);line-height:1.05;margin:10px 0 14px;color:var(--forest)}
+  h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:28px;margin:46px 0 10px;color:var(--forest)}
+  h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:22px;margin:28px 0 6px;color:var(--forest)}
+  .lede{font-size:18px;color:#33332F;max-width:780px}
+  .rule{height:2px;width:64px;background:var(--gold8);margin:22px 0 4px}
+  figure{margin:26px 0 0}
+  figure img{display:block;width:100%;height:auto;border-radius:4px;border:1px solid var(--line);background:#fff}
+  figcaption{font-size:14px;color:var(--muted);margin-top:9px;max-width:820px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media (max-width:760px){.two,.three{grid-template-columns:1fr}}
+  ul.changes{max-width:820px;padding-left:20px;margin:8px 0 0}
+  ul.changes li{margin:5px 0}
+  .tbl{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}
+  td,th{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top;text-align:left}
+  th{font-weight:600;color:var(--sage7)}
+  td:first-child{width:210px;color:var(--muted);font-weight:500}
+  .note{font-size:14px;color:var(--muted);margin-top:10px;max-width:820px}
+  .flag{border-left:3px solid var(--gold8);background:#EFE9DB;padding:14px 18px;margin:22px 0;max-width:860px}
+  .flag p{margin:0}
+  .dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .dl a,.dl button{display:inline-block;padding:11px 16px;border-radius:999px;background:var(--forest);color:var(--paper);text-decoration:none;font:600 14px/1.2 Inter,sans-serif;letter-spacing:.02em;border:0;cursor:pointer}
+  .dl a.alt,.dl button.alt{background:transparent;color:var(--forest);border:1.5px solid var(--forest)}
+  code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:#ece6d8;padding:1px 6px;border-radius:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">San Diego Landscape Remodeling · Door hanger · Version 10 · Light · December 4, 2026 · Not approved yet</div>
+  <h1>The same door hanger, on cream</h1>
+  <p class="lede">The first run (Version 9) came back from the printer very dark. Version 10 keeps the same layout and the same words, and moves everything onto cream with daylight photos, like the yard signs. Version 9 stays as the record of what was printed.</p>
+  <div class="rule"></div>
+  <figure><img src="sdlr-door-hangers/2026-12-04-v10-light/v9-vs-v10.jpg" alt="The dark Version 9 door hanger beside the light Version 10, front and back">
+    <figcaption>Version 9, the run that printed dark (left), and the light Version 10 (right).</figcaption></figure>
+  <div class="two">
+    <figure><img src="sdlr-door-hangers/2026-12-04-v10-light/on-door-front.jpg" alt="The light door hanger front hanging on a door"><figcaption>Front, on a door.</figcaption></figure>
+    <figure><img src="sdlr-door-hangers/2026-12-04-v10-light/on-door-back.jpg" alt="The light door hanger back hanging on a door"><figcaption>Back, on a door.</figcaption></figure>
+  </div>
+
+  <h2>What changed</h2>
+  <ul class="changes">
+    <li><b>The front is cream, not dark green.</b> The dusk photo under a dark shade is what printed so dark. The new front is a backyard in daylight that fades into cream behind the words.</li>
+    <li><b>The logo is dark green ink</b> instead of gold. Gold ink is too faint to read on a light background.</li>
+    <li><b>The words now sit on cream in dark green type</b>, the same way the yard signs do it.</li>
+    <li><b>The back photo is daylight too:</b> a front yard and paver driveway under a blue sky, in place of the dusk shot.</li>
+    <li><b>Only sky sits where the printer punches the hole</b>, on both sides, so the hole can never land on a house again.</li>
+    <li><b>Every word is the same as Version 9.</b> Same headline, same three reasons, same number (619) 613-2855, same QR code.</li>
+    <li><b>One dark green box stays:</b> the "Book a Consultation" box on the back. It is small, and it makes the phone number the first thing you see.</li>
+  </ul>
+
+  <h2>Flat, as the printer gets it</h2>
+  <figure><img src="sdlr-door-hangers/2026-12-04-v10-light/flat.jpg" alt="Front and back of the light door hanger, flat">
+    <figcaption>4.25 × 11 in, front and back.</figcaption></figure>
+
+  <h2>Print files</h2>
+  <div class="dl">
+    <a href="sdlr-door-hangers/2026-12-04-v10-light/SDLR-door-hanger-mailer-v10-light-2026-12-04-print-outlined-CMYK.pdf">Print PDF (CMYK)</a>
+    <a class="alt" href="sdlr-door-hangers/2026-12-04-v10-light/SDLR-door-hanger-mailer-v10-light-2026-12-04-print-outlined.pdf">Print PDF (RGB)</a>
+  </div>
+  <p class="note">Trim 4.25 × 11 in with 0.125 in bleed, type outlined. The layered Illustrator file is in the SDLR folder under assets/print-ready/door-hangers/2026-12-04-v10-light.</p>
+
+  <div class="flag"><p><b>Before printing.</b> Nothing has been ordered. The photos were brightened a little for paper, but that is a best guess until a printed proof is in hand, so ask GotPrint for a proof first. The QR code still goes to /door, the same as the first run. If you want to tell the second run apart from the first, say so and it will point to /door/2 before it prints.</p></div>
+</div>
+
+</body>
+</html>

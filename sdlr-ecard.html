@@ -19,8 +19,11 @@
 // So when a version is approved, mark it `final: true` (and take that off the old one).
 const VIEWER = { title:'Digital E-Card', company:'sdlr', section:'online', frameBg:'#556B5D' };
 const VERSIONS = [
+  { date: '2026-12-04', label: 'Friday, December 4, 2026', items: [
+    { file: 'sdlr-ecard-v2-light-2026-12-04.html', name: 'Version 2 \u00b7 light', note: 'New, not approved yet: the same card on cream with the dark green logo. Title matches the business card (Founding Partner) and the licence line now says general liability insured. Add ?who=mike to the link for Michael\u2019s card' }
+  ]},
   { date: '2026-07-08', label: 'Wednesday, July 8, 2026', items: [
-    { file: 'sdlr-ecard-v1-2026-07-08.html', name: 'Version 1', note: 'Current — Gio · Co-Founder card' }
+    { file: 'sdlr-ecard-v1-2026-07-08.html', name: 'Version 1 \u00b7 in use', final: true, note: 'The card people open today: Gio \u00b7 Co-Founder, on the old sage green. Stays the one that opens until Version 2 is approved' }
   ]}
 ];
 </script>
