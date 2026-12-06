@@ -94,7 +94,7 @@ window.DOCK_ROLES = {
           { n:'Video', d:'Every script is in one box. Open it, pick a script, film it from the teleprompter.', ids:['@video-scripts','@shoot-edit','@youtube'] },
           { n:'Ads & leads', d:'How the Google and Facebook ads are doing, where to change them, and where each lead came from. The ad scripts are in Video.', ids:['sdlr-ads-live','google-ads','meta-ads','fb-leads','sdlr-lead-map','@phone-lines'] },
           { n:'Website & SEO', d:'The website has one job: come up first on Google for pergolas and full backyard remodels.', ids:['site-sdlr','sdlr-page-one','sdlr-seo','gsc','ga4','@seo-tools'] },
-          { n:'Print & designs', d:'Each design opens on its final version, with the print files inside.', ids:['sdlr-light-collection','sdlr-gallery','@signs','@handouts','@apparel','@wrap','@print-shops','sdlr-design-wall','sdlr-email-signatures'] },
+          { n:'Print & designs', d:'Each design opens on its final version, with the print files inside.', ids:['sdlr-light-collection','sdlr-gallery','sdlr-door-routes','@signs','@handouts','@apparel','@wrap','@print-shops','sdlr-design-wall','sdlr-email-signatures'] },
           { n:'Referrals & networking', d:'BNI, 1-to-1 meetings and the card people save to their phone.', ids:['sdlr-bni','bni-connect','sdlr-deck','sdlr-ecard'] },
           { n:'Photos & images', d:'Before and after photos that line up, images and renders, and saving videos from social media.', ids:['same-spot','magnific','freepik','@downloaders'] }
         ] },
@@ -129,6 +129,7 @@ window.DOCK_ITEMS = [
   { id:'sdlr-geogrid', n:'Rank Grid', d:'Checks where SDLR comes up on Google from 81 points across East County, so we measure our own local rankings instead of being sent screenshots of them. Free to run', u:'', k:'app', b:['sdlr'], i:'📍', c:'#38472e', ours:true, s:'local', p:'free', add:'2026-11-07', note:'Mac CLI in ~/Projects/sdlr-geogrid. python3 geogrid.py scan' },
   { id:'sdlr-lead-map', n:'Lead Map', d:'Every lead on a live map by area, value and source', u:'sdlr-lead-map.html', k:'app', b:['sdlr'], i:'🗺️', c:'#34442a', ours:true, add:'2026-09-09' },
   { id:'sdlr-fb-groups', n:'Facebook Groups', d:'Which community group to post in today, its rules, the photo to save and the caption to copy. Check it off once posted', u:'sdlr-fb-groups.html', k:'app', b:['sdlr'], i:'\u{1F465}', c:'#36472f', ours:true, s:'live', p:'free', add:'2026-11-13' },
+  { id:'sdlr-door-routes', n:'Door Routes', d:'Walking routes for door hangers and postcards in Eastlake Trails and Del Cerro: a map, the streets and a checklist', u:'sdlr-door-routes.html', k:'app', b:['sdlr'], i:'\u{1F6AA}', c:'#36472f', ours:true, s:'live', p:'free', add:'2026-12-06' },
   { id:'sdlr-this-week', n:"This Week's Posts", d:'Download the image, copy the caption, schedule it', u:'sdlr-this-week.html', k:'app', b:['sdlr'], i:'📲', c:'#3b4a2c', ours:true, add:'2026-06-25' },
   { id:'sdlr-estimator', n:'Estimator', d:'Price jobs and generate client estimates', u:'sdlr-estimator.html', k:'app', b:['sdlr'], i:'🧮', c:'#40502f', ours:true, add:'2026-06-01' },
   { id:'sdlr-intake', n:'Job Intake', d:'Capture site details for an estimate', u:'sdlr-intake.html', k:'app', b:['sdlr'], i:'📝', c:'#465634', ours:true, add:'2026-06-01' },
