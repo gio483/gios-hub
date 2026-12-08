@@ -23,6 +23,11 @@ function send(res, code, obj) {
   res.setHeader('X-Hub-Store', 'cloudflare-d1');
   return res.end(JSON.stringify(obj));
 }
+// A LifeOS day with nothing filled in (ignoring its `u` stamp).
+function blankDay(v) {
+  return !Object.entries(v).some(([k, x]) =>
+    k !== 'u' && (Array.isArray(x) ? x.some(Boolean) : x && typeof x === 'object' ? Object.keys(x).length > 0 : !!x));
+}
 async function readBody(req) {
   let body = req.body;
   if (!body || typeof body === 'string') {
@@ -94,10 +99,22 @@ export default async function handler(req, res) {
     const payload = body && body.data !== undefined ? body.data : (body || {});
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return send(res, 400, { error: 'data must be an object' });
     try {
-      // Dock and BNI save one record at a time: the newest `u` wins per record,
-      // so two devices never wipe each other's changes. LifeOS saves the whole page.
+      // Every save is merged record by record: the newest `u` wins, so two
+      // devices never wipe each other's changes and nothing is ever dropped.
       if (NS === 'bni' || NS === 'dock') await mergeJSON(PATH, payload, 'gte');
-      else await putJSON(PATH, payload);
+      else {
+        // LifeOS: one record per day. A save only touches the days it carries.
+        // The page sends just the days that changed, each stamped with `u`.
+        // An older page still sends every day it has, unstamped; from those an
+        // empty day (made just by looking at it) must never replace a filled one.
+        const days = {};
+        for (const [d, v] of Object.entries(payload)) {
+          if (!v || typeof v !== 'object' || Array.isArray(v)) continue;
+          if (!(Number(v.u) > 0) && blankDay(v)) continue;
+          days[d] = v;
+        }
+        if (Object.keys(days).length) await mergeJSON(PATH, days, 'gte');
+      }
       return send(res, 200, { ok: true });
     } catch (e) { return send(res, 500, { error: e.message }); }
   }

@@ -108,8 +108,15 @@
 
 <script>
 const API = '/api/lifeos';
-const state = { data: {}, date: todayStr() };
-let saveTimer = null;
+// Every day is also kept on this device, so nothing is lost if the cloud can't be reached or is ever emptied.
+const LS = 'gio-lifeos-v1', LS_UNSENT = 'gio-lifeos-unsent-v1';
+function readLocal(k, fallback){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?fallback:v; }catch(e){ return fallback; } }
+const localData = readLocal(LS, {});
+const state = { data: (localData && typeof localData==='object' && !Array.isArray(localData)) ? localData : {}, date: todayStr() };
+const unsent = new Set([].concat(readLocal(LS_UNSENT, [])).filter(d=>typeof d==='string')); // days changed here that the cloud doesn't have yet
+let saveTimer = null, saving = false;
+function keepLocal(){ try{ localStorage.setItem(LS, JSON.stringify(state.data)); localStorage.setItem(LS_UNSENT, JSON.stringify([...unsent])); }catch(e){} }
+const stamp = e => Number((e||{}).u||0); // when a day was last changed
 
 function todayStr(){ const d=new Date(); return fmt(d); }
 function fmt(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -119,21 +126,66 @@ function prettyDate(str){ const d=new Date(str+'T12:00:00'); const t=todayStr();
 function entry(date){ if(!state.data[date]) state.data[date]={}; return state.data[date]; }
 function setSave(s){ const el=document.getElementById('save'); el.className='save '+(s==='Saved ✓'?'ok':(s==='Saving…'?'saving':'')); el.textContent=s; }
 
+// Bring in what the cloud has. For each day the newest change wins, and a day
+// changed here that hasn't been saved yet is never replaced by an older copy.
+// Returns true when the day on screen changed.
+async function pull(){
+  const before=JSON.stringify(state.data[state.date]||null);
+  const r=await fetch(API,{cache:'no-store'}); const j=await r.json();
+  if(!r.ok||j.error) throw new Error(j.error||('HTTP '+r.status));
+  const remote=(j.data&&typeof j.data==='object')?j.data:{};
+  for(const [d,v] of Object.entries(remote)){
+    if(!v||typeof v!=='object') continue;
+    const mine=state.data[d];
+    if(unsent.has(d)){ if(stamp(mine)>=stamp(v)) continue; unsent.delete(d); }
+    if(!mine||!hasEntry(mine)||stamp(v)>=stamp(mine)) state.data[d]=v;
+  }
+  // Days this device has that the cloud is missing (or holds an older copy of) go back up.
+  for(const [d,v] of Object.entries(state.data)){
+    if(!v||typeof v!=='object'||(!hasEntry(v)&&!v.u)) continue;
+    const rv=remote[d];
+    if(!rv||stamp(v)>stamp(rv)) unsent.add(d);
+  }
+  keepLocal();
+  return JSON.stringify(state.data[state.date]||null)!==before;
+}
 async function loadData(){
   setSave('Loading…');
-  try{ const r=await fetch(API,{cache:'no-store'}); const j=await r.json(); state.data=j.data||{}; setSave('Saved ✓'); }
-  catch(e){ setSave('Offline'); }
+  if(Object.keys(state.data).length) render(); // show this device's copy right away
+  try{ await pull(); if(unsent.size) push(); else setSave('Saved ✓'); }
+  catch(e){ setSave(unsent.size?'Not saved yet · kept on this device':'Offline · showing the copy on this device'); }
   render();
 }
 function scheduleSave(){
+  entry(state.date).u=Date.now(); unsent.add(state.date); keepLocal();
   setSave('Saving…');
   clearTimeout(saveTimer);
-  saveTimer=setTimeout(async()=>{
-    try{ await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:state.data})}); setSave('Saved ✓'); }
-    catch(e){ setSave('Save failed'); }
-    renderTrends();
-  },700);
+  saveTimer=setTimeout(push,700);
 }
+// Send only the days that changed. "Saved" shows only once the cloud says it has them.
+async function push(){
+  clearTimeout(saveTimer);
+  if(saving){ saveTimer=setTimeout(push,700); return; }
+  const days={}; for(const d of [...unsent]){ if(state.data[d]) days[d]=state.data[d]; else unsent.delete(d); }
+  if(!Object.keys(days).length){ setSave('Saved ✓'); return; }
+  const sent=JSON.parse(JSON.stringify(days));
+  saving=true; setSave('Saving…');
+  try{
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:sent})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok) throw new Error(j.error||('HTTP '+r.status));
+    for(const d of Object.keys(sent)){ if(JSON.stringify(state.data[d])===JSON.stringify(sent[d])) unsent.delete(d); } // unless it changed again while saving
+    keepLocal();
+    if(unsent.size) saveTimer=setTimeout(push,700); else setSave('Saved ✓');
+  }catch(e){
+    setSave('Not saved yet · kept on this device');
+    saveTimer=setTimeout(push,20000); // keep trying
+  }
+  saving=false;
+  renderTrends();
+}
+// Coming back to this tab (and once a minute while it is open): pick up what other devices saved.
+async function refresh(){ if(saving) return; try{ const changed=await pull(); if(unsent.size) push(); if(changed) render(); }catch(e){} }
 
 // build 1-10 scales
 function buildScale(id,onPick){
@@ -199,6 +251,9 @@ document.getElementById('next').onclick=()=>{ if(state.date<todayStr()){ state.d
 document.getElementById('todayBtn').onclick=()=>{ state.date=todayStr(); render(); };
 
 loadData();
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') refresh(); });
+setInterval(()=>{ if(document.visibilityState==='visible'&&!unsent.size) refresh(); },60000);
+window.addEventListener('online',()=>{ if(unsent.size) push(); });
 </script>
 </body>
 </html>
