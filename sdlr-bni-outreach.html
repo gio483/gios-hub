@@ -259,6 +259,7 @@ const WARN={
 function loadLocal(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
 function saveLocal(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
 let STATE=loadLocal(), dirty={}, timer=null, polling=null;
+const resent=new Set(); // records already sent back up this visit (each is tried once)
 
 function rec(id){return STATE[id]||(STATE[id]={st:'Not started',met:false,dt:'',nt:'',amt:0,u:0})}
 function set(id,k,v){const r=rec(id);r[k]=v;r.u=Date.now();saveLocal(STATE);dirty[id]=r;renderStats();paintRow(id);queuePush()}
@@ -297,6 +298,15 @@ async function pull(quiet){
     const j=await r.json();
     if(j.error)throw new Error(j.error);
     if(merge(j.data))render(); else renderStats();
+    // Anything this device has that the cloud is missing (or holds an older copy of) goes back up.
+    // That is how the tracker refills itself after the cloud copy was moved or emptied.
+    const remote=j.data||{}; let back=0;
+    for(const [k,v] of Object.entries(STATE)){
+      if(!v||typeof v!=='object'||dirty[k])continue;
+      const tag=k+'@'+Number(v.u||0);
+      if(Number(v.u||0)>Number((remote[k]||{}).u||0)&&!resent.has(tag)){resent.add(tag);dirty[k]=v;back++}
+    }
+    if(back){queuePush();return}
     setSync('ok','Synced');
   }catch(e){ setSync('bad','Offline — saved on this device') }
 }

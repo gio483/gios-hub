@@ -6,36 +6,19 @@
 // POST { action: 'classify', ... } is AI exercise classification (see _triton-classify.mjs).
 // Newest `u` wins per day, so devices editing different days never clash.
 //
-// Why snapshots: an overwritten blob can be served stale from the CDN for up
-// to a minute, which loses writes that happen close together. Here every save
-// writes a NEW file (never overwritten, so never stale) and reads pick the
-// newest file via list(), which is not CDN-cached. Old snapshots are pruned.
-import { put, list, del } from '@vercel/blob';
+// Since 2026-12-08 the data is one file in the Cloudflare store (./_store.mjs).
+// The store merges each save in one safe step, so the old trick of writing a
+// new Blob snapshot per save (to dodge stale reads) is no longer needed.
+import { getJSON, mergeJSON } from './_store.mjs';
 
-const TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
-const PREFIX = 'triton-lab/snap/';
-const KEEP = 15;
+const DOC = 'triton-lab/data.json';
+const KEY_OK = /^(\d{4}-\d{2}-\d{2}|ex:[a-z0-9-]{1,64}|cfg:[a-z0-9-]{1,32})$/;
 
-async function snapshots() {
-  const all = [];
-  let cursor;
-  do {
-    const r = await list({ prefix: PREFIX, token: TOKEN, cursor, limit: 1000 });
-    all.push(...(r.blobs || []));
-    cursor = r.hasMore ? r.cursor : undefined;
-  } while (cursor);
-  return all.sort((a, b) => (a.pathname < b.pathname ? -1 : 1));
-}
-async function latest(snaps) {
-  const b = snaps[snaps.length - 1];
-  if (!b) return {};
-  const r = await fetch(b.url, { cache: 'no-store' });
-  return await r.json().catch(() => ({}));
-}
 function send(res, code, obj) {
   res.statusCode = code;
   res.setHeader('Content-Type', 'application/json');
   res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Hub-Store', 'cloudflare-d1');
   res.end(JSON.stringify(obj));
 }
 
@@ -46,14 +29,14 @@ export default async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
-      return send(res, 200, { data: await latest(await snapshots()) });
+      return send(res, 200, { data: (await getJSON(DOC)) || {} });
     }
     if (req.method === 'POST') {
       let body = req.body;
       if (!body || typeof body === 'string') {
         const chunks = [];
         for await (const c of req) chunks.push(c);
-        try { body = JSON.parse(Buffer.concat(chunks).toString() || '{}'); } catch { body = {}; }
+        try { body = JSON.parse(Buffer.concat(chunks).toString() || (typeof req.body === 'string' ? req.body : '') || '{}'); } catch { body = {}; }
       }
       if (body && body.action === 'classify') {
         const { classify } = await import('./_triton-classify.mjs');
@@ -61,20 +44,14 @@ export default async function handler(req, res) {
         return send(res, out.status, out.json);
       }
       const incoming = (body && body.data) || {};
-      const snaps = await snapshots();
-      const merged = { ...(await latest(snaps)) };
-      let changed = 0;
+      const clean = {};
       for (const [d, v] of Object.entries(incoming)) {
         // days (YYYY-MM-DD), exercise records (ex:<id>) and settings (cfg:<name>)
-        if (!/^(\d{4}-\d{2}-\d{2}|ex:[a-z0-9-]{1,64}|cfg:[a-z0-9-]{1,32})$/.test(d) || !v || typeof v !== 'object') continue;
-        if (Number(v.u || 0) > Number((merged[d] || {}).u || 0)) { merged[d] = { u: Number(v.u), rec: v.rec || null }; changed++; }
+        if (!KEY_OK.test(d) || !v || typeof v !== 'object' || !(Number(v.u) > 0)) continue;
+        clean[d] = { u: Number(v.u), rec: v.rec || null };
       }
-      if (changed) {
-        const name = PREFIX + String(Date.now()).padStart(15, '0') + '-' + Math.random().toString(36).slice(2, 8) + '.json';
-        await put(name, JSON.stringify(merged), { access: 'public', addRandomSuffix: false, contentType: 'application/json', token: TOKEN });
-        const old = snaps.slice(0, Math.max(0, snaps.length + 1 - KEEP)).map(b => b.url);
-        if (old.length) await del(old, { token: TOKEN }).catch(() => {});
-      }
+      // 'gt': a record only replaces the saved one when its `u` is strictly newer
+      const changed = Object.keys(clean).length ? (await mergeJSON(DOC, clean, 'gt')).changed : 0;
       return send(res, 200, { ok: true, changed });
     }
     return send(res, 405, { error: 'method not allowed' });

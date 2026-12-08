@@ -1,30 +1,15 @@
-import { put, list } from '@vercel/blob';
+// Storage: the Cloudflare store (./_store.mjs) since 2026-12-08, with the same
+// file names the app used in Vercel Blob (mom/u/<id>.json, mom/p/<id>.json).
+import { getJSON, putJSON, listPaths } from './_store.mjs';
 
-const TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
 export const DATA_URL = 'https://gios-hub.vercel.app/vibe/mom-data.json';
 export const pathOf = id => `mom/u/${id}.json`;
 export const pushPathOf = id => `mom/p/${id}.json`;
 export const validId = id => typeof id === 'string' && /^[a-f0-9]{64}$/.test(id);
 
-export async function readJSON(p) {
-  const { blobs } = await list({ prefix: p, token: TOKEN });
-  const b = (blobs || []).find(x => x.pathname === p);
-  if (!b) return null;
-  const r = await fetch(b.url + (b.url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
-  return await r.json().catch(() => null);
-}
-export async function writeJSON(p, obj) {
-  await put(p, JSON.stringify(obj), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json', token: TOKEN });
-}
-export async function listUsers(prefix = 'mom/u/') {
-  const out = []; let cursor;
-  do {
-    const r = await list({ prefix, token: TOKEN, cursor });
-    for (const b of r.blobs || []) out.push(b.pathname);
-    cursor = r.hasMore ? r.cursor : undefined;
-  } while (cursor);
-  return out;
-}
+export async function readJSON(p) { return await getJSON(p); }       // null when nothing is saved
+export async function writeJSON(p, obj) { await putJSON(p, obj); }
+export async function listUsers(prefix = 'mom/u/') { return await listPaths(prefix); }
 
 // Merge maps of {key: {..., u}} keeping the newest per key
 function mergeMap(a = {}, b = {}) {
