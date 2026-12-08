@@ -9,7 +9,7 @@ import { createHash } from 'crypto';
 import momHandler, { isMomCron } from './_mom.mjs';
 import tritonHandler from './_triton.mjs';
 import { getJSON, putJSON, mergeJSON } from './_store.mjs';
-import { importOldBlobData } from './_migrate.mjs';
+import { importOldBlobData, importStatus } from './_migrate.mjs';
 
 const PATHS = { lifeos: 'lifeos/data.json', bni: 'sdlr-bni/outreach.json', dock: 'dock/data.json' };
 function nsOf(req) {
@@ -78,6 +78,12 @@ export default async function handler(req, res) {
   const host = req.headers.host || '';
   const ref = req.headers.referer || req.headers.origin || '';
   if (ref && !ref.includes(host) && !ref.includes('.vercel.app')) return send(res, 403, { error: 'forbidden' });
+
+  if (NS === 'import') {
+    // Has the old Blob data been copied over yet? (read-only; see _migrate.mjs)
+    try { return send(res, 200, { import: await importStatus() }); }
+    catch (e) { return send(res, 500, { error: e.message }); }
+  }
 
   if (req.method === 'GET') {
     try { return send(res, 200, { data: (await getJSON(PATH)) || {} }); }

@@ -54,6 +54,18 @@ async function listAll(prefix, listFn) {
   return out;
 }
 
+// Where the import stands, for /api/lifeos?ns=import. Counts only, nothing private.
+export async function importStatus() {
+  const flag = (await getJSON(FLAG)) || {};
+  if (flag.done) return { done: true, at: flag.at, log: flag.log || [] };
+  const base = blobBase();
+  if (!base) return { done: false, oldStore: 'unknown' };
+  let s = 0;
+  try { s = (await fetch(base + 'dock/data.json?t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(10000) })).status; } catch {}
+  const oldStore = s === 403 ? 'locked' : s === 200 || s === 404 ? 'readable (the next scheduled run copies it over)' : 'no answer';
+  return { done: false, oldStore, stepsDone: Object.keys(flag.steps || {}), log: flag.log || [] };
+}
+
 // opts are for tests only: { base, list, budgetMs, now }
 export async function importOldBlobData(opts = {}) {
   const started = Date.now();
