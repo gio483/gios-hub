@@ -264,6 +264,7 @@ const FINDER = [
   // workspace
   {ask:"Rename this chat", hint:"or: clean up my chat names", who:"rename-chat", type:"skill", get:"A searchable title set on the chat and a line added to the sessions log.", biz:"workspace", k:"rename title chat session log"},
   {ask:"Move this to my other Mac", hint:"hand this off, resume the handoff", who:"desktop-handoff", type:"skill", get:"A handoff file with everything the other Mac needs to rebuild the work.", biz:"workspace", k:"handoff laptop desktop mac studio move"},
+  {ask:"Claude is using too many tokens", hint:"or: trim my files, clean up my memory", who:"trim-context", type:"skill", get:"Shorter instruction files that every chat re-reads, with the detail moved to files opened only when needed. Nothing lost.", biz:"workspace", k:"tokens usage trim slim claude.md memory budget limit"},
   // personal
   {ask:"How is my money this month?", hint:"refresh the dashboard, subscriptions, spending habits", who:"personal-finance", type:"agent", get:"Where the money went, where it is leaking, and one move to make.", biz:"personal", k:"money budget spending subscriptions dashboard personal finance"},
   {ask:"What can I cook with what I have?", hint:"a recipe, a meal-prep plan, a shopping list", who:"chef", type:"agent", get:"The answer first, then the technique, in your cookbook's format.", biz:"personal", k:"cook recipe meal prep shopping food kitchen"}
@@ -299,7 +300,12 @@ const SKILLS = [
    what:"Writes a handoff file into the synced folder so the other Mac can rebuild the work with no chat history.",
    use:["You built something on the laptop that must run on the always-on Mac","Picking up a handoff on the other machine"],
    say:["Hand this off to my desktop","Any pending handoffs?"],
-   not:""}
+   not:""},
+  {id:"trim-context", biz:"workspace", role:"Keep Claude's usage lean",
+   what:"Shrinks the files that load into every chat (CLAUDE.md, HOUSE-RULES, the memory list) by moving detail to files opened only when needed. A check at the start of each chat says when a file is over budget, and a warning tells you when a chat has grown long.",
+   use:["The start-of-chat check says a file is over budget","Usage limits running out faster than expected"],
+   say:["Trim my files","Clean up my memory"],
+   not:"It asks before changing anything and keeps a backup of every file."}
 ];
 
 const TEAM = [
