@@ -455,8 +455,11 @@ renderBoard=function(){
     return `<button class="it${off?' off':''}${i===CUR?' sel':''}" ${off?'':`data-open="${i}"`}><div class="t${im?'':' ph'}">${im?`<img src="${im}" alt="" loading="lazy">`:''}</div>
       <div><div class="nm">${esc(SHORT[s.g]||g.n)}</div><div class="sv">${st==='need'?'Needs street photos':st==='none'?'Not made yet':esc(service(s.post))}</div></div><i class="dot ${st}" title="${CHIP[st]}"></i></button>`;};
   let side='';
+  const dayBlock=d=>{const ss=slotsOn(d),p=ss.filter(s=>state(s)==='posted').length;side+=`<div class="sh${d===TODAY?' t':''}"><span>${dayLabel(d)} · ${short(d)}</span><span>${p}/${ss.length}</span></div>`+ss.map(it).join('');};
+  /* today first, then anything missed, then the days ahead (Gio, 2026-12-18) */
+  if(days[0]===TODAY) dayBlock(TODAY);
   if(miss.length) side+=`<div class="sh"><span>Catch up</span><span>${miss.length} missed</span></div>`+miss.map(it).join('');
-  days.forEach(d=>{const ss=slotsOn(d),p=ss.filter(s=>state(s)==='posted').length;side+=`<div class="sh${d===TODAY?' t':''}"><span>${dayLabel(d)} · ${short(d)}</span><span>${p}/${ss.length}</span></div>`+ss.map(it).join('');});
+  days.filter(d=>d!==TODAY).forEach(dayBlock);
   if(CUR<0&&WIDE()){const f=ORDER.findIndex(s=>s.date>=TODAY&&state(s)==='ready');CUR=f>=0?f:ORDER.findIndex(s=>state(s)!=='none');}
   $('#app').innerHTML=`<div class="split"><div class="side">${side}</div><div class="pane" id="pane"></div></div><p class="note">Pick a post on the left; it opens on the right. Use the arrow keys to step through them.</p>`;
   const hh=document.querySelector('.top').offsetHeight;document.documentElement.style.setProperty('--hh',hh+'px');
