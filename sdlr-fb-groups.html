@@ -2,110 +2,150 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f3d30">
 <title>SDLR Facebook Groups</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-:root{--g:#425443;--gd:#2f3d30;--gold:#B08D57;--cream:#f6f1e7;--ink:#1f2620;--mut:#6b7268;--line:#e3dccd}
+:root{--g:#425443;--gd:#2f3d30;--gold:#B08D57;--goldd:#94733f;--cream:#f6f1e7;--paper:#fffdf8;--ink:#1f2620;--mut:#6b7268;--line:#e6dfd0;--ok:#2c7a4b;--warn:#b86a12;--r:14px;--sh:0 1px 2px rgba(31,38,32,.06),0 4px 14px rgba(31,38,32,.06)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
-header{background:var(--g);color:#fff;padding:18px 18px 0}
-header h1{font:600 22px/1.2 Georgia,serif;margin:0 0 2px}
-header p{margin:0 0 12px;color:#d9dccf;font-size:13px}
-nav{display:flex;gap:6px;overflow-x:auto}
-nav button{background:none;border:0;color:#d9dccf;font:600 14px/1 inherit;padding:12px 12px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
-nav button.on{color:#fff;border-color:var(--gold)}
-main{max-width:720px;margin:0 auto;padding:16px}
-main.wide{max-width:1560px}
-.day{margin:6px 0 22px}
-.day h2{font:600 17px/1.2 Georgia,serif;margin:0 0 10px;display:flex;align-items:center;gap:8px}
-.pill{font:700 11px/1 inherit;letter-spacing:.04em;text-transform:uppercase;padding:5px 8px;border-radius:99px;background:var(--gold);color:#fff}
-.pill.grey{background:#c9c2b2}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px}
-.card.done{opacity:.55}
-.card .top{padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.card .grp{font-weight:700}
-.card .rule{font-size:13px;color:var(--mut)}
-.warn{background:#fbecd6;color:#7a4a10;font-size:13px;font-weight:600;padding:8px 14px;border-top:1px solid #f0d9b5}
-.card img{display:block;width:100%;max-height:520px;object-fit:contain;background:#ece6d9}
-.cap{white-space:pre-wrap;padding:12px 14px;font-size:14px;border-top:1px solid var(--line);max-height:180px;overflow:auto}
-.cap.open{max-height:none}
-.more{background:none;border:0;color:var(--g);font-weight:600;padding:0 14px 10px;cursor:pointer}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
-.btns button{border:0;border-radius:10px;padding:13px 8px;font:700 14px/1 inherit;cursor:pointer}
-.b-save{background:var(--gold);color:#fff}
-.b-copy{background:var(--g);color:#fff}
-.b-copy.copied,.b-save.copied{background:#2c7a4b}
-.posted{display:flex;align-items:center;gap:8px;padding:0 14px 14px;font-size:14px;font-weight:600;color:var(--g)}
-.posted input{width:22px;height:22px;accent-color:var(--g)}
-.empty{background:#fff;border:1px dashed #cfc6b3;border-radius:14px;padding:14px;margin-bottom:14px}
-.empty .grp{font-weight:700}
-.empty p{margin:4px 0 0;font-size:13px;color:var(--mut)}
-table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
-td,th{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
-th{background:var(--g);color:#fff;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
-.note{font-size:13px;color:var(--mut);margin:14px 2px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;transition:.25s;z-index:9}
-.toast.show{transform:translateX(-50%) translateY(0)}
-a.back{color:#d9dccf;font-size:13px;text-decoration:none}
-.bar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 18px}
-.bar div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;font-size:12px;color:var(--mut)}
-.bar b{display:block;font:700 22px/1.1 Georgia,serif;color:var(--ink)}
-.bar .hot{border-color:#e7b97a;background:#fdf3e4}
-.opts{display:flex;gap:6px;padding:0 14px 10px;flex-wrap:wrap}
-.opts button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 12px;font:600 13px/1 inherit;cursor:pointer;color:var(--g)}
+html,body{margin:0}
+body{background:var(--cream);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+/* header */
+.top{background:var(--gd);color:#fff;position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-inset-top)) 20px 0}
+.top-in{max-width:1280px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand a{color:#cfd5c7;font-size:12px;text-decoration:none}
+.brand h1{font:600 21px/1.2 Georgia,serif;margin:2px 0 2px}
+.sync{font-size:11.5px;color:#cfd5c7;display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.sync i{width:7px;height:7px;border-radius:50%;background:#9aa592;display:inline-block}
+.sync.ok i{background:#7fd19b}.sync.off i{background:#f3c98b}
+.tabs{display:flex;gap:4px}
+.tabs button{background:none;border:0;color:#cfd5c7;font-weight:600;font-size:14px;padding:12px 14px;border-bottom:3px solid transparent;cursor:pointer}
+.tabs button.on{color:#fff;border-color:var(--gold)}
+main{max-width:1280px;margin:0 auto;padding:20px 20px calc(40px + env(safe-area-inset-bottom))}
+h2.sec{font:600 19px/1.2 Georgia,serif;margin:28px 0 12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h2.sec small{font:500 13px/1 inherit;color:var(--mut)}
+/* today */
+.today{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:18px}
+.today-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.today-h h2{font:600 22px/1.2 Georgia,serif;margin:0}
+.today-h .sub{color:var(--mut);font-size:13.5px}
+.prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);font-weight:600}
+.bar{width:140px;height:8px;border-radius:99px;background:#ebe4d5;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .3s}
+.tp{display:grid;grid-template-columns:220px 1fr;gap:18px;padding:14px 0;border-top:1px solid var(--line)}
+.tp:first-of-type{border-top:0;padding-top:0}
+.tp.done{opacity:.6}
+.tp .ph{position:relative;border-radius:12px;overflow:hidden;background:#ece6d9;aspect-ratio:4/5;cursor:zoom-in}
+.tp .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.tp .body{min-width:0;display:flex;flex-direction:column;gap:10px}
+.gname{font-weight:700;font-size:16px;line-height:1.25}
+.rule{font-size:12.5px;color:#5b5446;background:#f4ecdc;border-radius:8px;padding:7px 10px;line-height:1.4}
+.rule.hot{background:#fbe6cf;color:#7a4a10;font-weight:600}
+.capbox{white-space:pre-wrap;font-size:14px;line-height:1.5;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;max-height:230px;overflow:auto}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;justify-content:center;transition:transform .05s,background .15s}
+.btn:active{transform:scale(.98)}
+.b-save{background:var(--gold);color:#fff}.b-save:hover{background:var(--goldd)}
+.b-copy{background:var(--g);color:#fff}.b-copy:hover{background:var(--gd)}
+.b-post{background:#fff;color:var(--g);border:1.5px solid var(--g)}
+.b-post.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.flash{background:var(--ok)!important;color:#fff!important}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opts button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--g)}
 .opts button.on{background:var(--g);color:#fff;border-color:var(--g)}
-.empty.need{border-color:#e7b97a;background:#fdf3e4}
-.sync{font-size:12px;color:#d9dccf;margin:0 0 10px}
-.sync.off{color:#f3c98b}
-
-/* ---- week board: Monday to Friday side by side (2026-12-18, Gio: "a row of 5 with small images") ---- */
-.week{margin:0 0 26px}
-.week>h2{font:600 18px/1.2 Georgia,serif;margin:0 0 10px}
-.cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start}
-.col h3{font:700 13px/1.2 inherit;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px;display:flex;gap:6px;align-items:center;min-height:22px}
-.col.today h3{color:var(--g)}
-.col .none{font-size:12px;color:#a9a294;border:1px dashed #d8d0bf;border-radius:12px;padding:10px;text-align:center}
-.catch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.cols .card,.catch .card,.cols .empty,.catch .empty{margin-bottom:12px;font-size:13px}
-.cols .card .top,.catch .card .top{padding:9px 10px;display:block}
-.cols .card .top .pill,.catch .card .top .pill{display:inline-block;margin-top:5px}
-.cols .card .grp,.catch .card .grp{font-size:13px;line-height:1.25}
-.cols .card .rule,.catch .card .rule{font-size:11.5px;line-height:1.35;margin-top:3px}
-.cols .warn,.catch .warn{font-size:11.5px;padding:6px 10px}
-.cols .card img,.catch .card img{height:190px;max-height:none;object-fit:cover;cursor:zoom-in}
-.cols .opts,.catch .opts{padding:8px 10px 0}
-.cols .opts button,.catch .opts button{padding:5px 9px;font-size:11.5px}
-.cols .cap,.catch .cap{padding:9px 10px;font-size:12.5px;line-height:1.4;max-height:118px;overflow:hidden;position:relative}
-.cols .cap.open,.catch .cap.open{max-height:none}
-.cols .more,.catch .more{padding:0 10px 8px;font-size:12px}
-.cols .btns,.catch .btns{padding:8px 10px;gap:6px}
-.cols .btns button,.catch .btns button{padding:9px 4px;font-size:12px;border-radius:8px}
-.cols .posted,.catch .posted{padding:0 10px 10px;font-size:12.5px}
-.cols .posted input,.catch .posted input{width:18px;height:18px}
-.cols .empty p,.catch .empty p{font-size:12px}
-.zoom-hint{position:relative}
-.zoom-hint::after{content:"Click to enlarge";position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;font-size:10.5px;padding:3px 7px;border-radius:99px;pointer-events:none}
-.lb{position:fixed;inset:0;background:rgba(15,18,14,.92);display:none;align-items:center;justify-content:center;z-index:20;padding:24px;cursor:zoom-out}
+.quiet{color:var(--mut);font-size:14px;margin:0}
+.quiet b{color:var(--ink)}
+/* week board */
+.wk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.day h3{font:700 12px/1 inherit;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 9px;display:flex;align-items:center;gap:6px}
+.day.is-today h3{color:var(--g)}
+.day.is-today h3::after{content:"Today";background:var(--gold);color:#fff;border-radius:99px;padding:3px 7px;font-size:10px;letter-spacing:.04em}
+.day.past{opacity:.55}
+.tiles{display:grid;gap:10px;align-items:start}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;padding:0;box-shadow:var(--sh);transition:transform .12s,box-shadow .12s;display:block;width:100%}
+.tile:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(31,38,32,.08),0 10px 24px rgba(31,38,32,.1)}
+.tile .th{position:relative;aspect-ratio:5/4;background:#ece6d9}
+.tile .th img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .meta{padding:8px 10px 10px}
+.tile .gn{font-weight:700;font-size:13px;line-height:1.25}
+.tile .sv{font-size:12px;color:var(--mut);line-height:1.3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{position:absolute;left:8px;top:8px;font:700 10.5px/1 inherit;letter-spacing:.03em;padding:5px 8px;border-radius:99px;background:rgba(255,255,255,.94);color:var(--ink)}
+.chip.ready{background:var(--gold);color:#fff}.chip.posted{background:var(--ok);color:#fff}.chip.missed{background:#b5442f;color:#fff}
+.tile.empty{box-shadow:none;background:transparent;border:1.5px dashed #d3cab7;cursor:default}
+.tile.empty:hover{transform:none}
+.tile.empty .meta{padding:10px}
+.tile.empty .sv{white-space:normal}
+.tile.need{border-color:#e7b97a;background:#fdf3e4;cursor:pointer}
+.none{font-size:12px;color:#a9a294;padding:10px 0}
+/* modal */
+.mod{position:fixed;inset:0;background:rgba(20,24,19,.6);display:none;align-items:center;justify-content:center;z-index:30;padding:24px}
+.mod.show{display:flex}
+.sheet{background:var(--paper);border-radius:18px;max-width:1000px;width:100%;max-height:calc(100vh - 48px);overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.sheet .pic{background:#1d211c;position:relative;display:flex;align-items:center;justify-content:center;cursor:zoom-in;min-height:300px}
+.sheet .pic img{width:100%;height:100%;max-height:calc(100vh - 48px);object-fit:contain;display:block}
+.sheet .pic .hint{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:4px 9px;border-radius:99px}
+.sheet .info{display:flex;flex-direction:column;min-height:0}
+.sheet .ih{padding:16px 18px 10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line)}
+.sheet .when{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.sheet .nav{display:flex;gap:4px;flex-shrink:0}
+.ib{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center}
+.ib:disabled{opacity:.35;cursor:default}
+.sheet .scroll{padding:14px 18px;overflow:auto;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.sheet .capbox{max-height:none}
+.sheet .foot{padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;background:var(--paper)}
+.sheet .foot .btn{padding:12px 6px}
+.needbox{background:#fdf3e4;border:1px solid #f0d3a8;border-radius:12px;padding:14px;font-size:14px}
+/* full-size photo */
+.lb{position:fixed;inset:0;background:rgba(12,14,11,.95);display:none;align-items:center;justify-content:center;z-index:40;padding:16px;cursor:zoom-out}
 .lb.show{display:flex}
-.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
-.lb .x{position:absolute;top:14px;right:18px;color:#fff;font:400 34px/1 inherit;background:none;border:0;cursor:pointer}
-@media (max-width:1200px){.cols,.catch{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:760px){.cols,.catch{grid-template-columns:minmax(0,1fr)}.cols .card img,.catch .card img{height:auto;max-height:440px;object-fit:contain}}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px}
+.x{position:absolute;top:calc(10px + env(safe-area-inset-top));right:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:24px;cursor:pointer}
+/* groups */
+.gtable{width:100%;border-collapse:collapse;background:var(--paper);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.gtable td,.gtable th{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+.gtable th{background:var(--g);color:#fff;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+.note{font-size:13px;color:var(--mut);margin:16px 2px;line-height:1.55}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;transition:.25s;z-index:50;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+/* tablet */
+@media (max-width:1050px){.wk{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* phone */
+@media (max-width:720px){
+  .top{padding:calc(8px + env(safe-area-inset-top)) 14px 0}
+  main{padding:14px 12px calc(30px + env(safe-area-inset-bottom))}
+  .today{padding:14px;border-radius:16px}
+  .today-h h2{font-size:19px}
+  .bar{width:90px}
+  .tp{grid-template-columns:1fr;gap:12px}
+  .tp .ph{aspect-ratio:4/5;max-height:70vh}
+  .tp .acts{display:grid;grid-template-columns:1fr 1fr 1fr}
+  .tp .acts .btn{padding:12px 4px;font-size:13px}
+  .capbox{max-height:180px}
+  .wk{grid-template-columns:1fr;gap:16px}
+  .tiles{grid-template-columns:1fr 1fr}
+  .day.past{display:none}
+  .mod{padding:0;align-items:stretch}
+  .sheet{grid-template-columns:1fr;grid-template-rows:auto 1fr;border-radius:0;max-height:100vh;height:100%}
+  .sheet .pic{max-height:46vh;min-height:0}
+  .sheet .pic img{max-height:46vh}
+  .sheet .ih{padding:12px 14px 8px}
+  .sheet .scroll{padding:12px 14px}
+  .sheet .foot{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .gtable td,.gtable th{padding:9px 10px;font-size:13px}
+}
 </style>
 </head>
 <body>
-<header>
-  <a class="back" href="./">&#8592; Hub</a>
-  <h1>Facebook Groups</h1>
-  <p>San Diego Landscape Remodeling. Save the photo, copy the caption, post, check it off.</p>
-  <div class="sync" id="sync">Loading…</div>
-  <nav><button data-v="up" class="on">Up next</button><button data-v="sched">Schedule</button><button data-v="groups">Group rules</button></nav>
-</header>
+<header class="top"><div class="top-in">
+  <div class="brand"><a href="./">&#8592; Hub</a><h1>Facebook Groups</h1><div class="sync" id="sync"><i></i><span>Loading…</span></div></div>
+  <nav class="tabs"><button data-v="board" class="on">Posts</button><button data-v="groups">Groups &amp; rules</button></nav>
+</div></header>
 <main id="app"></main>
-<div class="toast" id="toast"></div>
+<div class="mod" id="mod" aria-hidden="true"></div>
 <div class="lb" id="lb"><button class="x" aria-label="Close">&times;</button><img alt=""></div>
-
+<div class="toast" id="toast"></div>
 <script>
 /* ============ EDIT HERE ============
    GROUPS: one line per Facebook group. days = 'MO','TU','WE','TH','FR','SA','SU' or '3TH' (third Thursday of the month).
@@ -181,158 +221,194 @@ const POSTS = [
 /* Nov 30 to Dec 4 loaded 2026-11-30 (9 new images, Nano Banana Pro via the Magnific connector): fbg-eastlake-bbq, fbg-lakeside-drought, fbg-coronado-lights, fbg-alpine-firepit (Escondido + Alpine), fbg-clairemont-pergola, fbg-santee-turf, fbg-temecula-pool, fbg-poway-lights, fbg-otayranch-pergola. Nov 24 to 27 was skipped. La Mesa next: Dec 17.
    Nov 23: fbg-eastlake-herringbone used (alt: fbg-eastlake-herringbone-alt). Rejected by Gio: fbg-eastlake-front-day(+alt). Unused left: fbg-eastlake-shade (Gio did not like it), fbg-eastlake-pool, fbg-pool, fbg-pavers (golden hour, single story; weak fit). Rest of week of Nov 23 needs new images. */
 
-/* ============ app ============ */
+
+/* ============ app (rebuilt 2026-12-18: Today first, week as tiles, one tap opens a post) ============ */
 const $=s=>document.querySelector(s);
 const G=Object.fromEntries(GROUPS.map(g=>[g.id,g]));
-const DOW=['SU','MO','TU','WE','TH','FR','SA'];
+const SHORT={eastlake:'Eastlake',sanmarcos:'San Marcos',lakeside:'Lakeside',coronado:'Coronado',escondido:'Escondido',clairemont:'Clairemont',alpine:'Alpine',santee:'Santee',temecula:'Murrieta / Temecula',lamesa:'La Mesa',ncfriends:'North County Friends',otayranch:'Otay Ranch'};
+const DOW=['SU','MO','TU','WE','TH','FR','SA'], DAYN=['Monday','Tuesday','Wednesday','Thursday','Friday'];
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const pretty=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});};
+const dOf=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+const addDays=(s,n)=>{const t=dOf(s);t.setDate(t.getDate()+n);return iso(t);};
+const mondayOf=s=>{const t=dOf(s);t.setDate(t.getDate()-((t.getDay()+6)%7));return iso(t);};
+const pretty=s=>dOf(s).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+const short=s=>dOf(s).toLocaleDateString('en-US',{month:'numeric',day:'numeric'});
 const today=new Date();today.setHours(0,0,0,0);const TODAY=iso(today);
-const WEEK_AGO=(()=>{const d=new Date(today);d.setDate(d.getDate()-7);return iso(d);})();
 const key=(date,g)=>date+'|'+g;
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
-/* Posts: old hand-loaded ones, then the ones load_week.py wrote (those win on the same day and group). */
+/* posts: old hand-loaded ones, then load_week.py's (those win on the same day and group) */
 let ALL={};
-function loadPosts(){
-  ALL={};
+function loadPosts(){ALL={};
   POSTS.forEach(p=>ALL[key(p.date,p.g)]={date:p.date,g:p.g,title:p.title,opts:[{img:p.img,cap:p.cap,label:''}]});
-  (window.FBG_POSTS||[]).forEach(p=>ALL[key(p.date,p.g)]=p);
+  (window.FBG_POSTS||[]).forEach(p=>ALL[key(p.date,p.g)]=p);}
+function service(p){
+  if(!p||p.need) return '';
+  let t=(p.title||'').replace(/\b(Yard Sign|Clean|Finished)\b/gi,'');
+  ['North County','San Marcos','La Mesa','Murrieta','Temecula','Otay Ranch'].concat(Object.values(SHORT)).forEach(w=>t=t.replace(new RegExp('^\\s*'+w+'\\b','i'),''));
+  return t.replace(/\s+/g,' ').trim();
 }
-const postFor=(d,g)=>ALL[key(d,g)];
 
-/* Check offs: saved on this device and synced to the hub store, so phone and computer agree. */
+/* check offs: this device + synced through the hub store */
 const LKEY='sdlr-fbg-posted-v2', API='/api/lifeos?ns=fbg';
 function loadLocal(){try{const v=JSON.parse(localStorage.getItem(LKEY));if(v)return v;}catch(e){}
-  /* carry over check offs from the first version of this page */
   const out={};try{const old=JSON.parse(localStorage.getItem('sdlr-fbg-posted')||'{}');for(const k in old)out[k]={d:1,u:Number(old[k])||1};}catch(e){}return out;}
 let POSTED=loadLocal(), dirty={}, pushT=null;
 const isDone=k=>!!(POSTED[k]&&POSTED[k].d);
 const chosen=k=>(POSTED[k]&&POSTED[k].o)||0;
 function setRec(k,patch){POSTED[k]=Object.assign({},POSTED[k]||{},patch,{u:Date.now()});try{localStorage.setItem(LKEY,JSON.stringify(POSTED))}catch(e){}dirty[k]=POSTED[k];clearTimeout(pushT);pushT=setTimeout(push,600);}
-function sync(txt,cls){const e=$('#sync');if(e){e.textContent=txt;e.className='sync '+(cls||'');}}
+function sync(txt,cls){const e=$('#sync');e.className='sync '+(cls||'');e.querySelector('span').textContent=txt;}
 async function push(){const body=dirty;dirty={};if(!Object.keys(body).length)return;
-  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:body})});if(!r.ok)throw 0;sync('Synced','ok');}
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:body})});if(!r.ok)throw 0;sync('Synced across your devices','ok');}
   catch(e){Object.assign(dirty,body);sync('Saved on this device, will sync','off');}}
 async function pull(){
   try{const r=await fetch(API,{cache:'no-store'});const j=await r.json();let ch=false;
     for(const [k,v] of Object.entries(j.data||{})){if(v&&typeof v==='object'&&(!POSTED[k]||Number(v.u||0)>Number(POSTED[k].u||0))){POSTED[k]=v;ch=true;}}
-    /* anything only on this device goes up */
     for(const [k,v] of Object.entries(POSTED)){const rv=(j.data||{})[k];if(!rv||Number(v.u||0)>Number(rv.u||0))dirty[k]=v;}
     try{localStorage.setItem(LKEY,JSON.stringify(POSTED))}catch(e){}
-    sync('Synced','ok');if(Object.keys(dirty).length)push();if(ch)render();
-  }catch(e){sync('Offline: check offs saved on this device','off');}
+    sync('Synced across your devices','ok');if(Object.keys(dirty).length)push();if(ch)render();
+  }catch(e){sync('Offline: saved on this device','off');}}
+
+/* schedule */
+function groupsOn(ds){const d=dOf(ds),code=DOW[d.getDay()],third=d.getDay()===4&&Math.ceil(d.getDate()/7)===3;
+  return GROUPS.filter(g=>g.days.includes(code)||(third&&g.days.includes('3TH')));}
+function slotsOn(ds){return groupsOn(ds).map(g=>({date:ds,g:g.id,post:ALL[key(ds,g.id)]}));}
+function state(s){const k=key(s.date,s.g);
+  if(!s.post) return 'none'; if(s.post.need) return 'need'; if(isDone(k)) return 'posted';
+  if(!(s.post.opts[0]&&s.post.opts[0].img)) return 'none'; return s.date<TODAY?'missed':'ready';}
+const CHIP={ready:'Ready',posted:'Posted ✓',missed:'Missed',need:'Needs photos',none:'Not made'};
+/* every slot, in order, the modal can step through */
+let ORDER=[];
+
+/* ---------- Posts view ---------- */
+function todayPanel(){
+  const list=slotsOn(TODAY);
+  const ready=list.filter(s=>['ready','posted'].includes(state(s)));
+  if(!list.length||!ready.length){
+    let nx=null;for(let i=1;i<14&&!nx;i++){const d=addDays(TODAY,i);const r=slotsOn(d).filter(s=>state(s)==='ready');if(r.length)nx={d,n:r.length};}
+    return `<section class="today"><div class="today-h"><div><h2>Nothing to post today</h2><div class="sub">${pretty(TODAY)}</div></div></div>
+      <p class="quiet">${nx?`Next up: <b>${pretty(nx.d)}</b>, ${nx.n} post${nx.n>1?'s':''} ready.`:'Next week’s posts are made every Saturday morning.'}</p></section>`;
+  }
+  const done=list.filter(s=>state(s)==='posted').length;
+  return `<section class="today"><div class="today-h"><div><h2>Today</h2><div class="sub">${pretty(TODAY)} · post these a few hours apart</div></div>
+    <div class="prog">${done} of ${list.length} posted<div class="bar"><b style="width:${Math.round(done/list.length*100)}%"></b></div></div></div>
+    ${list.map(todayPost).join('')}</section>`;
+}
+function todayPost(s){
+  const g=G[s.g],k=key(s.date,s.g),st=state(s);
+  if(st==='need'||st==='none') return `<div class="tp"><div></div><div class="body"><div class="gname">${esc(g.n)}</div><p class="quiet">${st==='need'?'Skipped: this area needs street photos first.':'Not made for today.'}</p></div></div>`;
+  const p=s.post,oi=Math.min(chosen(k),p.opts.length-1),o=p.opts[oi];
+  return `<div class="tp${st==='posted'?' done':''}">
+    <div class="ph" data-zoom="${o.img}"><img src="${o.img}" alt="${esc(p.title)}"></div>
+    <div class="body"><div class="gname">${esc(g.n)}</div>
+      <div class="rule${g.links?'':' hot'}">${esc(g.rule)}${g.links?'':' Do not add the website.'}</div>
+      ${optsHtml(p,k,oi)}
+      <div class="capbox">${esc(o.cap)}</div>
+      <div class="acts">${actBtns(k,o)}</div></div></div>`;
+}
+function optsHtml(p,k,oi){return p.opts.length>1?`<div class="opts">${p.opts.map((x,i)=>`<button class="${i===oi?'on':''}" data-opt="${k}" data-i="${i}">${x.label?esc(x.label):'Option '+(i+1)}</button>`).join('')}</div>`:'';}
+function actBtns(k,o){const done=isDone(k);
+  return `<button class="btn b-save" data-save="${k}">↓ Save photo</button><button class="btn b-copy" data-copy="${k}">⧉ Copy caption</button><button class="btn b-post${done?' on':''}" data-done="${k}">${done?'✓ Posted':'Mark posted'}</button>`;}
+function tile(s,i){
+  const g=G[s.g],st=state(s);
+  if(st==='none') return `<div class="tile empty"><div class="meta"><div class="gn">${esc(SHORT[s.g]||g.n)}</div><div class="sv">Not made yet</div></div></div>`;
+  if(st==='need') return `<button class="tile empty need" data-open="${i}"><div class="meta"><div class="gn">${esc(SHORT[s.g]||g.n)}</div><div class="sv">Needs street photos of this area</div></div></button>`;
+  const k=key(s.date,s.g),o=s.post.opts[Math.min(chosen(k),s.post.opts.length-1)];
+  return `<button class="tile" data-open="${i}"><div class="th"><img src="${o.img}" alt="" loading="lazy"><span class="chip ${st}">${CHIP[st]}</span></div>
+    <div class="meta"><div class="gn">${esc(SHORT[s.g]||g.n)}</div><div class="sv">${esc(service(s.post))||'&nbsp;'}</div></div></button>`;
+}
+function weekBoard(mon,label){
+  let h='';
+  for(let i=0;i<5;i++){const d=addDays(mon,i),list=slotsOn(d);
+    const tiles=list.map(s=>{ORDER.push(s);return tile(s,ORDER.length-1);}).join('');
+    h+=`<div class="day${d===TODAY?' is-today':''}${d<TODAY?' past':''}"><h3>${DAYN[i]} ${short(d)}</h3><div class="tiles">${tiles||'<div class="none">No groups</div>'}</div></div>`;}
+  const all=[0,1,2,3,4].flatMap(i=>slotsOn(addDays(mon,i)));
+  const ready=all.filter(s=>state(s)==='ready').length,posted=all.filter(s=>state(s)==='posted').length;
+  return `<h2 class="sec">${label} <small>${posted} posted · ${ready} ready · ${all.length} total</small></h2><div class="wk">${h}</div>`;
+}
+function renderBoard(){
+  ORDER=[];
+  const W0=mondayOf(TODAY), sat=dOf(TODAY).getDay()===6||dOf(TODAY).getDay()===0;
+  /* missed from earlier weeks, last 7 days */
+  const missed=[];for(let i=1;i<=7;i++){const d=addDays(TODAY,-i);if(d<W0)slotsOn(d).forEach(s=>{if(state(s)==='missed')missed.push(s);});}
+  let h=todayPanel();
+  if(missed.length) h+=`<h2 class="sec">Catch up <small>not checked off yet</small></h2><div class="wk">${missed.map(s=>{ORDER.push(s);return `<div class="day"><h3>${short(s.date)}</h3><div class="tiles">${tile(s,ORDER.length-1)}</div></div>`;}).join('')}</div>`;
+  h+=weekBoard(sat?addDays(W0,7):W0, sat?'Next week':'This week');
+  h+=weekBoard(sat?addDays(W0,14):addDays(W0,7), sat?'The week after':'Next week');
+  h+=`<p class="note">New posts are made every Saturday morning and appear here on their own${window.FBG_LOADED?' (last loaded '+esc(window.FBG_LOADED)+')':''}. Tap any post to open it. Tap a photo to see it full size.</p>`;
+  $('#app').innerHTML=h;
 }
 
-function groupsOn(d){
-  const code=DOW[d.getDay()];
-  const third=d.getDay()===4 && Math.ceil(d.getDate()/7)===3;
-  return GROUPS.filter(g=>g.days.includes(code)||(third&&g.days.includes('3TH')));
+/* ---------- post window ---------- */
+let CUR=-1;
+function openPost(i){CUR=i;drawModal();$('#mod').classList.add('show');document.body.style.overflow='hidden';}
+function closePost(){CUR=-1;$('#mod').classList.remove('show');document.body.style.overflow='';}
+function drawModal(){
+  const s=ORDER[CUR];if(!s)return closePost();
+  const g=G[s.g],k=key(s.date,s.g),st=state(s),p=s.post;
+  const nav=`<div class="nav"><button class="ib" data-step="-1" ${CUR<=0?'disabled':''} aria-label="Previous">‹</button><button class="ib" data-step="1" ${CUR>=ORDER.length-1?'disabled':''} aria-label="Next">›</button><button class="ib" data-close aria-label="Close">×</button></div>`;
+  const head=`<div class="ih"><div><div class="when">${pretty(s.date)}</div><div class="gname">${esc(g.n)}</div></div>${nav}</div>`;
+  if(st==='need'){
+    $('#mod').innerHTML=`<div class="sheet" style="grid-template-columns:1fr"><div class="info">${head}<div class="scroll"><div class="needbox"><b>No post this week for ${esc(SHORT[s.g]||g.n)}.</b><br>${esc(p.need)}<br><br>To fix it for good: take 3 to 5 phone photos of ordinary houses on a typical street in this area (from across the street, morning light, no people) and send them to Claude. After that this group gets a post every week.</div><div class="rule">${esc(g.rule)}</div></div></div></div>`;
+    return;}
+  const oi=Math.min(chosen(k),p.opts.length-1),o=p.opts[oi];
+  $('#mod').innerHTML=`<div class="sheet"><div class="pic" data-zoom="${o.img}"><img src="${o.img}" alt="${esc(p.title)}"><span class="hint">Tap to enlarge</span></div>
+    <div class="info">${head}<div class="scroll">
+      <div class="rule${g.links?'':' hot'}">${esc(g.rule)}${g.links?'':' Do not add the website.'}</div>
+      ${optsHtml(p,k,oi)}
+      <div class="capbox">${esc(o.cap)}</div></div>
+      <div class="foot">${actBtns(k,o)}</div></div></div>`;
 }
-function slots(days){
-  const out=[];
-  for(let i=0;i<days;i++){const d=new Date(today);d.setDate(d.getDate()+i);
-    for(const g of groupsOn(d)){const ds=iso(d);out.push({date:ds,g:g.id,post:postFor(ds,g.id)});}}
-  /* posts from the last 7 days that are ready but not checked off */
-  const late=Object.values(ALL).filter(p=>p.date<TODAY&&p.date>=WEEK_AGO&&!p.need&&p.opts[0]&&p.opts[0].img&&!isDone(key(p.date,p.g))).map(p=>({date:p.date,g:p.g,post:p,late:true}));
-  return late.concat(out);
-}
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
-function card(s){
-  const g=G[s.g],p=s.post,k=key(s.date,s.g),done=isDone(k);
-  if(!g) return '';
-  if(!p) return `<div class="empty"><div class="grp">${esc(g.n)}</div><p>Nothing made for this day yet. ${esc(g.rule)} The Saturday task makes the next week's posts; ask Claude if one is missing.</p></div>`;
-  if(p.need) return `<div class="empty need"><div class="grp">${esc(g.n)}</div><p><b>Skipped: needs sidewalk photos.</b> ${esc(p.need)}</p><p>Fix: take 3 to 5 phone photos of ordinary houses on a typical street in this area (from across the street, morning light, no people), and send them to Claude. After that, this group gets posts every week.</p></div>`;
-  const oi=Math.min(chosen(k),p.opts.length-1), o=p.opts[oi];
-  const tabs=p.opts.length>1?`<div class="opts">${p.opts.map((x,i)=>`<button class="${i===oi?'on':''}" data-opt="${k}" data-i="${i}">${x.label?esc(x.label):'Option '+(i+1)}</button>`).join('')}</div>`:'';
-  return `<div class="card${done?' done':''}">
-    <div class="top"><div><div class="grp">${esc(g.n)}</div><div class="rule">${esc(g.rule)}</div></div>${s.late?'<span class="pill">Overdue</span>':''}</div>
-    ${g.links?'':'<div class="warn">No links allowed in this group. This caption has none, do not add the website.</div>'}
-    ${tabs}
-    ${o.img?`<div class="zoom-hint"><img src="${o.img}" alt="${esc(p.title)}" loading="lazy" data-zoom="${o.img}"></div>`:'<div class="warn">Needs a photo before posting.</div>'}
-    <div class="cap" id="c-${k}">${esc(o.cap)}</div>
-    <button class="more" data-more="${k}">Show full caption</button>
-    <div class="btns">${o.img?`<button class="b-save" data-img="${o.img}" data-fn="SDLR-${s.g}-${s.date}.jpg">Save photo</button>`:''}<button class="b-copy" data-k="${k}">Copy caption</button></div>
-    <label class="posted"><input type="checkbox" data-done="${k}" ${done?'checked':''}> Posted</label>
-  </div>`;
-}
-function weekBar(all){
-  const wk=all.filter(s=>!s.late&&s.date<iso(new Date(today.getTime()+7*864e5)));
-  const n=x=>wk.filter(x).length;
-  const posted=n(s=>isDone(key(s.date,s.g))), ready=n(s=>s.post&&!s.post.need&&!isDone(key(s.date,s.g))),
-        need=n(s=>s.post&&s.post.need), none=n(s=>!s.post);
-  return `<div class="bar"><div><b>${ready}</b>ready</div><div><b>${posted}</b>posted</div><div class="${need?'hot':''}"><b>${need}</b>need photos</div><div class="${none?'hot':''}"><b>${none}</b>not made</div></div>`;
-}
-const DAYN=['Monday','Tuesday','Wednesday','Thursday','Friday'];
-function mondayOf(ds){const [y,m,d]=ds.split('-').map(Number);const t=new Date(y,m-1,d);t.setDate(t.getDate()-((t.getDay()+6)%7));return iso(t);}
-function addDays(ds,n){const [y,m,d]=ds.split('-').map(Number);const t=new Date(y,m-1,d+n);return iso(t);}
-function renderUp(){
-  const all=slots(15);
-  let h=weekBar(all);
-  const W0=mondayOf(TODAY);
-  const late=all.filter(s=>s.late&&mondayOf(s.date)<W0);
-  if(late.length) h+=`<section class="week"><h2>Catch up <span class="pill">Missed</span></h2><div class="catch">${late.map(card).join('')}</div></section>`;
-  const weeks={};all.filter(s=>!s.late||mondayOf(s.date)>=W0).forEach(s=>{const w=mondayOf(s.date);(weeks[w]=weeks[w]||[]).push(s);});
-  Object.keys(weeks).sort().forEach(w=>{
-    const label=w===mondayOf(TODAY)?'This week':w===addDays(mondayOf(TODAY),7)?'Next week':'Week of '+pretty(w).replace(/^\w+, /,'');
-    let cols='';
-    for(let i=0;i<5;i++){
-      const d=addDays(w,i), items=weeks[w].filter(s=>s.date===d);
-      const past=d<TODAY, tag=d===TODAY?'<span class="pill">Today</span>':items.some(x=>x.late)?'<span class="pill">Missed</span>':'';
-      const [,mm,dd]=d.split('-').map(Number);
-      cols+=`<div class="col${d===TODAY?' today':''}"><h3>${DAYN[i]} ${mm}/${dd} ${tag}</h3>${items.length?items.map(card).join(''):`<div class="none">${past?'Past':'No groups this day'}</div>`}</div>`;
-    }
-    h+=`<section class="week"><h2>${label}</h2><div class="cols">${cols}</div></section>`;
-  });
-  $('#app').innerHTML=h+`<p class="note">New posts are made every Saturday morning and show up here by themselves${window.FBG_LOADED?' (last loaded '+esc(window.FBG_LOADED)+')':''}. Click a photo to see it full size. Check offs sync between your phone and computer.</p>`;
-}
-function status(s){if(!s.post)return '<b>Not made yet</b>';if(s.post.need)return '<b>Needs photos</b>';if(isDone(key(s.date,s.g)))return 'Posted';return s.post.opts[0].img?'Ready':'<b>Needs a photo</b>';}
-function renderSched(){
-  const rows=slots(42).filter(s=>!s.late).map(s=>`<tr><td>${pretty(s.date)}</td><td>${esc(G[s.g].n)}</td><td>${status(s)}</td></tr>`).join('');
-  $('#app').innerHTML=`<table><tr><th>Day</th><th>Group</th><th>Status</th></tr>${rows}</table><p class="note">Next 6 weeks. The same days are on the SDLR Office calendar through November 2027, with a reminder the day before each La Mesa third Thursday.</p>`;
-}
+/* ---------- groups view ---------- */
 function renderGroups(){
   const nm={MO:'Monday',TU:'Tuesday',WE:'Wednesday',TH:'Thursday',FR:'Friday','3TH':'3rd Thursday'};
-  $('#app').innerHTML=`<table><tr><th>Group</th><th>Day</th><th>Rule</th></tr>${GROUPS.map(g=>`<tr><td><b>${esc(g.n)}</b></td><td>${g.days.map(d=>nm[d]).join(', ')}</td><td>${esc(g.rule)}</td></tr>`).join('')}</table>
-  <p class="note">Every group gets its own photo and its own caption written for that town, like a neighbor talking, not an ad. Photos are edited from real street photos of the area and show our real yard sign with 619.613.2511. Captions offer a free estimate (allowed in these groups only), are signed by Mike, and end with the phone number and website (La Mesa: no links). No hashtags. Poway Neighbors is on hold.</p>`;
+  $('#app').innerHTML=`<h2 class="sec" style="margin-top:4px">Groups and their rules</h2><table class="gtable"><tr><th>Group</th><th>Day</th><th>Rule</th></tr>${GROUPS.map(g=>`<tr><td><b>${esc(g.n)}</b></td><td>${g.days.map(d=>nm[d]).join(', ')}</td><td>${esc(g.rule)}</td></tr>`).join('')}</table>
+  <p class="note">Every group gets its own photo and its own caption written for that town, like a neighbor talking, not an ad. Photos are edited from real street photos of the area. Front yards show our real yard sign with 619.613.2511; back yards have no sign. Everything we built looks brand new. Captions offer a free estimate (allowed in these groups only), are signed by Mike, and end with the phone number and website (La Mesa: no links). No hashtags. Poway Neighbors is on hold.</p>`;
 }
-let VIEW='up';
-function render(){$('#app').classList.toggle('wide',VIEW==='up');({up:renderUp,sched:renderSched,groups:renderGroups})[VIEW]();}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');VIEW=b.dataset.v;render();scrollTo(0,0);});
 
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800);}
-function flash(btn,txt){const o=btn.textContent;btn.textContent=txt;btn.classList.add('copied');setTimeout(()=>{btn.textContent=o;btn.classList.remove('copied');},1600);}
+let VIEW='board';
+function render(){(VIEW==='board'?renderBoard:renderGroups)();if(CUR>=0)drawModal();}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');VIEW=b.dataset.v;render();scrollTo(0,0);});
+
+/* ---------- actions ---------- */
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1900);}
+function flash(btn,txt){const o=btn.innerHTML;btn.textContent=txt;btn.classList.add('flash');setTimeout(()=>{btn.innerHTML=o;btn.classList.remove('flash');},1500);}
+const optOf=k=>{const p=ALL[k];return p.opts[Math.min(chosen(k),p.opts.length-1)];};
 async function copyText(txt,btn){
   try{await navigator.clipboard.writeText(txt);}
   catch(e){const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity=0;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}
-  flash(btn,'Copied ✓');toast('Caption copied. Paste it into Facebook.');
-}
+  flash(btn,'✓ Copied');toast('Caption copied. Paste it into Facebook.');}
 async function savePhoto(url,fn,btn){
-  const o=btn.textContent;btn.textContent='Preparing…';
-  try{
-    const b=await (await fetch(url,{cache:'no-store'})).blob();
-    const file=new File([b],fn,{type:'image/jpeg'});
+  const o=btn.innerHTML;btn.textContent='Preparing…';
+  try{const b=await (await fetch(url,{cache:'no-store'})).blob();const file=new File([b],fn,{type:'image/jpeg'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
-      try{await navigator.share({files:[file]});btn.textContent=o;toast('Tap “Save Image” to put it in Photos');return;}
-      catch(err){if(err&&err.name==='AbortError'){btn.textContent=o;return;}}
-    }
+      try{await navigator.share({files:[file]});btn.innerHTML=o;toast('Tap “Save Image” to put it in Photos');return;}
+      catch(err){if(err&&err.name==='AbortError'){btn.innerHTML=o;return;}}}
     const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
-    btn.textContent=o;flash(btn,'Saved ✓');
-  }catch(e){btn.textContent=o;window.open(url,'_blank');toast('Press and hold the photo to save it');}
-}
+    btn.innerHTML=o;flash(btn,'✓ Saved');
+  }catch(e){btn.innerHTML=o;window.open(url,'_blank');toast('Press and hold the photo to save it');}}
 document.addEventListener('click',e=>{
-  const t=e.target;
+  const t=e.target.closest('[data-zoom],[data-open],[data-opt],[data-save],[data-copy],[data-done],[data-step],[data-close],#lb')||e.target;
+  if(t.id==='lb'||t.closest&&t.closest('#lb')){$('#lb').classList.remove('show');return;}
   if(t.dataset.zoom){const lb=$('#lb');lb.querySelector('img').src=t.dataset.zoom;lb.classList.add('show');return;}
-  if(t.closest&&t.closest('#lb')){$('#lb').classList.remove('show');return;}
-  if(t.dataset.img) savePhoto(t.dataset.img,t.dataset.fn,t);
-  else if(t.dataset.opt){setRec(t.dataset.opt,{o:Number(t.dataset.i)});render();}
-  else if(t.dataset.k){const p=ALL[t.dataset.k];copyText(p.opts[Math.min(chosen(t.dataset.k),p.opts.length-1)].cap,t);}
-  else if(t.dataset.more){const c=document.getElementById('c-'+t.dataset.more);c.classList.toggle('open');t.textContent=c.classList.contains('open')?'Show less':'Show full caption';}
+  if(t.dataset.open!==undefined){openPost(Number(t.dataset.open));return;}
+  if(t.dataset.step){const n=CUR+Number(t.dataset.step);if(n>=0&&n<ORDER.length){CUR=n;drawModal();}return;}
+  if(t.dataset.close!==undefined||t.id==='mod'){closePost();return;}
+  if(t.dataset.opt){setRec(t.dataset.opt,{o:Number(t.dataset.i)});render();return;}
+  if(t.dataset.save){const k=t.dataset.save,[d,g]=k.split('|');savePhoto(optOf(k).img,`SDLR-${g}-${d}.jpg`,t);return;}
+  if(t.dataset.copy){copyText(optOf(t.dataset.copy).cap,t);return;}
+  if(t.dataset.done){const k=t.dataset.done,on=!isDone(k);setRec(k,{d:on?1:0});if(on)toast('Marked as posted');render();return;}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').classList.remove('show');});
-document.addEventListener('change',e=>{const k=e.target.dataset.done;if(!k)return;setRec(k,{d:e.target.checked?1:0});render();});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if($('#lb').classList.contains('show'))$('#lb').classList.remove('show');else if(CUR>=0)closePost();}
+  if(CUR>=0&&!$('#lb').classList.contains('show')){if(e.key==='ArrowRight'&&CUR<ORDER.length-1){CUR++;drawModal();}if(e.key==='ArrowLeft'&&CUR>0){CUR--;drawModal();}}
+});
+/* swipe left/right inside the post window on a phone */
+let sx=null;document.addEventListener('touchstart',e=>{if(CUR>=0)sx=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',e=>{if(CUR<0||sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>70){const n=CUR+(dx<0?1:-1);if(n>=0&&n<ORDER.length){CUR=n;drawModal();}}},{passive:true});
 
-/* Load the weekly posts file fresh (never a cached copy), then draw the page. */
+/* load this week's posts fresh, then draw */
 (function(){const sc=document.createElement('script');sc.src='sdlr-fb-posts.js?t='+Date.now();
   sc.onload=sc.onerror=()=>{loadPosts();render();pull();};document.head.appendChild(sc);})();
 </script>
