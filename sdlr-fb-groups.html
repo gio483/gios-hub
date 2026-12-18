@@ -63,7 +63,7 @@ h2.sec small{font:500 13px/1 inherit;color:var(--mut)}
 .day.is-today h3{color:var(--g)}
 .day.is-today h3::after{content:"Today";background:var(--gold);color:#fff;border-radius:99px;padding:3px 7px;font-size:10px;letter-spacing:.04em}
 .day.past{opacity:.55}
-.tiles{display:grid;gap:10px;align-items:start}
+.tiles{display:grid;gap:10px}
 .tile{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;padding:0;box-shadow:var(--sh);transition:transform .12s,box-shadow .12s;display:block;width:100%}
 .tile:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(31,38,32,.08),0 10px 24px rgba(31,38,32,.1)}
 .tile .th{position:relative;aspect-ratio:5/4;background:#ece6d9}
@@ -135,6 +135,32 @@ h2.sec small{font:500 13px/1 inherit;color:var(--mut)}
   .sheet .foot{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
   .gtable td,.gtable th{padding:9px 10px;font-size:13px}
 }
+/* C: list + preview */
+main{max-width:1320px}
+.split{display:grid;grid-template-columns:400px 1fr;gap:22px;align-items:start}
+.side{display:flex;flex-direction:column;gap:6px}
+.sh{font:700 11.5px/1 inherit;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:16px 4px 6px;display:flex;justify-content:space-between}
+.sh:first-child{margin-top:0}.sh.t{color:var(--g)}
+.it{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:8px;border-radius:12px;border:1px solid transparent;background:transparent;cursor:pointer;text-align:left;width:100%}
+.it:hover{background:var(--paper);border-color:var(--line)}
+.it.sel{background:var(--paper);border-color:var(--g);box-shadow:var(--sh)}
+.it .t{width:52px;height:64px;border-radius:8px;overflow:hidden;background:#ece6d9}
+.it .t img{width:100%;height:100%;object-fit:cover;display:block}
+.it .t.ph{background:transparent;border:1.5px dashed #d3cab7}
+.it .nm{font-weight:700;font-size:14px;line-height:1.25}
+.it .sv{font-size:12.5px;color:var(--mut)}
+.it.off{cursor:default;opacity:.7}.it.off:hover{background:transparent;border-color:transparent}
+.dot{display:block;width:10px;height:10px;border-radius:50%;background:#d9d1c0;box-sizing:border-box;margin-right:6px}
+.dot.ready{background:var(--gold)}.dot.posted{background:var(--ok)}.dot.missed{background:#b5442f}.dot.need,.dot.none{background:#e4ddcf}
+.pane{position:sticky;top:calc(var(--hh,90px) + 16px)}
+.pane .sheet{max-height:calc(100vh - var(--hh,90px) - 70px);box-shadow:var(--sh);border:1px solid var(--line)}
+.pane .sheet .pic img{max-height:calc(100vh - var(--hh,90px) - 70px)}
+.pane .empty-p{background:var(--paper);border:1px dashed #d3cab7;border-radius:18px;padding:60px;text-align:center;color:var(--mut)}
+@media (max-width:980px){.split{grid-template-columns:1fr}.pane{display:none}}
+
+.vbar{background:#1b211a;color:#cfd5c7;font-size:12.5px;text-align:center;padding:7px 10px;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}
+.vbar a{color:#fff;text-decoration:none;padding:4px 10px;border-radius:99px;border:1px solid #3d4a3c;font-weight:600}
+.vbar a.on{background:var(--gold);border-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -329,8 +355,8 @@ function weekBoard(mon,label){
 function renderBoard(){
   ORDER=[];
   const W0=mondayOf(TODAY), sat=dOf(TODAY).getDay()===6||dOf(TODAY).getDay()===0;
-  /* missed from earlier weeks, last 7 days */
-  const missed=[];for(let i=1;i<=7;i++){const d=addDays(TODAY,-i);if(d<W0)slotsOn(d).forEach(s=>{if(state(s)==='missed')missed.push(s);});}
+  /* missed from earlier weeks, last 14 days */
+  const missed=[];for(let i=1;i<=14;i++){const d=addDays(TODAY,-i);if(d<W0)slotsOn(d).forEach(s=>{if(state(s)==='missed')missed.push(s);});}
   let h=todayPanel();
   if(missed.length) h+=`<h2 class="sec">Catch up <small>not checked off yet</small></h2><div class="wk">${missed.map(s=>{ORDER.push(s);return `<div class="day"><h3>${short(s.date)}</h3><div class="tiles">${tile(s,ORDER.length-1)}</div></div>`;}).join('')}</div>`;
   h+=weekBoard(sat?addDays(W0,7):W0, sat?'Next week':'This week');
@@ -411,6 +437,38 @@ document.addEventListener('touchend',e=>{if(CUR<0||sx===null)return;const dx=e.c
 /* load this week's posts fresh, then draw */
 (function(){const sc=document.createElement('script');sc.src='sdlr-fb-posts.js?t='+Date.now();
   sc.onload=sc.onerror=()=>{loadPosts();render();pull();};document.head.appendChild(sc);})();
+</script>
+<script>
+/* ---- shared helpers for the A/B/C previews ---- */
+function postingDays(n){const out=[];for(let i=0;out.length<n&&i<21;i++){const d=addDays(TODAY,i),w=dOf(d).getDay();if(w>0&&w<6&&slotsOn(d).length)out.push(d);}return out;}
+function missedRecent(){const m=[];for(let i=1;i<=7;i++){const d=addDays(TODAY,-i);slotsOn(d).forEach(s=>{if(state(s)==='missed')m.push(s);});}return m.reverse();}
+function dayLabel(d){return d===TODAY?'Today':d===addDays(TODAY,1)?'Tomorrow':dOf(d).toLocaleDateString('en-US',{weekday:'long'});}
+function thumbOf(s){const k=key(s.date,s.g),p=s.post;if(!p||p.need||!p.opts[0]||!p.opts[0].img)return '';return p.opts[Math.min(chosen(k),p.opts.length-1)].img;}
+function iconBtns(s){const k=key(s.date,s.g),st=state(s);if(st==='need'||st==='none')return '';const d=isDone(k);
+  return `<div class="ibtns"><button class="ic" data-copy="${k}" title="Copy caption">⧉<span>Copy</span></button><button class="ic" data-save="${k}" title="Save photo">↓<span>Photo</span></button><button class="ic chk${d?' on':''}" data-done="${k}" title="Mark posted">✓<span>${d?'Posted':'Done'}</span></button></div>`;}
+const WIDE=()=>matchMedia('(min-width:981px)').matches;
+const _open=openPost,_draw=drawModal,_close=closePost;
+renderBoard=function(){
+  ORDER=[];
+  const days=postingDays(8),miss=missedRecent();
+  const it=s=>{ORDER.push(s);const i=ORDER.length-1,g=G[s.g],st=state(s),im=thumbOf(s),off=st==='none';
+    return `<button class="it${off?' off':''}${i===CUR?' sel':''}" ${off?'':`data-open="${i}"`}><div class="t${im?'':' ph'}">${im?`<img src="${im}" alt="" loading="lazy">`:''}</div>
+      <div><div class="nm">${esc(SHORT[s.g]||g.n)}</div><div class="sv">${st==='need'?'Needs street photos':st==='none'?'Not made yet':esc(service(s.post))}</div></div><i class="dot ${st}" title="${CHIP[st]}"></i></button>`;};
+  let side='';
+  if(miss.length) side+=`<div class="sh"><span>Catch up</span><span>${miss.length} missed</span></div>`+miss.map(it).join('');
+  days.forEach(d=>{const ss=slotsOn(d),p=ss.filter(s=>state(s)==='posted').length;side+=`<div class="sh${d===TODAY?' t':''}"><span>${dayLabel(d)} · ${short(d)}</span><span>${p}/${ss.length}</span></div>`+ss.map(it).join('');});
+  if(CUR<0&&WIDE()){const f=ORDER.findIndex(s=>s.date>=TODAY&&state(s)==='ready');CUR=f>=0?f:ORDER.findIndex(s=>state(s)!=='none');}
+  $('#app').innerHTML=`<div class="split"><div class="side">${side}</div><div class="pane" id="pane"></div></div><p class="note">Pick a post on the left; it opens on the right. Use the arrow keys to step through them.</p>`;
+  const hh=document.querySelector('.top').offsetHeight;document.documentElement.style.setProperty('--hh',hh+'px');
+};
+drawModal=function(){
+  if(!WIDE()) return _draw();
+  _draw();const html=$('#mod').innerHTML;$('#mod').innerHTML='';$('#mod').classList.remove('show');document.body.style.overflow='';
+  const p=$('#pane');if(p)p.innerHTML=html||'<div class="empty-p">Pick a post on the left.</div>';
+  document.querySelectorAll('.it').forEach(e=>e.classList.toggle('sel',Number(e.dataset.open)===CUR));
+};
+openPost=function(i){if(!WIDE())return _open(i);CUR=i;drawModal();};
+closePost=function(){if(!WIDE())return _close();};
 </script>
 </body>
 </html>
