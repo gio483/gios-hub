@@ -16,6 +16,7 @@ nav{display:flex;gap:6px;overflow-x:auto}
 nav button{background:none;border:0;color:#d9dccf;font:600 14px/1 inherit;padding:12px 12px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
 nav button.on{color:#fff;border-color:var(--gold)}
 main{max-width:720px;margin:0 auto;padding:16px}
+main.wide{max-width:1560px}
 .day{margin:6px 0 22px}
 .day h2{font:600 17px/1.2 Georgia,serif;margin:0 0 10px;display:flex;align-items:center;gap:8px}
 .pill{font:700 11px/1 inherit;letter-spacing:.04em;text-transform:uppercase;padding:5px 8px;border-radius:99px;background:var(--gold);color:#fff}
@@ -57,6 +58,40 @@ a.back{color:#d9dccf;font-size:13px;text-decoration:none}
 .empty.need{border-color:#e7b97a;background:#fdf3e4}
 .sync{font-size:12px;color:#d9dccf;margin:0 0 10px}
 .sync.off{color:#f3c98b}
+
+/* ---- week board: Monday to Friday side by side (2026-12-18, Gio: "a row of 5 with small images") ---- */
+.week{margin:0 0 26px}
+.week>h2{font:600 18px/1.2 Georgia,serif;margin:0 0 10px}
+.cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start}
+.col h3{font:700 13px/1.2 inherit;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px;display:flex;gap:6px;align-items:center;min-height:22px}
+.col.today h3{color:var(--g)}
+.col .none{font-size:12px;color:#a9a294;border:1px dashed #d8d0bf;border-radius:12px;padding:10px;text-align:center}
+.catch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.cols .card,.catch .card,.cols .empty,.catch .empty{margin-bottom:12px;font-size:13px}
+.cols .card .top,.catch .card .top{padding:9px 10px;display:block}
+.cols .card .top .pill,.catch .card .top .pill{display:inline-block;margin-top:5px}
+.cols .card .grp,.catch .card .grp{font-size:13px;line-height:1.25}
+.cols .card .rule,.catch .card .rule{font-size:11.5px;line-height:1.35;margin-top:3px}
+.cols .warn,.catch .warn{font-size:11.5px;padding:6px 10px}
+.cols .card img,.catch .card img{height:190px;max-height:none;object-fit:cover;cursor:zoom-in}
+.cols .opts,.catch .opts{padding:8px 10px 0}
+.cols .opts button,.catch .opts button{padding:5px 9px;font-size:11.5px}
+.cols .cap,.catch .cap{padding:9px 10px;font-size:12.5px;line-height:1.4;max-height:118px;overflow:hidden;position:relative}
+.cols .cap.open,.catch .cap.open{max-height:none}
+.cols .more,.catch .more{padding:0 10px 8px;font-size:12px}
+.cols .btns,.catch .btns{padding:8px 10px;gap:6px}
+.cols .btns button,.catch .btns button{padding:9px 4px;font-size:12px;border-radius:8px}
+.cols .posted,.catch .posted{padding:0 10px 10px;font-size:12.5px}
+.cols .posted input,.catch .posted input{width:18px;height:18px}
+.cols .empty p,.catch .empty p{font-size:12px}
+.zoom-hint{position:relative}
+.zoom-hint::after{content:"Click to enlarge";position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;font-size:10.5px;padding:3px 7px;border-radius:99px;pointer-events:none}
+.lb{position:fixed;inset:0;background:rgba(15,18,14,.92);display:none;align-items:center;justify-content:center;z-index:20;padding:24px;cursor:zoom-out}
+.lb.show{display:flex}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.lb .x{position:absolute;top:14px;right:18px;color:#fff;font:400 34px/1 inherit;background:none;border:0;cursor:pointer}
+@media (max-width:1200px){.cols,.catch{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.cols,.catch{grid-template-columns:minmax(0,1fr)}.cols .card img,.catch .card img{height:auto;max-height:440px;object-fit:contain}}
 </style>
 </head>
 <body>
@@ -69,6 +104,7 @@ a.back{color:#d9dccf;font-size:13px;text-decoration:none}
 </header>
 <main id="app"></main>
 <div class="toast" id="toast"></div>
+<div class="lb" id="lb"><button class="x" aria-label="Close">&times;</button><img alt=""></div>
 
 <script>
 /* ============ EDIT HERE ============
@@ -213,7 +249,7 @@ function card(s){
     <div class="top"><div><div class="grp">${esc(g.n)}</div><div class="rule">${esc(g.rule)}</div></div>${s.late?'<span class="pill">Overdue</span>':''}</div>
     ${g.links?'':'<div class="warn">No links allowed in this group. This caption has none, do not add the website.</div>'}
     ${tabs}
-    ${o.img?`<img src="${o.img}" alt="${esc(p.title)}" loading="lazy">`:'<div class="warn">Needs a photo before posting.</div>'}
+    ${o.img?`<div class="zoom-hint"><img src="${o.img}" alt="${esc(p.title)}" loading="lazy" data-zoom="${o.img}"></div>`:'<div class="warn">Needs a photo before posting.</div>'}
     <div class="cap" id="c-${k}">${esc(o.cap)}</div>
     <button class="more" data-more="${k}">Show full caption</button>
     <div class="btns">${o.img?`<button class="b-save" data-img="${o.img}" data-fn="SDLR-${s.g}-${s.date}.jpg">Save photo</button>`:''}<button class="b-copy" data-k="${k}">Copy caption</button></div>
@@ -227,16 +263,28 @@ function weekBar(all){
         need=n(s=>s.post&&s.post.need), none=n(s=>!s.post);
   return `<div class="bar"><div><b>${ready}</b>ready</div><div><b>${posted}</b>posted</div><div class="${need?'hot':''}"><b>${need}</b>need photos</div><div class="${none?'hot':''}"><b>${none}</b>not made</div></div>`;
 }
+const DAYN=['Monday','Tuesday','Wednesday','Thursday','Friday'];
+function mondayOf(ds){const [y,m,d]=ds.split('-').map(Number);const t=new Date(y,m-1,d);t.setDate(t.getDate()-((t.getDay()+6)%7));return iso(t);}
+function addDays(ds,n){const [y,m,d]=ds.split('-').map(Number);const t=new Date(y,m-1,d+n);return iso(t);}
 function renderUp(){
   const all=slots(15);
-  const byDate={};all.forEach(s=>(byDate[s.date]=byDate[s.date]||[]).push(s));
-  const dates=Object.keys(byDate).sort();
   let h=weekBar(all);
-  dates.forEach((d,i)=>{
-    const tag=d<TODAY?'<span class="pill">Missed</span>':d===TODAY?'<span class="pill">Today</span>':i===0||dates[i-1]<TODAY?'<span class="pill grey">Next</span>':'';
-    h+=`<section class="day"><h2>${pretty(d)} ${tag}</h2>${byDate[d].map(card).join('')}</section>`;
+  const W0=mondayOf(TODAY);
+  const late=all.filter(s=>s.late&&mondayOf(s.date)<W0);
+  if(late.length) h+=`<section class="week"><h2>Catch up <span class="pill">Missed</span></h2><div class="catch">${late.map(card).join('')}</div></section>`;
+  const weeks={};all.filter(s=>!s.late||mondayOf(s.date)>=W0).forEach(s=>{const w=mondayOf(s.date);(weeks[w]=weeks[w]||[]).push(s);});
+  Object.keys(weeks).sort().forEach(w=>{
+    const label=w===mondayOf(TODAY)?'This week':w===addDays(mondayOf(TODAY),7)?'Next week':'Week of '+pretty(w).replace(/^\w+, /,'');
+    let cols='';
+    for(let i=0;i<5;i++){
+      const d=addDays(w,i), items=weeks[w].filter(s=>s.date===d);
+      const past=d<TODAY, tag=d===TODAY?'<span class="pill">Today</span>':items.some(x=>x.late)?'<span class="pill">Missed</span>':'';
+      const [,mm,dd]=d.split('-').map(Number);
+      cols+=`<div class="col${d===TODAY?' today':''}"><h3>${DAYN[i]} ${mm}/${dd} ${tag}</h3>${items.length?items.map(card).join(''):`<div class="none">${past?'Past':'No groups this day'}</div>`}</div>`;
+    }
+    h+=`<section class="week"><h2>${label}</h2><div class="cols">${cols}</div></section>`;
   });
-  $('#app').innerHTML=h+`<p class="note">New posts are made every Saturday morning and show up here by themselves${window.FBG_LOADED?' (last loaded '+esc(window.FBG_LOADED)+')':''}. Check offs sync between your phone and computer.</p>`;
+  $('#app').innerHTML=h+`<p class="note">New posts are made every Saturday morning and show up here by themselves${window.FBG_LOADED?' (last loaded '+esc(window.FBG_LOADED)+')':''}. Click a photo to see it full size. Check offs sync between your phone and computer.</p>`;
 }
 function status(s){if(!s.post)return '<b>Not made yet</b>';if(s.post.need)return '<b>Needs photos</b>';if(isDone(key(s.date,s.g)))return 'Posted';return s.post.opts[0].img?'Ready':'<b>Needs a photo</b>';}
 function renderSched(){
@@ -249,7 +297,7 @@ function renderGroups(){
   <p class="note">Every group gets its own photo and its own caption written for that town, like a neighbor talking, not an ad. Photos are edited from real street photos of the area and show our real yard sign with 619.613.2511. Captions offer a free estimate (allowed in these groups only), are signed by Mike, and end with the phone number and website (La Mesa: no links). No hashtags. Poway Neighbors is on hold.</p>`;
 }
 let VIEW='up';
-function render(){({up:renderUp,sched:renderSched,groups:renderGroups})[VIEW]();}
+function render(){$('#app').classList.toggle('wide',VIEW==='up');({up:renderUp,sched:renderSched,groups:renderGroups})[VIEW]();}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');VIEW=b.dataset.v;render();scrollTo(0,0);});
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800);}
@@ -274,11 +322,14 @@ async function savePhoto(url,fn,btn){
 }
 document.addEventListener('click',e=>{
   const t=e.target;
+  if(t.dataset.zoom){const lb=$('#lb');lb.querySelector('img').src=t.dataset.zoom;lb.classList.add('show');return;}
+  if(t.closest&&t.closest('#lb')){$('#lb').classList.remove('show');return;}
   if(t.dataset.img) savePhoto(t.dataset.img,t.dataset.fn,t);
   else if(t.dataset.opt){setRec(t.dataset.opt,{o:Number(t.dataset.i)});render();}
   else if(t.dataset.k){const p=ALL[t.dataset.k];copyText(p.opts[Math.min(chosen(t.dataset.k),p.opts.length-1)].cap,t);}
   else if(t.dataset.more){const c=document.getElementById('c-'+t.dataset.more);c.classList.toggle('open');t.textContent=c.classList.contains('open')?'Show less':'Show full caption';}
 });
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').classList.remove('show');});
 document.addEventListener('change',e=>{const k=e.target.dataset.done;if(!k)return;setRec(k,{d:e.target.checked?1:0});render();});
 
 /* Load the weekly posts file fresh (never a cached copy), then draw the page. */
