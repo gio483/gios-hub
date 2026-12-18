@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f3d30">
+<title>SDLR Facebook Groups (A · Checklist)</title>
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--g:#425443;--gd:#2f3d30;--gold:#B08D57;--goldd:#94733f;--cream:#f6f1e7;--paper:#fffdf8;--ink:#1f2620;--mut:#6b7268;--line:#e6dfd0;--ok:#2c7a4b;--warn:#b86a12;--r:14px;--sh:0 1px 2px rgba(31,38,32,.06),0 4px 14px rgba(31,38,32,.06)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--cream);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+/* header */
+.top{background:var(--gd);color:#fff;position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-inset-top)) 20px 0}
+.top-in{max-width:1280px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand a{color:#cfd5c7;font-size:12px;text-decoration:none}
+.brand h1{font:600 21px/1.2 Georgia,serif;margin:2px 0 2px}
+.sync{font-size:11.5px;color:#cfd5c7;display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.sync i{width:7px;height:7px;border-radius:50%;background:#9aa592;display:inline-block}
+.sync.ok i{background:#7fd19b}.sync.off i{background:#f3c98b}
+.tabs{display:flex;gap:4px}
+.tabs button{background:none;border:0;color:#cfd5c7;font-weight:600;font-size:14px;padding:12px 14px;border-bottom:3px solid transparent;cursor:pointer}
+.tabs button.on{color:#fff;border-color:var(--gold)}
+main{max-width:1280px;margin:0 auto;padding:20px 20px calc(40px + env(safe-area-inset-bottom))}
+h2.sec{font:600 19px/1.2 Georgia,serif;margin:28px 0 12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h2.sec small{font:500 13px/1 inherit;color:var(--mut)}
+/* today */
+.today{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:18px}
+.today-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.today-h h2{font:600 22px/1.2 Georgia,serif;margin:0}
+.today-h .sub{color:var(--mut);font-size:13.5px}
+.prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);font-weight:600}
+.bar{width:140px;height:8px;border-radius:99px;background:#ebe4d5;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .3s}
+.tp{display:grid;grid-template-columns:220px 1fr;gap:18px;padding:14px 0;border-top:1px solid var(--line)}
+.tp:first-of-type{border-top:0;padding-top:0}
+.tp.done{opacity:.6}
+.tp .ph{position:relative;border-radius:12px;overflow:hidden;background:#ece6d9;aspect-ratio:4/5;cursor:zoom-in}
+.tp .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.tp .body{min-width:0;display:flex;flex-direction:column;gap:10px}
+.gname{font-weight:700;font-size:16px;line-height:1.25}
+.rule{font-size:12.5px;color:#5b5446;background:#f4ecdc;border-radius:8px;padding:7px 10px;line-height:1.4}
+.rule.hot{background:#fbe6cf;color:#7a4a10;font-weight:600}
+.capbox{white-space:pre-wrap;font-size:14px;line-height:1.5;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;max-height:230px;overflow:auto}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;justify-content:center;transition:transform .05s,background .15s}
+.btn:active{transform:scale(.98)}
+.b-save{background:var(--gold);color:#fff}.b-save:hover{background:var(--goldd)}
+.b-copy{background:var(--g);color:#fff}.b-copy:hover{background:var(--gd)}
+.b-post{background:#fff;color:var(--g);border:1.5px solid var(--g)}
+.b-post.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.flash{background:var(--ok)!important;color:#fff!important}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opts button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--g)}
+.opts button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.quiet{color:var(--mut);font-size:14px;margin:0}
+.quiet b{color:var(--ink)}
+/* week board */
+.wk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.day h3{font:700 12px/1 inherit;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 9px;display:flex;align-items:center;gap:6px}
+.day.is-today h3{color:var(--g)}
+.day.is-today h3::after{content:"Today";background:var(--gold);color:#fff;border-radius:99px;padding:3px 7px;font-size:10px;letter-spacing:.04em}
+.day.past{opacity:.55}
+.tiles{display:grid;gap:10px}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;padding:0;box-shadow:var(--sh);transition:transform .12s,box-shadow .12s;display:block;width:100%}
+.tile:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(31,38,32,.08),0 10px 24px rgba(31,38,32,.1)}
+.tile .th{position:relative;aspect-ratio:5/4;background:#ece6d9}
+.tile .th img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .meta{padding:8px 10px 10px}
+.tile .gn{font-weight:700;font-size:13px;line-height:1.25}
+.tile .sv{font-size:12px;color:var(--mut);line-height:1.3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{position:absolute;left:8px;top:8px;font:700 10.5px/1 inherit;letter-spacing:.03em;padding:5px 8px;border-radius:99px;background:rgba(255,255,255,.94);color:var(--ink)}
+.chip.ready{background:var(--gold);color:#fff}.chip.posted{background:var(--ok);color:#fff}.chip.missed{background:#b5442f;color:#fff}
+.tile.empty{box-shadow:none;background:transparent;border:1.5px dashed #d3cab7;cursor:default}
+.tile.empty:hover{transform:none}
+.tile.empty .meta{padding:10px}
+.tile.empty .sv{white-space:normal}
+.tile.need{border-color:#e7b97a;background:#fdf3e4;cursor:pointer}
+.none{font-size:12px;color:#a9a294;padding:10px 0}
+/* modal */
+.mod{position:fixed;inset:0;background:rgba(20,24,19,.6);display:none;align-items:center;justify-content:center;z-index:30;padding:24px}
+.mod.show{display:flex}
+.sheet{background:var(--paper);border-radius:18px;max-width:1000px;width:100%;max-height:calc(100vh - 48px);overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.sheet .pic{background:#1d211c;position:relative;display:flex;align-items:center;justify-content:center;cursor:zoom-in;min-height:300px}
+.sheet .pic img{width:100%;height:100%;max-height:calc(100vh - 48px);object-fit:contain;display:block}
+.sheet .pic .hint{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:4px 9px;border-radius:99px}
+.sheet .info{display:flex;flex-direction:column;min-height:0}
+.sheet .ih{padding:16px 18px 10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line)}
+.sheet .when{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.sheet .nav{display:flex;gap:4px;flex-shrink:0}
+.ib{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center}
+.ib:disabled{opacity:.35;cursor:default}
+.sheet .scroll{padding:14px 18px;overflow:auto;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.sheet .capbox{max-height:none}
+.sheet .foot{padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;background:var(--paper)}
+.sheet .foot .btn{padding:12px 6px}
+.needbox{background:#fdf3e4;border:1px solid #f0d3a8;border-radius:12px;padding:14px;font-size:14px}
+/* full-size photo */
+.lb{position:fixed;inset:0;background:rgba(12,14,11,.95);display:none;align-items:center;justify-content:center;z-index:40;padding:16px;cursor:zoom-out}
+.lb.show{display:flex}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px}
+.x{position:absolute;top:calc(10px + env(safe-area-inset-top));right:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:24px;cursor:pointer}
+/* groups */
+.gtable{width:100%;border-collapse:collapse;background:var(--paper);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.gtable td,.gtable th{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+.gtable th{background:var(--g);color:#fff;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+.note{font-size:13px;color:var(--mut);margin:16px 2px;line-height:1.55}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;transition:.25s;z-index:50;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+/* tablet */
+@media (max-width:1050px){.wk{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* phone */
+@media (max-width:720px){
+  .top{padding:calc(8px + env(safe-area-inset-top)) 14px 0}
+  main{padding:14px 12px calc(30px + env(safe-area-inset-bottom))}
+  .today{padding:14px;border-radius:16px}
+  .today-h h2{font-size:19px}
+  .bar{width:90px}
+  .tp{grid-template-columns:1fr;gap:12px}
+  .tp .ph{aspect-ratio:4/5;max-height:70vh}
+  .tp .acts{display:grid;grid-template-columns:1fr 1fr 1fr}
+  .tp .acts .btn{padding:12px 4px;font-size:13px}
+  .capbox{max-height:180px}
+  .wk{grid-template-columns:1fr;gap:16px}
+  .tiles{grid-template-columns:1fr 1fr}
+  .day.past{display:none}
+  .mod{padding:0;align-items:stretch}
+  .sheet{grid-template-columns:1fr;grid-template-rows:auto 1fr;border-radius:0;max-height:100vh;height:100%}
+  .sheet .pic{max-height:46vh;min-height:0}
+  .sheet .pic img{max-height:46vh}
+  .sheet .ih{padding:12px 14px 8px}
+  .sheet .scroll{padding:12px 14px}
+  .sheet .foot{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .gtable td,.gtable th{padding:9px 10px;font-size:13px}
+}
+/* A: checklist */
+main{max-width:780px}
+.sumbar{display:flex;gap:10px;margin-bottom:6px}
+.sumbar div{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center}
+.sumbar b{display:block;font:600 22px/1.1 Georgia,serif}.sumbar span{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.dh{display:flex;align-items:baseline;gap:8px;margin:24px 2px 8px}
+.dh h2{font:600 19px/1.2 Georgia,serif;margin:0}.dh small{color:var(--mut);font-size:13px}
+.dh.today h2{color:var(--g)}
+.list{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--sh)}
+.row{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer;transition:background .12s}
+.row:first-child{border-top:0}.row:hover{background:#fbf7ee}
+.row .t{width:64px;height:80px;border-radius:9px;overflow:hidden;background:#ece6d9}
+.row .t img{width:100%;height:100%;object-fit:cover;display:block}
+.row .t.ph{display:flex;align-items:center;justify-content:center;color:#b9b09c;font-size:20px;border:1.5px dashed #d8cfbc;background:transparent}
+.row .nm{font-weight:700;font-size:15px;line-height:1.25}
+.row .sv{font-size:13px;color:var(--mut);margin-top:2px}
+.row .rl{font-size:11.5px;color:#8a7a5c;margin-top:4px}
+.row.done .nm{text-decoration:line-through;text-decoration-color:#9bb6a3}
+.row.done .t{opacity:.55}
+.row.off{cursor:default}.row.off:hover{background:none}
+.st{display:inline-block;font:700 10.5px/1 inherit;padding:4px 7px;border-radius:99px;margin-left:6px;vertical-align:2px;letter-spacing:.03em}
+.st.ready{background:#f4ead6;color:#7a5a24}.st.posted{background:#dcefe2;color:#226c3d}.st.missed{background:#f6dcd5;color:#9c3a26}.st.need,.st.none{background:#efebe3;color:#8b8577}
+.ibtns{display:flex;gap:6px}
+.ic{width:52px;height:52px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:17px;line-height:1;gap:3px;color:var(--g)}
+.ic span{font-size:10px;font-weight:700;letter-spacing:.02em}
+.ic:hover{border-color:var(--g)}
+.ic.chk.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.ic.flash{background:var(--ok)!important;color:#fff!important;border-color:var(--ok)!important}
+@media (max-width:720px){.row{grid-template-columns:56px 1fr;gap:12px}.row .t{width:56px;height:70px}.row .ibtns{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr}.ic{width:auto;height:44px;flex-direction:row;gap:6px}.ic span{font-size:12.5px}}
+
+.vbar{background:#1b211a;color:#cfd5c7;font-size:12.5px;text-align:center;padding:7px 10px;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}
+.vbar a{color:#fff;text-decoration:none;padding:4px 10px;border-radius:99px;border:1px solid #3d4a3c;font-weight:600}
+.vbar a.on{background:var(--gold);border-color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="vbar">Pick a look: <a href="sdlr-fb-groups-a.html" class="on">A · Checklist</a><a href="sdlr-fb-groups-b.html" class="">B · Day tabs</a><a href="sdlr-fb-groups-c.html" class="">C · List + preview</a></div>
+<header class="top"><div class="top-in">
+  <div class="brand"><a href="./">&#8592; Hub</a><h1>Facebook Groups</h1><div class="sync" id="sync"><i></i><span>Loading…</span></div></div>
+  <nav class="tabs"><button data-v="board" class="on">Posts</button><button data-v="groups">Groups &amp; rules</button></nav>
+</div></header>
+<main id="app"></main>
+<div class="mod" id="mod" aria-hidden="true"></div>
+<div class="lb" id="lb"><button class="x" aria-label="Close">&times;</button><img alt=""></div>
+<div class="toast" id="toast"></div>
+<script>
+/* ============ EDIT HERE ============
+   GROUPS: one line per Facebook group. days = 'MO','TU','WE','TH','FR','SA','SU' or '3TH' (third Thursday of the month).
+   links:false = no website or links allowed in the caption.
+   POSTS below are the OLD hand-loaded posts (Nov 16 to Dec 14). New posts come from sdlr-fb-posts.js,
+   which load_week.py writes from the dated folders in Google Drive. Do not add new posts here.
+   ================================== */
+const GROUPS = [
+  { id:'eastlake',  n:'Eastlake Chula Vista Residents',        days:['MO'],  rule:'Mondays only.', links:true },
+  { id:'sanmarcos', n:'San Marcos California Community',       days:['MO'],  rule:'Mondays only.', links:true },
+  { id:'lakeside',  n:'Lakeside Media Group',                  days:['TU'],  rule:'Any time. Never repeat a post.', links:true },
+  { id:'coronado',  n:'Coronado Happenings 3.0',               days:['TU'],  rule:'Community group, no real rules. Keep it low key, not salesy.', links:true },
+  { id:'escondido', n:'All Things Escondido',                  days:['WE'],  rule:'Any time, but no spam and no repeat posts.', links:true },
+  { id:'clairemont',n:'Clairemont Mesa and surrounding areas', days:['WE'],  rule:'Must include the license number (CSLB #1139785). Already in the caption.', links:true, lic:true },
+  { id:'alpine',    n:'Alpine Neighbors',                      days:['WE'],  rule:'No rules.', links:true },
+  { id:'santee',    n:'All Things Happening in Santee',        days:['TH'],  rule:'Any time. Run by Suzanne Coleman.', links:true },
+  { id:'temecula',  n:'Murrieta/Temecula Talk',                days:['TH'],  rule:'No rules, any time.', links:true },
+  { id:'lamesa',    n:'La Mesa Happenings',                    days:['3TH'], rule:'Third Thursday of the month only. Photo only: NO website link and NO links of any kind.', links:false },
+  { id:'ncfriends', n:'Escondido, Poway, and All North County Friends', days:['FR'], rule:'Business posts on Fridays ONLY. Removed any other day.', links:true },
+  { id:'otayranch', n:'Otay Ranch Eastlake Chula Vista Rolling Hills and all around', days:['FR'], rule:'No rules. Same people as the Monday Eastlake group, so never reuse Monday’s photo here.', links:true },
+];
+
+const SIGN = '\n\nSan Diego Landscape Remodeling\n619.613.2511\nsandiegolandscaperemodeling.com';
+const SIGN_LIC = '\n\nSan Diego Landscape Remodeling\nLicensed General Contractor, CSLB #1139785\n619.613.2511\nsandiegolandscaperemodeling.com';
+const POOL = ', yes, a pool can fit in your backyard. \u{1F4A6}\n\nYou don’t need a huge lot. A compact pool with a little spa spilling into it, a clean paver deck, and planting full of color all the way around. Bougainvillea on the walls, kangaroo paw and lavender in the beds, and tall greenery so it feels like your own private retreat.\n\nSwim in the summer, soak in the spa on cool winter nights, and enjoy the view from the kitchen window all year.\n\nIf you have ever wondered whether a pool would work in your yard, we would love to come take a look and talk it through with you. Give us a call or visit our website to get started.' + SIGN;
+const COURT = '\n\nWarm travertine underfoot, a wood beam pergola with vines climbing the posts, a stone outdoor kitchen with a built in grill, and a long table with room for the whole family. Lavender, rosemary and olive trees along the fence line tie it all together.';
+const COURT_END = '\n\nIf you have been thinking about an outdoor kitchen, a pergola or a full backyard remodel, we would love to help bring it to life. Give us a call or visit our website and let’s talk about your yard.';
+const GARDEN = ', a little color goes a long way. \u{1F33A}\n\nBougainvillea on the wall, kangaroo paw and lavender spilling over the beds, a flagstone path winding through it all, and a fire pit circle right in the middle for these cool fall evenings. Tall greenery along the fence so it feels like your own private garden.\n\nIt doesn’t take a huge yard or a huge budget to make your backyard the place everyone wants to be.\n\nIf you have been thinking about new planting, a flagstone patio or a fire pit area, we would love to help. Give us a call or visit our website and let’s talk about your space.' + SIGN;
+const FRONT = ', what does your home say when you pull up at night? \u{1F3E1}✨\n\nA paver driveway in place of plain gray concrete, with small lights set right into the pavers. A low stone courtyard wall and gate at the front door. Drought tolerant planting and boulders instead of patchy grass. And low voltage lighting that washes the walls, lights the walkway and makes the trees glow every evening.\n\nIt is the first thing you see when you come home, and the first thing everyone else sees too.';
+
+const COVER = ', this is what an evening at home can look like. \u{1F3E1}\u2728\n\nA white aluminum patio cover with lights built right into it, a big paver patio with a clean border, fresh sod for the kids and the dog, and two olive trees lit from below. Simple planting along the walls, and low voltage lighting that brings the whole yard to life after the sun goes down.\n\nNo pool, nothing over the top. Just a clean, finished backyard you actually use every night.\n\nIf you have been thinking about a patio cover, new pavers, a fresh lawn or landscape lighting, we would love to help. Give us a call or visit our website and let\u2019s talk about your yard.' + SIGN;
+
+const POSTS = [
+  { date:'2026-11-16', g:'eastlake',  img:'fbg-eastlake-cover.jpg', title:'Patio cover, pavers, sod and lighting', cap:'Eastlake neighbors' + COVER },
+  { date:'2026-11-16', g:'sanmarcos', img:'fbg-eastlake-cover.jpg', title:'Patio cover, pavers, sod and lighting', cap:'San Marcos neighbors' + COVER },
+  { date:'2026-11-17', g:'lakeside',  img:'fbg-wall.jpg', title:'Retaining wall and terraced slope', cap:
+'Lakeside neighbors, with the rain coming, let’s talk about that slope out back. \u{1F327}️\n\nA lot of Lakeside homes sit on hillside lots, and an unfinished slope can turn into a real headache. Soil washing down after every storm, water pooling against the house, and a hill you can’t actually use.\n\nA properly built retaining wall changes all of that. Terrace the slope, add a few steps, and give the water somewhere to go with real drainage behind and below the wall. Suddenly you have two usable levels instead of one hill, with room for a patio, a fire pit or a little turf for the dog.\n\nThe part most people never see matters most: the base, the drain rock and the drain pipe. That is where a wall either lasts for decades or starts leaning in a few years, and it is the part we never cut corners on.\n\nIf your yard has a slope or a drainage problem you have been putting off, give us a call or visit our website. We would be glad to come take a look.' + SIGN },
+  { date:'2026-11-17', g:'coronado', img:'fbg-coronado-cottage.jpg', title:'Cottage yard with copper fire bowl', cap:
+'Coronado neighbors, a small yard can still have a big moment. \u{1F525}\n\nA copper fire bowl set in a ring of travertine stepping stones, potted olive trees, clipped boxwood hedges and soft low voltage lighting along the fence line. Simple, calm and right at home on a Coronado cottage lot.\n\nIsland yards are usually tight, which is exactly why every square foot should be planned. Large or small, front yards and back, we design and build them all.\n\nThinking about your own yard? Give us a call or visit our website to start the conversation.' + SIGN },
+  { date:'2026-11-18', g:'escondido', img:'fbg-courtyard.jpg', title:'Courtyard, pergola and outdoor kitchen', cap:
+'Escondido neighbors, this is what a backyard built for the holidays looks like. \u{1F37D}️' + COURT + '\n\nOur Escondido weather was made for this. Dinner outside in November, and a space you use all year long.' + COURT_END + SIGN },
+  { date:'2026-11-18', g:'clairemont', img:'fbg-courtyard.jpg', title:'Courtyard, pergola and outdoor kitchen', cap:
+'Clairemont neighbors, the holidays are coming. Is your backyard ready for the crowd? \u{1F37D}️' + COURT + '\n\nA lot of Clairemont yards are still the original concrete slab and tired lawn. They have more potential than most people think.' + COURT_END + SIGN_LIC },
+  { date:'2026-11-18', g:'alpine', img:'fbg-courtyard.jpg', title:'Courtyard, pergola and outdoor kitchen', cap:
+'Alpine neighbors, with views like ours, the backyard should be where you spend your evenings. \u{1F304}' + COURT + '\n\nBuilt for the way we live up here: room to spread out, materials that handle the heat and the cold, and a place to watch the sun go down over the hills.' + COURT_END + SIGN },
+  { date:'2026-11-19', g:'santee', img:'fbg-garden.jpg', title:'Garden, flagstone and fire pit', cap:'Santee neighbors' + GARDEN },
+  { date:'2026-11-19', g:'temecula', img:'fbg-garden.jpg', title:'Garden, flagstone and fire pit', cap:'Murrieta and Temecula neighbors' + GARDEN },
+  { date:'2026-11-19', g:'lamesa', img:'fbg-frontnight.jpg', title:'Front yard, paver driveway and lighting', cap:
+'La Mesa neighbors' + FRONT + '\n\nWe are San Diego Landscape Remodeling, and our office is right here in La Mesa on Park Plaza Drive. If you have been thinking about a front yard refresh, a new driveway or landscape lighting, give us a call.\n\nSan Diego Landscape Remodeling\n619.613.2511' },
+  { date:'2026-11-20', g:'ncfriends', img:'fbg-frontnight.jpg', title:'Front yard, paver driveway and lighting', cap:
+'Happy Friday, North County! \u{1F3E1}✨ What does your home say when you pull up at night?' + FRONT.replace(', what does your home say when you pull up at night? \u{1F3E1}✨','') + '\n\nIf you have been thinking about a front yard refresh, a new driveway or landscape lighting, we would love to help. Give us a call or visit our website and let’s talk about your home.' + SIGN },
+  { date:'2026-11-20', g:'otayranch', img:'fbg-frontnight.jpg', title:'Front yard, paver driveway and lighting', cap:
+'Otay Ranch neighbors' + FRONT + '\n\nIf you have been thinking about a front yard refresh, a new driveway or landscape lighting, we would love to help. Give us a call or visit our website and let’s talk about your home.' + SIGN },
+  { date:'2026-11-23', g:'eastlake',  img:'fbg-eastlake-herringbone.jpg', title:'Herringbone paver driveway and entry courtyard', cap:
+'Eastlake neighbors, this is what a new paver driveway does for a house. \u{1F3E1}\n\nThe plain concrete comes out and a herringbone paver driveway goes in, in a warm gray and tan blend with a darker border running all the way around. A matching paver walkway leads to a front courtyard with a low stucco wall and a black metal gate. Just a little planting to finish it: agave, grasses and one olive tree.\n\nHerringbone is the strongest pattern for a driveway because the pavers lock together under the weight of the cars. And if a section ever needs work, it comes up and goes back down without a patch.\n\nIf you have been thinking about a new driveway, a walkway or a front courtyard, we would love to help. Give us a call or visit our website and let\u2019s talk about your home.' + SIGN },
+  { date:'2026-11-23', g:'sanmarcos', img:'fbg-eastlake-herringbone.jpg', title:'Herringbone paver driveway and entry courtyard', cap:
+'San Marcos neighbors, is your driveway cracked, stained or just plain gray? \u{1F3E1}\n\nThis one was replaced with a herringbone paver driveway and a clean darker border, plus a paver walkway up to a small front courtyard with a stucco wall and metal gate. Simple planting along the edges keeps the focus on the hardscape.\n\nNo more cracks spreading across the concrete, and the whole house looks newer from the street.\n\nIf a new driveway, walkway or front courtyard has been on your list, we would love to come take a look. Give us a call or visit our website to get started.' + SIGN },
+  { date:'2026-11-30', g:'eastlake', img:'fbg-eastlake-bbq.jpg', title:"Built in BBQ island, pavers and turf", cap:"Eastlake neighbors, with the holidays here, where does everyone end up at your house? 🍽️\n\nIn the backyard, if it is set up for it. A built in BBQ island in stacked stone with a granite counter, a paver patio with a clean darker border, a strip of turf, and simple green planting along the walls. Nothing over the top, just a yard that is ready when the family comes over.\n\nMost Eastlake yards are about the same size, and a good layout makes all the difference: the grill close to the slider, room for a table, and a view out to the open space instead of the side wall.\n\nIf you have been thinking about an outdoor kitchen, new pavers or turf, we would love to help. Give us a call or visit our website and let’s talk about your yard." + SIGN },
+  { date:'2026-11-30', g:'sanmarcos', img:'fbg-eastlake-bbq.jpg', title:"Built in BBQ island, pavers and turf", cap:"San Marcos neighbors, December is the best month to cook outside in North County. 🔥\n\nA built in BBQ island in stacked stone with a granite counter, a paver patio with a clean border, turf for the kids and the dog, and easy green planting along the walls. A simple, finished backyard you actually use all year.\n\nThe grill sits close to the house, the counter gives you room to prep and serve, and the whole thing is built on a proper base so it stays level for years.\n\nIf you have been thinking about a BBQ island, a new patio or turf, we would love to help. Give us a call or visit our website and let’s talk about your yard." + SIGN },
+  { date:'2026-12-01', g:'lakeside', img:'fbg-lakeside-drought.jpg', title:"Drought tolerant front yard with boulders", cap:"Lakeside neighbors, tired of watering a front lawn that never looks great? 🌵\n\nThis front yard swapped the grass for decomposed granite, big natural boulders and a dry river rock creek, with agave, blue fescue and deer grass, a flagstone path to the door, and the oak left right where it was. It fits the hills behind it and barely needs water.\n\nThe dry creek is more than a look. It gives winter rain a place to go instead of across the driveway, which matters on a lot of Lakeside properties.\n\nIf a lower water front yard has been on your list, we would love to come take a look. Give us a call or visit our website to get started." + SIGN },
+  { date:'2026-12-01', g:'coronado', img:'fbg-coronado-lights.jpg', title:"Cottage front yard with landscape lighting", cap:"Coronado neighbors, the evenings are getting longer, and this is our favorite time of year to walk the island. ✨\n\nA little landscape lighting goes a long way on a cottage. Warm path lights along an old brick walkway, uplights on the porch columns and the palm, and a soft glow on the lemon tree. Small yard, simple planting, and it looks beautiful every night of the year, not just in December.\n\nWe plan the lighting and the hardscape together, so the wiring goes in before the brick does.\n\nThinking about lighting or a new walkway for your home? Give us a call or visit our website to start the conversation." + SIGN },
+  { date:'2026-12-02', g:'escondido', img:'fbg-alpine-firepit.jpg', title:"Flagstone fire pit on a sloped lot", cap:"Escondido neighbors, cool December nights are fire pit season. 🔥\n\nA round flagstone fire pit set into the slope, a curved boulder seat wall, and wide flagstone steps coming down from the patio. Simple drought tolerant planting of grasses, manzanita and agave, and the oak left as the star of the yard.\n\nA lot of Escondido lots have a slope out back that never gets used. Terrace it right and it becomes the best seat on the property.\n\nIf you have been thinking about a fire pit area, flagstone or steps down a slope, we would love to help. Give us a call or visit our website and let’s talk about your yard." + SIGN },
+  { date:'2026-12-02', g:'clairemont', img:'fbg-clairemont-pergola.jpg', title:"Pergola and paver patio replacing the original slab", cap:"Clairemont neighbors, still looking at the original slab and lawn out back? 🏡\n\nThis one came out completely. In went a grey paver patio with a charcoal border, a freestanding cedar pergola over the dining table, a strip of turf along the side, and raised planters with rosemary and grasses against a new horizontal wood fence.\n\nClairemont ranch homes have great bones and usually a nice flat yard. With the right layout, the backyard becomes the room you use the most.\n\nIf you have been thinking about a pergola, a new patio or replacing an old slab, we would love to help. Give us a call or visit our website and let’s talk about your yard." + SIGN_LIC },
+  { date:'2026-12-02', g:'alpine', img:'fbg-alpine-firepit.jpg', title:"Flagstone fire pit on a sloped lot", cap:"Alpine neighbors, nothing beats a fire on a cold Alpine night. 🔥\n\nA round flagstone fire pit set into the slope, a curved boulder seat wall, and wide flagstone steps coming down from the patio. Simple drought tolerant planting of grasses, manzanita and agave, and the oak left as the star of the yard.\n\nBuilt for how our lots really are: sloped, rocky and full of granite. We work with the boulders and the grade instead of fighting them.\n\nIf you have been thinking about a fire pit area, flagstone or terracing a slope, we would love to help. Give us a call or visit our website and let’s talk about your yard." + SIGN },
+  { date:'2026-12-03', g:'santee', img:'fbg-santee-turf.jpg', title:"Low maintenance yard with turf and raised planters", cap:"Santee neighbors, what if your backyard took about ten minutes a week? ☀️\n\nA big rectangle of turf that stays green through the summer heat, a paver patio off the slider with a darker border, and raised planters with olive trees and lomandra along each side. Clean decomposed granite edges along the fences, and nothing to mow.\n\nSimple, low water, and it holds up to kids, dogs and our Santee sun.\n\nIf you have been thinking about turf, a new patio or a low maintenance yard, we would love to help. Give us a call or visit our website and let’s talk about your yard." + SIGN },
+  { date:'2026-12-03', g:'temecula', img:'fbg-temecula-pool.jpg', title:"Pool with spillover spa and paver deck", cap:"Murrieta and Temecula neighbors, winter is the time to plan the pool you will want in July. 💦\n\nA clean rectangular pool with a raised stone spa that spills right into it, a light travertine look paver deck that stays cooler underfoot, and simple planting of olives, lavender and grasses along the wall.\n\nPlanning and permits take time, so starting the design now means swimming next summer instead of watching the build.\n\nIf a pool has been on your list, we would love to come take a look at your yard. Give us a call or visit our website to get started." + SIGN },
+  { date:'2026-12-04', g:'ncfriends', img:'fbg-poway-lights.jpg', title:"Front yard landscape lighting", cap:"Happy Friday, North County! ✨ What does your home look like when the sun goes down at 4:45?\n\nWarm uplights on the olive trees and the stucco, path lights along a paver walkway, and small lights set into the edge of the driveway. Drought tolerant planting and boulders make the front yard look good all day, and the lighting makes it look even better all evening.\n\nThe days are short this time of year, and landscape lighting is one of the simplest ways to make your home feel finished.\n\nIf you have been thinking about landscape lighting or a front yard refresh, we would love to help. Give us a call or visit our website and let’s talk about your home." + SIGN },
+  { date:'2026-12-04', g:'otayranch', img:'fbg-otayranch-pergola.jpg', title:"Pergola, pavers and curved turf", cap:"Otay Ranch neighbors, a little shade changes how much you use the backyard. 🌿\n\nA white aluminum pergola over part of a new paver patio, a curved strip of turf, and clean green planting along the block walls with tall screening for privacy from the neighbors. Simple, easy to keep up, and made for a normal sized Otay Ranch yard.\n\nAluminum never needs painting and holds up in the sun, and the pavers sit on a proper base so they stay level.\n\nIf you have been thinking about a pergola, new pavers or turf, we would love to help. Give us a call or visit our website and let’s talk about your yard." + SIGN },
+  { date:'2026-12-07', g:'eastlake', img:'fbg-eastlake-spring-house.jpg', title:"Start planning now, enjoy it in spring", cap:"Eastlake neighbors, if you want to be enjoying your backyard this spring, right now is the perfect time to start planning it. 🌿\n\nHere is how the timing works:\n\nDecember: walk the yard, talk through ideas and start the design\nBeginning of the year: finalize the plan, get approvals moving and roll into construction\nSpring: you are outside enjoying it\n\nA curved seat wall, a fire pit, new pavers and a little lawn can change how much you use a normal sized Eastlake yard. The design and HOA steps take time, so the neighbors who start now are the ones who get to enjoy it first. Bigger projects can take longer, which is one more reason to get going early.\n\nIf a new outdoor space is on your list for the new year, give us a call or visit our website to book a consultation. Happy to answer questions in the comments too." + SIGN },
+  { date:'2026-12-07', g:'sanmarcos', img:'fbg-eastlake-spring-house.jpg', title:"Seat wall, fire pit and lawn (what the HOA wants to see)", cap:"San Marcos neighbors, thinking about a backyard project but not sure what your HOA will want to see? 🏡\n\nMost architectural committees ask for the same four things:\n\n1. A site plan with the dimensions of everything new\n2. Materials and colors\n3. Heights, especially for patio covers, pergolas and walls\n4. How far it sits from the property lines\n\nEvery association is a little different, so check your CC&Rs first. Once those four are on paper, approval is usually the easy part.\n\nWe design and build backyards across North County, and our designs are drawn so you can hand them straight to your board. Happy to answer questions in the comments." + SIGN },
+  { date:'2026-12-14', g:'eastlake', img:'', title:"What the HOA wants to see", cap:"Eastlake neighbors, if you have been putting off a backyard project because of the HOA, here is what most architectural committees ask to see before they approve one: 🏡\n\n1. A site plan with the dimensions of everything new\n2. Materials and colors (pavers, stucco, the roof on a patio cover)\n3. Heights, especially for pergolas, patio covers and walls\n4. How far it sits from the property lines\n\nEvery association is a little different, so check your CC&Rs first. Once those four are on paper, approval is usually the easy part.\n\nWe design and build backyards here in Eastlake, and our designs are drawn so you can hand them straight to your board. Happy to answer questions in the comments." + SIGN },
+];
+/* Nov 30 to Dec 4 loaded 2026-11-30 (9 new images, Nano Banana Pro via the Magnific connector): fbg-eastlake-bbq, fbg-lakeside-drought, fbg-coronado-lights, fbg-alpine-firepit (Escondido + Alpine), fbg-clairemont-pergola, fbg-santee-turf, fbg-temecula-pool, fbg-poway-lights, fbg-otayranch-pergola. Nov 24 to 27 was skipped. La Mesa next: Dec 17.
+   Nov 23: fbg-eastlake-herringbone used (alt: fbg-eastlake-herringbone-alt). Rejected by Gio: fbg-eastlake-front-day(+alt). Unused left: fbg-eastlake-shade (Gio did not like it), fbg-eastlake-pool, fbg-pool, fbg-pavers (golden hour, single story; weak fit). Rest of week of Nov 23 needs new images. */
+
+
+/* ============ app (rebuilt 2026-12-18: Today first, week as tiles, one tap opens a post) ============ */
+const $=s=>document.querySelector(s);
+const G=Object.fromEntries(GROUPS.map(g=>[g.id,g]));
+const SHORT={eastlake:'Eastlake',sanmarcos:'San Marcos',lakeside:'Lakeside',coronado:'Coronado',escondido:'Escondido',clairemont:'Clairemont',alpine:'Alpine',santee:'Santee',temecula:'Murrieta / Temecula',lamesa:'La Mesa',ncfriends:'North County Friends',otayranch:'Otay Ranch'};
+const DOW=['SU','MO','TU','WE','TH','FR','SA'], DAYN=['Monday','Tuesday','Wednesday','Thursday','Friday'];
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dOf=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+const addDays=(s,n)=>{const t=dOf(s);t.setDate(t.getDate()+n);return iso(t);};
+const mondayOf=s=>{const t=dOf(s);t.setDate(t.getDate()-((t.getDay()+6)%7));return iso(t);};
+const pretty=s=>dOf(s).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+const short=s=>dOf(s).toLocaleDateString('en-US',{month:'numeric',day:'numeric'});
+const today=new Date();today.setHours(0,0,0,0);const TODAY=iso(today);
+const key=(date,g)=>date+'|'+g;
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* posts: old hand-loaded ones, then load_week.py's (those win on the same day and group) */
+let ALL={};
+function loadPosts(){ALL={};
+  POSTS.forEach(p=>ALL[key(p.date,p.g)]={date:p.date,g:p.g,title:p.title,opts:[{img:p.img,cap:p.cap,label:''}]});
+  (window.FBG_POSTS||[]).forEach(p=>ALL[key(p.date,p.g)]=p);}
+function service(p){
+  if(!p||p.need) return '';
+  let t=(p.title||'').replace(/\b(Yard Sign|Clean|Finished)\b/gi,'');
+  ['North County','San Marcos','La Mesa','Murrieta','Temecula','Otay Ranch'].concat(Object.values(SHORT)).forEach(w=>t=t.replace(new RegExp('^\\s*'+w+'\\b','i'),''));
+  return t.replace(/\s+/g,' ').trim();
+}
+
+/* check offs: this device + synced through the hub store */
+const LKEY='sdlr-fbg-posted-v2', API='/api/lifeos?ns=fbg';
+function loadLocal(){try{const v=JSON.parse(localStorage.getItem(LKEY));if(v)return v;}catch(e){}
+  const out={};try{const old=JSON.parse(localStorage.getItem('sdlr-fbg-posted')||'{}');for(const k in old)out[k]={d:1,u:Number(old[k])||1};}catch(e){}return out;}
+let POSTED=loadLocal(), dirty={}, pushT=null;
+const isDone=k=>!!(POSTED[k]&&POSTED[k].d);
+const chosen=k=>(POSTED[k]&&POSTED[k].o)||0;
+function setRec(k,patch){POSTED[k]=Object.assign({},POSTED[k]||{},patch,{u:Date.now()});try{localStorage.setItem(LKEY,JSON.stringify(POSTED))}catch(e){}dirty[k]=POSTED[k];clearTimeout(pushT);pushT=setTimeout(push,600);}
+function sync(txt,cls){const e=$('#sync');e.className='sync '+(cls||'');e.querySelector('span').textContent=txt;}
+async function push(){const body=dirty;dirty={};if(!Object.keys(body).length)return;
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:body})});if(!r.ok)throw 0;sync('Synced across your devices','ok');}
+  catch(e){Object.assign(dirty,body);sync('Saved on this device, will sync','off');}}
+async function pull(){
+  try{const r=await fetch(API,{cache:'no-store'});const j=await r.json();let ch=false;
+    for(const [k,v] of Object.entries(j.data||{})){if(v&&typeof v==='object'&&(!POSTED[k]||Number(v.u||0)>Number(POSTED[k].u||0))){POSTED[k]=v;ch=true;}}
+    for(const [k,v] of Object.entries(POSTED)){const rv=(j.data||{})[k];if(!rv||Number(v.u||0)>Number(rv.u||0))dirty[k]=v;}
+    try{localStorage.setItem(LKEY,JSON.stringify(POSTED))}catch(e){}
+    sync('Synced across your devices','ok');if(Object.keys(dirty).length)push();if(ch)render();
+  }catch(e){sync('Offline: saved on this device','off');}}
+
+/* schedule */
+function groupsOn(ds){const d=dOf(ds),code=DOW[d.getDay()],third=d.getDay()===4&&Math.ceil(d.getDate()/7)===3;
+  return GROUPS.filter(g=>g.days.includes(code)||(third&&g.days.includes('3TH')));}
+function slotsOn(ds){return groupsOn(ds).map(g=>({date:ds,g:g.id,post:ALL[key(ds,g.id)]}));}
+function state(s){const k=key(s.date,s.g);
+  if(!s.post) return 'none'; if(s.post.need) return 'need'; if(isDone(k)) return 'posted';
+  if(!(s.post.opts[0]&&s.post.opts[0].img)) return 'none'; return s.date<TODAY?'missed':'ready';}
+const CHIP={ready:'Ready',posted:'Posted ✓',missed:'Missed',need:'Needs photos',none:'Not made'};
+/* every slot, in order, the modal can step through */
+let ORDER=[];
+
+/* ---------- Posts view ---------- */
+function todayPanel(){
+  const list=slotsOn(TODAY);
+  const ready=list.filter(s=>['ready','posted'].includes(state(s)));
+  if(!list.length||!ready.length){
+    let nx=null;for(let i=1;i<14&&!nx;i++){const d=addDays(TODAY,i);const r=slotsOn(d).filter(s=>state(s)==='ready');if(r.length)nx={d,n:r.length};}
+    return `<section class="today"><div class="today-h"><div><h2>Nothing to post today</h2><div class="sub">${pretty(TODAY)}</div></div></div>
+      <p class="quiet">${nx?`Next up: <b>${pretty(nx.d)}</b>, ${nx.n} post${nx.n>1?'s':''} ready.`:'Next week’s posts are made every Saturday morning.'}</p></section>`;
+  }
+  const done=list.filter(s=>state(s)==='posted').length;
+  return `<section class="today"><div class="today-h"><div><h2>Today</h2><div class="sub">${pretty(TODAY)} · post these a few hours apart</div></div>
+    <div class="prog">${done} of ${list.length} posted<div class="bar"><b style="width:${Math.round(done/list.length*100)}%"></b></div></div></div>
+    ${list.map(todayPost).join('')}</section>`;
+}
+function todayPost(s){
+  const g=G[s.g],k=key(s.date,s.g),st=state(s);
+  if(st==='need'||st==='none') return `<div class="tp"><div></div><div class="body"><div class="gname">${esc(g.n)}</div><p class="quiet">${st==='need'?'Skipped: this area needs street photos first.':'Not made for today.'}</p></div></div>`;
+  const p=s.post,oi=Math.min(chosen(k),p.opts.length-1),o=p.opts[oi];
+  return `<div class="tp${st==='posted'?' done':''}">
+    <div class="ph" data-zoom="${o.img}"><img src="${o.img}" alt="${esc(p.title)}"></div>
+    <div class="body"><div class="gname">${esc(g.n)}</div>
+      <div class="rule${g.links?'':' hot'}">${esc(g.rule)}${g.links?'':' Do not add the website.'}</div>
+      ${optsHtml(p,k,oi)}
+      <div class="capbox">${esc(o.cap)}</div>
+      <div class="acts">${actBtns(k,o)}</div></div></div>`;
+}
+function optsHtml(p,k,oi){return p.opts.length>1?`<div class="opts">${p.opts.map((x,i)=>`<button class="${i===oi?'on':''}" data-opt="${k}" data-i="${i}">${x.label?esc(x.label):'Option '+(i+1)}</button>`).join('')}</div>`:'';}
+function actBtns(k,o){const done=isDone(k);
+  return `<button class="btn b-save" data-save="${k}">↓ Save photo</button><button class="btn b-copy" data-copy="${k}">⧉ Copy caption</button><button class="btn b-post${done?' on':''}" data-done="${k}">${done?'✓ Posted':'Mark posted'}</button>`;}
+function tile(s,i){
+  const g=G[s.g],st=state(s);
+  if(st==='none') return `<div class="tile empty"><div class="meta"><div class="gn">${esc(SHORT[s.g]||g.n)}</div><div class="sv">Not made yet</div></div></div>`;
+  if(st==='need') return `<button class="tile empty need" data-open="${i}"><div class="meta"><div class="gn">${esc(SHORT[s.g]||g.n)}</div><div class="sv">Needs street photos of this area</div></div></button>`;
+  const k=key(s.date,s.g),o=s.post.opts[Math.min(chosen(k),s.post.opts.length-1)];
+  return `<button class="tile" data-open="${i}"><div class="th"><img src="${o.img}" alt="" loading="lazy"><span class="chip ${st}">${CHIP[st]}</span></div>
+    <div class="meta"><div class="gn">${esc(SHORT[s.g]||g.n)}</div><div class="sv">${esc(service(s.post))||'&nbsp;'}</div></div></button>`;
+}
+function weekBoard(mon,label){
+  let h='';
+  for(let i=0;i<5;i++){const d=addDays(mon,i),list=slotsOn(d);
+    const tiles=list.map(s=>{ORDER.push(s);return tile(s,ORDER.length-1);}).join('');
+    h+=`<div class="day${d===TODAY?' is-today':''}${d<TODAY?' past':''}"><h3>${DAYN[i]} ${short(d)}</h3><div class="tiles">${tiles||'<div class="none">No groups</div>'}</div></div>`;}
+  const all=[0,1,2,3,4].flatMap(i=>slotsOn(addDays(mon,i)));
+  const ready=all.filter(s=>state(s)==='ready').length,posted=all.filter(s=>state(s)==='posted').length;
+  return `<h2 class="sec">${label} <small>${posted} posted · ${ready} ready · ${all.length} total</small></h2><div class="wk">${h}</div>`;
+}
+function renderBoard(){
+  ORDER=[];
+  const W0=mondayOf(TODAY), sat=dOf(TODAY).getDay()===6||dOf(TODAY).getDay()===0;
+  /* missed from earlier weeks, last 14 days */
+  const missed=[];for(let i=1;i<=14;i++){const d=addDays(TODAY,-i);if(d<W0)slotsOn(d).forEach(s=>{if(state(s)==='missed')missed.push(s);});}
+  let h=todayPanel();
+  if(missed.length) h+=`<h2 class="sec">Catch up <small>not checked off yet</small></h2><div class="wk">${missed.map(s=>{ORDER.push(s);return `<div class="day"><h3>${short(s.date)}</h3><div class="tiles">${tile(s,ORDER.length-1)}</div></div>`;}).join('')}</div>`;
+  h+=weekBoard(sat?addDays(W0,7):W0, sat?'Next week':'This week');
+  h+=weekBoard(sat?addDays(W0,14):addDays(W0,7), sat?'The week after':'Next week');
+  h+=`<p class="note">New posts are made every Saturday morning and appear here on their own${window.FBG_LOADED?' (last loaded '+esc(window.FBG_LOADED)+')':''}. Tap any post to open it. Tap a photo to see it full size.</p>`;
+  $('#app').innerHTML=h;
+}
+
+/* ---------- post window ---------- */
+let CUR=-1;
+function openPost(i){CUR=i;drawModal();$('#mod').classList.add('show');document.body.style.overflow='hidden';}
+function closePost(){CUR=-1;$('#mod').classList.remove('show');document.body.style.overflow='';}
+function drawModal(){
+  const s=ORDER[CUR];if(!s)return closePost();
+  const g=G[s.g],k=key(s.date,s.g),st=state(s),p=s.post;
+  const nav=`<div class="nav"><button class="ib" data-step="-1" ${CUR<=0?'disabled':''} aria-label="Previous">‹</button><button class="ib" data-step="1" ${CUR>=ORDER.length-1?'disabled':''} aria-label="Next">›</button><button class="ib" data-close aria-label="Close">×</button></div>`;
+  const head=`<div class="ih"><div><div class="when">${pretty(s.date)}</div><div class="gname">${esc(g.n)}</div></div>${nav}</div>`;
+  if(st==='need'){
+    $('#mod').innerHTML=`<div class="sheet" style="grid-template-columns:1fr"><div class="info">${head}<div class="scroll"><div class="needbox"><b>No post this week for ${esc(SHORT[s.g]||g.n)}.</b><br>${esc(p.need)}<br><br>To fix it for good: take 3 to 5 phone photos of ordinary houses on a typical street in this area (from across the street, morning light, no people) and send them to Claude. After that this group gets a post every week.</div><div class="rule">${esc(g.rule)}</div></div></div></div>`;
+    return;}
+  const oi=Math.min(chosen(k),p.opts.length-1),o=p.opts[oi];
+  $('#mod').innerHTML=`<div class="sheet"><div class="pic" data-zoom="${o.img}"><img src="${o.img}" alt="${esc(p.title)}"><span class="hint">Tap to enlarge</span></div>
+    <div class="info">${head}<div class="scroll">
+      <div class="rule${g.links?'':' hot'}">${esc(g.rule)}${g.links?'':' Do not add the website.'}</div>
+      ${optsHtml(p,k,oi)}
+      <div class="capbox">${esc(o.cap)}</div></div>
+      <div class="foot">${actBtns(k,o)}</div></div></div>`;
+}
+
+/* ---------- groups view ---------- */
+function renderGroups(){
+  const nm={MO:'Monday',TU:'Tuesday',WE:'Wednesday',TH:'Thursday',FR:'Friday','3TH':'3rd Thursday'};
+  $('#app').innerHTML=`<h2 class="sec" style="margin-top:4px">Groups and their rules</h2><table class="gtable"><tr><th>Group</th><th>Day</th><th>Rule</th></tr>${GROUPS.map(g=>`<tr><td><b>${esc(g.n)}</b></td><td>${g.days.map(d=>nm[d]).join(', ')}</td><td>${esc(g.rule)}</td></tr>`).join('')}</table>
+  <p class="note">Every group gets its own photo and its own caption written for that town, like a neighbor talking, not an ad. Photos are edited from real street photos of the area. Front yards show our real yard sign with 619.613.2511; back yards have no sign. Everything we built looks brand new. Captions offer a free estimate (allowed in these groups only), are signed by Mike, and end with the phone number and website (La Mesa: no links). No hashtags. Poway Neighbors is on hold.</p>`;
+}
+
+let VIEW='board';
+function render(){(VIEW==='board'?renderBoard:renderGroups)();if(CUR>=0)drawModal();}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');VIEW=b.dataset.v;render();scrollTo(0,0);});
+
+/* ---------- actions ---------- */
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1900);}
+function flash(btn,txt){const o=btn.innerHTML;btn.textContent=txt;btn.classList.add('flash');setTimeout(()=>{btn.innerHTML=o;btn.classList.remove('flash');},1500);}
+const optOf=k=>{const p=ALL[k];return p.opts[Math.min(chosen(k),p.opts.length-1)];};
+async function copyText(txt,btn){
+  try{await navigator.clipboard.writeText(txt);}
+  catch(e){const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity=0;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}
+  flash(btn,'✓ Copied');toast('Caption copied. Paste it into Facebook.');}
+async function savePhoto(url,fn,btn){
+  const o=btn.innerHTML;btn.textContent='Preparing…';
+  try{const b=await (await fetch(url,{cache:'no-store'})).blob();const file=new File([b],fn,{type:'image/jpeg'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file]});btn.innerHTML=o;toast('Tap “Save Image” to put it in Photos');return;}
+      catch(err){if(err&&err.name==='AbortError'){btn.innerHTML=o;return;}}}
+    const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+    btn.innerHTML=o;flash(btn,'✓ Saved');
+  }catch(e){btn.innerHTML=o;window.open(url,'_blank');toast('Press and hold the photo to save it');}}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-zoom],[data-open],[data-opt],[data-save],[data-copy],[data-done],[data-step],[data-close],#lb')||e.target;
+  if(t.id==='lb'||t.closest&&t.closest('#lb')){$('#lb').classList.remove('show');return;}
+  if(t.dataset.zoom){const lb=$('#lb');lb.querySelector('img').src=t.dataset.zoom;lb.classList.add('show');return;}
+  if(t.dataset.open!==undefined){openPost(Number(t.dataset.open));return;}
+  if(t.dataset.step){const n=CUR+Number(t.dataset.step);if(n>=0&&n<ORDER.length){CUR=n;drawModal();}return;}
+  if(t.dataset.close!==undefined||t.id==='mod'){closePost();return;}
+  if(t.dataset.opt){setRec(t.dataset.opt,{o:Number(t.dataset.i)});render();return;}
+  if(t.dataset.save){const k=t.dataset.save,[d,g]=k.split('|');savePhoto(optOf(k).img,`SDLR-${g}-${d}.jpg`,t);return;}
+  if(t.dataset.copy){copyText(optOf(t.dataset.copy).cap,t);return;}
+  if(t.dataset.done){const k=t.dataset.done,on=!isDone(k);setRec(k,{d:on?1:0});if(on)toast('Marked as posted');render();return;}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if($('#lb').classList.contains('show'))$('#lb').classList.remove('show');else if(CUR>=0)closePost();}
+  if(CUR>=0&&!$('#lb').classList.contains('show')){if(e.key==='ArrowRight'&&CUR<ORDER.length-1){CUR++;drawModal();}if(e.key==='ArrowLeft'&&CUR>0){CUR--;drawModal();}}
+});
+/* swipe left/right inside the post window on a phone */
+let sx=null;document.addEventListener('touchstart',e=>{if(CUR>=0)sx=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',e=>{if(CUR<0||sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>70){const n=CUR+(dx<0?1:-1);if(n>=0&&n<ORDER.length){CUR=n;drawModal();}}},{passive:true});
+
+/* load this week's posts fresh, then draw */
+(function(){const sc=document.createElement('script');sc.src='sdlr-fb-posts.js?t='+Date.now();
+  sc.onload=sc.onerror=()=>{loadPosts();render();pull();};document.head.appendChild(sc);})();
+</script>
+<script>
+/* ---- shared helpers for the A/B/C previews ---- */
+function postingDays(n){const out=[];for(let i=0;out.length<n&&i<21;i++){const d=addDays(TODAY,i),w=dOf(d).getDay();if(w>0&&w<6&&slotsOn(d).length)out.push(d);}return out;}
+function missedRecent(){const m=[];for(let i=1;i<=7;i++){const d=addDays(TODAY,-i);slotsOn(d).forEach(s=>{if(state(s)==='missed')m.push(s);});}return m.reverse();}
+function dayLabel(d){return d===TODAY?'Today':d===addDays(TODAY,1)?'Tomorrow':dOf(d).toLocaleDateString('en-US',{weekday:'long'});}
+function thumbOf(s){const k=key(s.date,s.g),p=s.post;if(!p||p.need||!p.opts[0]||!p.opts[0].img)return '';return p.opts[Math.min(chosen(k),p.opts.length-1)].img;}
+function iconBtns(s){const k=key(s.date,s.g),st=state(s);if(st==='need'||st==='none')return '';const d=isDone(k);
+  return `<div class="ibtns"><button class="ic" data-copy="${k}" title="Copy caption">⧉<span>Copy</span></button><button class="ic" data-save="${k}" title="Save photo">↓<span>Photo</span></button><button class="ic chk${d?' on':''}" data-done="${k}" title="Mark posted">✓<span>${d?'Posted':'Done'}</span></button></div>`;}
+renderBoard=function(){
+  ORDER=[];
+  const days=postingDays(8),miss=missedRecent();
+  const t=slotsOn(TODAY),tp=t.filter(s=>state(s)==='posted').length;
+  const nx=days.flatMap(d=>slotsOn(d)).filter(s=>state(s)==='ready').length;
+  let h=`<div class="sumbar"><div><b>${t.length?tp+' / '+t.length:'0'}</b><span>Posted today</span></div><div><b>${nx}</b><span>Ready to post</span></div><div><b>${miss.length}</b><span>Missed</span></div></div>`;
+  const row=s=>{ORDER.push(s);const i=ORDER.length-1,g=G[s.g],st=state(s),im=thumbOf(s),off=st==='none';
+    return `<div class="row${st==='posted'?' done':''}${off?' off':''}" ${off?'':`data-open="${i}"`}>
+      <div class="t${im?'':' ph'}">${im?`<img src="${im}" alt="" loading="lazy">`:'+'}</div>
+      <div><div class="nm">${esc(g.n)}<span class="st ${st}">${CHIP[st]}</span></div>
+      <div class="sv">${st==='need'?'Needs street photos of this area':st==='none'?'Not made yet':esc(service(s.post))}</div>
+      <div class="rl">${esc(g.rule)}</div></div>${iconBtns(s)}</div>`;};
+  if(miss.length) h+=`<div class="dh"><h2>Catch up</h2><small>missed this past week</small></div><div class="list">${miss.map(row).join('')}</div>`;
+  days.forEach(d=>{h+=`<div class="dh${d===TODAY?' today':''}"><h2>${dayLabel(d)}</h2><small>${pretty(d).replace(/^\w+, /,'')}</small></div><div class="list">${slotsOn(d).map(row).join('')}</div>`;});
+  h+=`<p class="note">Tap a post to see the photo and full caption. The buttons on the right copy the caption, save the photo and check it off.</p>`;
+  $('#app').innerHTML=h;
+};
+</script>
+</body>
+</html>
