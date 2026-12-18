@@ -47,6 +47,16 @@ th{background:var(--g);color:#fff;font-size:12px;text-transform:uppercase;letter
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;transition:.25s;z-index:9}
 .toast.show{transform:translateX(-50%) translateY(0)}
 a.back{color:#d9dccf;font-size:13px;text-decoration:none}
+.bar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 18px}
+.bar div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;font-size:12px;color:var(--mut)}
+.bar b{display:block;font:700 22px/1.1 Georgia,serif;color:var(--ink)}
+.bar .hot{border-color:#e7b97a;background:#fdf3e4}
+.opts{display:flex;gap:6px;padding:0 14px 10px;flex-wrap:wrap}
+.opts button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 12px;font:600 13px/1 inherit;cursor:pointer;color:var(--g)}
+.opts button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.empty.need{border-color:#e7b97a;background:#fdf3e4}
+.sync{font-size:12px;color:#d9dccf;margin:0 0 10px}
+.sync.off{color:#f3c98b}
 </style>
 </head>
 <body>
@@ -54,6 +64,7 @@ a.back{color:#d9dccf;font-size:13px;text-decoration:none}
   <a class="back" href="./">&#8592; Hub</a>
   <h1>Facebook Groups</h1>
   <p>San Diego Landscape Remodeling. Save the photo, copy the caption, post, check it off.</p>
+  <div class="sync" id="sync">Loading…</div>
   <nav><button data-v="up" class="on">Up next</button><button data-v="sched">Schedule</button><button data-v="groups">Group rules</button></nav>
 </header>
 <main id="app"></main>
@@ -63,11 +74,12 @@ a.back{color:#d9dccf;font-size:13px;text-decoration:none}
 /* ============ EDIT HERE ============
    GROUPS: one line per Facebook group. days = 'MO','TU','WE','TH','FR','SA','SU' or '3TH' (third Thursday of the month).
    links:false = no website or links allowed in the caption.
-   POSTS: one line per scheduled post. date = YYYY-MM-DD, g = group id, img = file on the hub, cap = caption.
+   POSTS below are the OLD hand-loaded posts (Nov 16 to Dec 14). New posts come from sdlr-fb-posts.js,
+   which load_week.py writes from the dated folders in Google Drive. Do not add new posts here.
    ================================== */
 const GROUPS = [
   { id:'eastlake',  n:'Eastlake Chula Vista Residents',        days:['MO'],  rule:'Mondays only.', links:true },
-  { id:'sanmarcos', n:'San Marcos California Community',       days:['MO'],  rule:'Mondays only. Same photo as Eastlake, posted a few hours apart.', links:true },
+  { id:'sanmarcos', n:'San Marcos California Community',       days:['MO'],  rule:'Mondays only.', links:true },
   { id:'lakeside',  n:'Lakeside Media Group',                  days:['TU'],  rule:'Any time. Never repeat a post.', links:true },
   { id:'coronado',  n:'Coronado Happenings 3.0',               days:['TU'],  rule:'Community group, no real rules. Keep it low key, not salesy.', links:true },
   { id:'escondido', n:'All Things Escondido',                  days:['WE'],  rule:'Any time, but no spam and no repeat posts.', links:true },
@@ -140,10 +152,40 @@ const DOW=['SU','MO','TU','WE','TH','FR','SA'];
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const pretty=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});};
 const today=new Date();today.setHours(0,0,0,0);const TODAY=iso(today);
-function store(){try{return JSON.parse(localStorage.getItem('sdlr-fbg-posted')||'{}')}catch(e){return{}}}
-function save(o){try{localStorage.setItem('sdlr-fbg-posted',JSON.stringify(o))}catch(e){}}
-let POSTED=store();
+const WEEK_AGO=(()=>{const d=new Date(today);d.setDate(d.getDate()-7);return iso(d);})();
 const key=(date,g)=>date+'|'+g;
+
+/* Posts: old hand-loaded ones, then the ones load_week.py wrote (those win on the same day and group). */
+let ALL={};
+function loadPosts(){
+  ALL={};
+  POSTS.forEach(p=>ALL[key(p.date,p.g)]={date:p.date,g:p.g,title:p.title,opts:[{img:p.img,cap:p.cap,label:''}]});
+  (window.FBG_POSTS||[]).forEach(p=>ALL[key(p.date,p.g)]=p);
+}
+const postFor=(d,g)=>ALL[key(d,g)];
+
+/* Check offs: saved on this device and synced to the hub store, so phone and computer agree. */
+const LKEY='sdlr-fbg-posted-v2', API='/api/lifeos?ns=fbg';
+function loadLocal(){try{const v=JSON.parse(localStorage.getItem(LKEY));if(v)return v;}catch(e){}
+  /* carry over check offs from the first version of this page */
+  const out={};try{const old=JSON.parse(localStorage.getItem('sdlr-fbg-posted')||'{}');for(const k in old)out[k]={d:1,u:Number(old[k])||1};}catch(e){}return out;}
+let POSTED=loadLocal(), dirty={}, pushT=null;
+const isDone=k=>!!(POSTED[k]&&POSTED[k].d);
+const chosen=k=>(POSTED[k]&&POSTED[k].o)||0;
+function setRec(k,patch){POSTED[k]=Object.assign({},POSTED[k]||{},patch,{u:Date.now()});try{localStorage.setItem(LKEY,JSON.stringify(POSTED))}catch(e){}dirty[k]=POSTED[k];clearTimeout(pushT);pushT=setTimeout(push,600);}
+function sync(txt,cls){const e=$('#sync');if(e){e.textContent=txt;e.className='sync '+(cls||'');}}
+async function push(){const body=dirty;dirty={};if(!Object.keys(body).length)return;
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:body})});if(!r.ok)throw 0;sync('Synced','ok');}
+  catch(e){Object.assign(dirty,body);sync('Saved on this device, will sync','off');}}
+async function pull(){
+  try{const r=await fetch(API,{cache:'no-store'});const j=await r.json();let ch=false;
+    for(const [k,v] of Object.entries(j.data||{})){if(v&&typeof v==='object'&&(!POSTED[k]||Number(v.u||0)>Number(POSTED[k].u||0))){POSTED[k]=v;ch=true;}}
+    /* anything only on this device goes up */
+    for(const [k,v] of Object.entries(POSTED)){const rv=(j.data||{})[k];if(!rv||Number(v.u||0)>Number(rv.u||0))dirty[k]=v;}
+    try{localStorage.setItem(LKEY,JSON.stringify(POSTED))}catch(e){}
+    sync('Synced','ok');if(Object.keys(dirty).length)push();if(ch)render();
+  }catch(e){sync('Offline: check offs saved on this device','off');}
+}
 
 function groupsOn(d){
   const code=DOW[d.getDay()];
@@ -153,45 +195,58 @@ function groupsOn(d){
 function slots(days){
   const out=[];
   for(let i=0;i<days;i++){const d=new Date(today);d.setDate(d.getDate()+i);
-    for(const g of groupsOn(d)){const ds=iso(d);out.push({date:ds,g:g.id,post:POSTS.find(p=>p.date===ds&&p.g===g.id)});}}
-  /* posts loaded for past days that are not checked off yet */
-  const late=POSTS.filter(p=>p.date<TODAY&&!POSTED[key(p.date,p.g)]).map(p=>({date:p.date,g:p.g,post:p,late:true}));
+    for(const g of groupsOn(d)){const ds=iso(d);out.push({date:ds,g:g.id,post:postFor(ds,g.id)});}}
+  /* posts from the last 7 days that are ready but not checked off */
+  const late=Object.values(ALL).filter(p=>p.date<TODAY&&p.date>=WEEK_AGO&&!p.need&&p.opts[0]&&p.opts[0].img&&!isDone(key(p.date,p.g))).map(p=>({date:p.date,g:p.g,post:p,late:true}));
   return late.concat(out);
 }
-function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
 function card(s){
-  const g=G[s.g],p=s.post,k=key(s.date,s.g),done=!!POSTED[k];
-  if(!p) return `<div class="empty"><div class="grp">${esc(g.n)}</div><p>No post loaded yet. ${esc(g.rule)} Ask Claude to load next week’s posts.</p></div>`;
+  const g=G[s.g],p=s.post,k=key(s.date,s.g),done=isDone(k);
+  if(!g) return '';
+  if(!p) return `<div class="empty"><div class="grp">${esc(g.n)}</div><p>Nothing made for this day yet. ${esc(g.rule)} The Saturday task makes the next week's posts; ask Claude if one is missing.</p></div>`;
+  if(p.need) return `<div class="empty need"><div class="grp">${esc(g.n)}</div><p><b>Skipped: needs sidewalk photos.</b> ${esc(p.need)}</p><p>Fix: take 3 to 5 phone photos of ordinary houses on a typical street in this area (from across the street, morning light, no people), and send them to Claude. After that, this group gets posts every week.</p></div>`;
+  const oi=Math.min(chosen(k),p.opts.length-1), o=p.opts[oi];
+  const tabs=p.opts.length>1?`<div class="opts">${p.opts.map((x,i)=>`<button class="${i===oi?'on':''}" data-opt="${k}" data-i="${i}">${x.label?esc(x.label):'Option '+(i+1)}</button>`).join('')}</div>`:'';
   return `<div class="card${done?' done':''}">
     <div class="top"><div><div class="grp">${esc(g.n)}</div><div class="rule">${esc(g.rule)}</div></div>${s.late?'<span class="pill">Overdue</span>':''}</div>
     ${g.links?'':'<div class="warn">No links allowed in this group. This caption has none, do not add the website.</div>'}
-    ${p.img?`<img src="${p.img}" alt="${esc(p.title)}" loading="lazy">`:'<div class="warn">Needs a new photo before posting.</div>'}
-    <div class="cap" id="c-${k}">${esc(p.cap)}</div>
+    ${tabs}
+    ${o.img?`<img src="${o.img}" alt="${esc(p.title)}" loading="lazy">`:'<div class="warn">Needs a photo before posting.</div>'}
+    <div class="cap" id="c-${k}">${esc(o.cap)}</div>
     <button class="more" data-more="${k}">Show full caption</button>
-    <div class="btns">${p.img?`<button class="b-save" data-img="${p.img}" data-fn="SDLR-${s.g}-${s.date}.jpg">Save photo</button>`:''}<button class="b-copy" data-k="${k}">Copy caption</button></div>
+    <div class="btns">${o.img?`<button class="b-save" data-img="${o.img}" data-fn="SDLR-${s.g}-${s.date}.jpg">Save photo</button>`:''}<button class="b-copy" data-k="${k}">Copy caption</button></div>
     <label class="posted"><input type="checkbox" data-done="${k}" ${done?'checked':''}> Posted</label>
   </div>`;
+}
+function weekBar(all){
+  const wk=all.filter(s=>!s.late&&s.date<iso(new Date(today.getTime()+7*864e5)));
+  const n=x=>wk.filter(x).length;
+  const posted=n(s=>isDone(key(s.date,s.g))), ready=n(s=>s.post&&!s.post.need&&!isDone(key(s.date,s.g))),
+        need=n(s=>s.post&&s.post.need), none=n(s=>!s.post);
+  return `<div class="bar"><div><b>${ready}</b>ready</div><div><b>${posted}</b>posted</div><div class="${need?'hot':''}"><b>${need}</b>need photos</div><div class="${none?'hot':''}"><b>${none}</b>not made</div></div>`;
 }
 function renderUp(){
   const all=slots(15);
   const byDate={};all.forEach(s=>(byDate[s.date]=byDate[s.date]||[]).push(s));
   const dates=Object.keys(byDate).sort();
-  let h='';
+  let h=weekBar(all);
   dates.forEach((d,i)=>{
     const tag=d<TODAY?'<span class="pill">Missed</span>':d===TODAY?'<span class="pill">Today</span>':i===0||dates[i-1]<TODAY?'<span class="pill grey">Next</span>':'';
     h+=`<section class="day"><h2>${pretty(d)} ${tag}</h2>${byDate[d].map(card).join('')}</section>`;
   });
-  $('#app').innerHTML=h+'<p class="note">Check offs are saved on this device only.</p>';
+  $('#app').innerHTML=h+`<p class="note">New posts are made every Saturday morning and show up here by themselves${window.FBG_LOADED?' (last loaded '+esc(window.FBG_LOADED)+')':''}. Check offs sync between your phone and computer.</p>`;
 }
+function status(s){if(!s.post)return '<b>Not made yet</b>';if(s.post.need)return '<b>Needs photos</b>';if(isDone(key(s.date,s.g)))return 'Posted';return s.post.opts[0].img?'Ready':'<b>Needs a photo</b>';}
 function renderSched(){
-  const rows=slots(42).filter(s=>!s.late).map(s=>`<tr><td>${pretty(s.date)}</td><td>${esc(G[s.g].n)}</td><td>${s.post?(POSTED[key(s.date,s.g)]?'Posted':s.post.img?'Ready':'<b>Needs a photo</b>'):'<b>Needs a post</b>'}</td></tr>`).join('');
+  const rows=slots(42).filter(s=>!s.late).map(s=>`<tr><td>${pretty(s.date)}</td><td>${esc(G[s.g].n)}</td><td>${status(s)}</td></tr>`).join('');
   $('#app').innerHTML=`<table><tr><th>Day</th><th>Group</th><th>Status</th></tr>${rows}</table><p class="note">Next 6 weeks. The same days are on the SDLR Office calendar through November 2027, with a reminder the day before each La Mesa third Thursday.</p>`;
 }
 function renderGroups(){
   const nm={MO:'Monday',TU:'Tuesday',WE:'Wednesday',TH:'Thursday',FR:'Friday','3TH':'3rd Thursday'};
   $('#app').innerHTML=`<table><tr><th>Group</th><th>Day</th><th>Rule</th></tr>${GROUPS.map(g=>`<tr><td><b>${esc(g.n)}</b></td><td>${g.days.map(d=>nm[d]).join(', ')}</td><td>${esc(g.rule)}</td></tr>`).join('')}</table>
-  <p class="note">Every group gets its own image and caption matched to that town. No hashtags, no free concept offer. Close with the phone number and website (except La Mesa: phone only). Days with several groups share one photo with a caption written for each town; post them a few hours apart.</p>`;
+  <p class="note">Every group gets its own photo and its own caption written for that town, like a neighbor talking, not an ad. Photos are edited from real street photos of the area and show our real yard sign with 619.613.2511. Captions offer a free estimate (allowed in these groups only), are signed by Mike, and end with the phone number and website (La Mesa: no links). No hashtags. Poway Neighbors is on hold.</p>`;
 }
 let VIEW='up';
 function render(){({up:renderUp,sched:renderSched,groups:renderGroups})[VIEW]();}
@@ -220,11 +275,15 @@ async function savePhoto(url,fn,btn){
 document.addEventListener('click',e=>{
   const t=e.target;
   if(t.dataset.img) savePhoto(t.dataset.img,t.dataset.fn,t);
-  else if(t.dataset.k){const [d,g]=t.dataset.k.split('|');copyText(POSTS.find(p=>p.date===d&&p.g===g).cap,t);}
+  else if(t.dataset.opt){setRec(t.dataset.opt,{o:Number(t.dataset.i)});render();}
+  else if(t.dataset.k){const p=ALL[t.dataset.k];copyText(p.opts[Math.min(chosen(t.dataset.k),p.opts.length-1)].cap,t);}
   else if(t.dataset.more){const c=document.getElementById('c-'+t.dataset.more);c.classList.toggle('open');t.textContent=c.classList.contains('open')?'Show less':'Show full caption';}
 });
-document.addEventListener('change',e=>{const k=e.target.dataset.done;if(!k)return;if(e.target.checked)POSTED[k]=Date.now();else delete POSTED[k];save(POSTED);render();});
-render();
+document.addEventListener('change',e=>{const k=e.target.dataset.done;if(!k)return;setRec(k,{d:e.target.checked?1:0});render();});
+
+/* Load the weekly posts file fresh (never a cached copy), then draw the page. */
+(function(){const sc=document.createElement('script');sc.src='sdlr-fb-posts.js?t='+Date.now();
+  sc.onload=sc.onerror=()=>{loadPosts();render();pull();};document.head.appendChild(sc);})();
 </script>
 </body>
 </html>

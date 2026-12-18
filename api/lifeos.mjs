@@ -1,5 +1,5 @@
 // Cloud sync for the hub: /api/lifeos (LifeOS), ?ns=dock (Dock edits and prices),
-// ?ns=bni (SDLR BNI outreach), ?ns=triton, ?ns=mom, ?ns=sdlrads.
+// ?ns=bni (SDLR BNI outreach), ?ns=fbg (SDLR Facebook Groups check offs), ?ns=triton, ?ns=mom, ?ns=sdlrads.
 //
 // Since 2026-12-08 the data lives in Cloudflare D1 (see ./_store.mjs), not
 // Vercel Blob: the free Blob allowance (2,000 operations per 30 days) ran out
@@ -11,7 +11,7 @@ import tritonHandler from './_triton.mjs';
 import { getJSON, putJSON, mergeJSON } from './_store.mjs';
 import { importOldBlobData, importStatus } from './_migrate.mjs';
 
-const PATHS = { lifeos: 'lifeos/data.json', bni: 'sdlr-bni/outreach.json', dock: 'dock/data.json' };
+const PATHS = { lifeos: 'lifeos/data.json', bni: 'sdlr-bni/outreach.json', dock: 'dock/data.json', fbg: 'sdlr-fbg/posted.json' };
 function nsOf(req) {
   try { return new URL(req.url, 'http://x').searchParams.get('ns') || 'lifeos'; }
   catch (e) { return 'lifeos'; }
@@ -101,7 +101,7 @@ export default async function handler(req, res) {
     try {
       // Every save is merged record by record: the newest `u` wins, so two
       // devices never wipe each other's changes and nothing is ever dropped.
-      if (NS === 'bni' || NS === 'dock') await mergeJSON(PATH, payload, 'gte');
+      if (NS === 'bni' || NS === 'dock' || NS === 'fbg') await mergeJSON(PATH, payload, 'gte');
       else {
         // LifeOS: one record per day. A save only touches the days it carries.
         // The page sends just the days that changed, each stamped with `u`.
