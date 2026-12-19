@@ -38,6 +38,13 @@ window.FBG_POSTS = [
  },
  {
   "date": "2026-12-21",
+  "g": "eastlake",
+  "title": "Needs sidewalk photos",
+  "need": "Eastlake needs a few real sidewalk photos of local houses before we can make this post.",
+  "opts": []
+ },
+ {
+  "date": "2026-12-21",
   "g": "sanmarcos",
   "title": "San Marcos Pergola Backyard",
   "opts": [
@@ -47,6 +54,13 @@ window.FBG_POSTS = [
     "label": ""
    }
   ]
+ },
+ {
+  "date": "2026-12-22",
+  "g": "coronado",
+  "title": "Needs sidewalk photos",
+  "need": "Coronado needs a few real sidewalk photos of local houses before we can make this post.",
+  "opts": []
  },
  {
   "date": "2026-12-22",
@@ -85,6 +99,13 @@ window.FBG_POSTS = [
   ]
  },
  {
+  "date": "2026-12-23",
+  "g": "clairemont",
+  "title": "Needs sidewalk photos",
+  "need": "Clairemont needs a few real sidewalk photos of local houses before we can make this post.",
+  "opts": []
+ },
+ {
   "date": "2026-12-24",
   "g": "santee",
   "title": "Santee Paver Driveway Clean Yard Sign",
@@ -97,6 +118,13 @@ window.FBG_POSTS = [
   ]
  },
  {
+  "date": "2026-12-24",
+  "g": "temecula",
+  "title": "Needs sidewalk photos",
+  "need": "Murrieta and Temecula need a few real sidewalk photos of local houses before we can make this post.",
+  "opts": []
+ },
+ {
   "date": "2026-12-25",
   "g": "ncfriends",
   "title": "North County Landscape Lighting Yard Sign",
@@ -107,6 +135,13 @@ window.FBG_POSTS = [
     "label": ""
    }
   ]
+ },
+ {
+  "date": "2026-12-25",
+  "g": "otayranch",
+  "title": "Needs sidewalk photos",
+  "need": "Otay Ranch needs a few real sidewalk photos of local houses before we can make this post.",
+  "opts": []
  }
 ];
-window.FBG_LOADED = '2026-12-18 09:55';
+window.FBG_LOADED = '2026-12-19 09:12';
