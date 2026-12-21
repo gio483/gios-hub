@@ -44,7 +44,12 @@ window.FBG_POSTS = [
    {
     "img": "fbg/2026-12-21-eastlake.jpg?v=50e3fe29",
     "cap": "Eastlake neighbors, does your backyard sit empty once the sun goes down?\n\nA lot of the homes around here came with a plain slab off the back door and a patch of dirt or tired grass. It is fine for a quick barbecue, but nobody wants to stay out there after dark.\n\nThis is what a weekend backyard looks like. A paver patio with room for lounge chairs, a curved seat wall wrapped around a gas fire pit, a clean turf lawn that stays green all year, and string lights overhead so the party keeps going after sunset. Add some planting and a couple of citrus trees along the wall and it feels like a resort, right at home.\n\nWe build patios, fire pits, seat walls, turf and lighting all over Eastlake and Chula Vista, and we would be happy to come take a look at your yard. The estimate is free.\n\nCall or text 619.613.2511. Send a photo of your backyard if you have one and tell us what you would like to change.\n\nMike\nSan Diego Landscape Remodeling\n619.613.2511\nsandiegolandscaperemodeling.com",
-    "label": ""
+    "label": "Pit Patio"
+   },
+   {
+    "img": "fbg/2026-12-21-eastlake-2.jpg?v=182ddf3c",
+    "cap": "Hi Eastlake, Mike here with San Diego Landscape Remodeling.\n\nA lot of front yards around here still have the plain concrete driveway and the patchy lawn the builder put in. After a few years the driveway has cracks and oil spots, the grass browns out every summer, and the front of the house looks tired even when the inside is beautiful.\n\nThis is the kind of front yard we build. A new paver driveway with a darker border, a matching walkway that curves up to the front door, a low stucco planter wall, a small lawn that stays green and planting that does not need much water. It is the first thing your neighbors and your guests see.\n\nWe do paver driveways, walkways, turf, planting and lighting all over Eastlake and Chula Vista. The estimate is free.\n\nCall or text 619.613.2511. Send a photo of the front of your house if you have one and tell us what you would like to change.\n\nMike\nSan Diego Landscape Remodeling\n619.613.2511\nsandiegolandscaperemodeling.com",
+    "label": "Mike"
    }
   ]
  },
@@ -149,4 +154,4 @@ window.FBG_POSTS = [
   "opts": []
  }
 ];
-window.FBG_LOADED = '2026-12-21 14:04';
+window.FBG_LOADED = '2026-12-21 14:15';
