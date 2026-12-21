@@ -39,11 +39,11 @@ window.FBG_POSTS = [
  {
   "date": "2026-12-21",
   "g": "eastlake",
-  "title": "Eastlake Pergola Large Backyard",
+  "title": "Eastlake Travertine Pool Deck",
   "opts": [
    {
-    "img": "fbg/2026-12-21-eastlake.jpg?v=f7f1299c",
-    "cap": "Eastlake neighbors, is your backyard too hot to use by the afternoon?\n\nA lot of the homes around here came with a good size yard, a slab off the back door and no shade. With two story houses on every side, the sun bakes the patio and the neighbors can see right in.\n\nA louvered pergola takes care of both. Open the slats for winter sun, close them for summer shade, and it gives you some privacy from the windows next door. Put it over a paver patio with room for a dining table, add a curved paver path, a lawn, a seat wall with a fire pit and planting along a new cedar fence, and the yard starts to feel like another room of the house.\n\nWe build pergolas, patios, fire pits, turf and fences all over Eastlake and Chula Vista, and we would be happy to come take a look at your yard. The estimate is free.\n\nCall or text 619.613.2511. Send a photo of your backyard if you have one and tell us what you would like to change.\n\nMike\nSan Diego Landscape Remodeling\n619.613.2511\nsandiegolandscaperemodeling.com",
+    "img": "fbg/2026-12-21-eastlake.jpg?v=f7b83663",
+    "cap": "Eastlake neighbors, is the deck around your pool cracked, stained or hot on bare feet?\n\nA lot of pools around here still have the original deck from when the house was built. After twenty years it has cracks, rust spots and low corners where water sits, and it makes the whole backyard look older than it is.\n\nYou do not need a new pool to fix that. We tear out the old deck, set travertine coping stones around the edge of the pool, and pour new decorative concrete for the rest of the patio, stamped and colored to look like stone, right up to the back door. Travertine stays cooler under bare feet than plain concrete, and the whole deck looks like natural stone. Add a strip of turf and some planting along the fence, and the pool feels brand new again.\n\nWe build pool decks, travertine coping, decorative concrete patios and turf all over Eastlake and Chula Vista, and we would be happy to come take a look at your yard. The estimate is free.\n\nCall or text 619.613.2511. Send a photo of your pool deck if you have one and tell us what you would like to change.\n\nMike\nSan Diego Landscape Remodeling\n619.613.2511\nsandiegolandscaperemodeling.com",
     "label": ""
    }
   ]
@@ -149,4 +149,4 @@ window.FBG_POSTS = [
   "opts": []
  }
 ];
-window.FBG_LOADED = '2026-12-21 13:53';
+window.FBG_LOADED = '2026-12-21 14:03';
