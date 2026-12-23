@@ -719,7 +719,7 @@ function sheetCard(){const c=sheetCfg(),on=c.url&&c.code;const info=UI.sheetInfo
   '<li>Signed in to the SDLR Google account, make a new Google Sheet (sheets.new) and name it, for example "Books — San Diego Landscape Remodeling".</li>'+
   '<li>In the Sheet: <b>Extensions → Apps Script</b>. Delete what is there and paste the script below (use the Copy button).</li>'+
   '<li>Change <code>CHANGE-ME</code> to a long passcode. Press <b>Save</b>.</li>'+
-  '<li><b>Deploy → New deployment</b> → gear icon → <b>Web app</b>. Execute as: <b>Me</b>. Who has access: <b>Anyone</b>. Press Deploy and allow access when Google asks (it is your own script).</li>'+
+  '<li><b>Deploy → New deployment</b> → gear icon → <b>Web app</b>. Execute as: <b>Me</b>. Who has access: <b>Anyone</b>. Press Deploy and allow access when Google asks. It only asks for this one Sheet.</li>'+
   '<li>Copy the <b>Web app URL</b> (ends in /exec) into "Web app link" above, type the passcode, press <b>Save &amp; test</b>, then <b>Send to Google Sheet now</b>.</li>'+
   '<li>On Mike\'s computer: open this page, Setup, paste the same link and passcode, then <b>Load books from the Sheet</b>.</li></ol>'+
   '<div class="row" style="margin-bottom:6px"><button class="sm" data-act="copyscript">Copy the script</button><span class="small mut">"Anyone" only means the link works without a Google sign-in. Nothing happens without the passcode.</span></div><textarea readonly style="min-height:140px">'+esc(APPS_SCRIPT)+'</textarea></details></div>';
@@ -806,7 +806,8 @@ async function pullSheet(){
  catch(e){alert('Google Sheet: '+e.message)}}
 async function checkSheetNewer(){const c=sheetCfg();if(!c.url||!c.code)return;try{const d=await sheetCall({action:'ping'});UI.sheetInfo=d;if(d.savedAt&&(!S.savedAt||d.savedAt>S.savedAt))UI.sheetNewer=d;else UI.sheetNewer=null;render()}catch(e){UI.sheetInfo={error:e.message}}}
 function sheetAuto(){const c=sheetCfg();if(c.url&&c.code&&c.auto!==false)pushSheet(true)}
-const APPS_SCRIPT=`/* Books -> Google Sheet. Paste into Extensions > Apps Script, set PASSCODE, then Deploy > New deployment > Web app
+const APPS_SCRIPT=`/** @OnlyCurrentDoc */
+/* Books -> Google Sheet. Paste into Extensions > Apps Script, set PASSCODE, then Deploy > New deployment > Web app
    (Execute as: Me, Who has access: Anyone). Copy the /exec link into Books > Setup > Google Sheet. */
 const PASSCODE = 'CHANGE-ME';   // make this long; give it only to people who do the books
 
