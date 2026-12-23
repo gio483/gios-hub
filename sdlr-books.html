@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Books · Monthly Bookkeeping</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--g:#2E382B;--g2:#425443;--gold:#B08D57;--cream:#f6f1e7;--ink:#1f2620;--mut:#646b61;--line:#e3dccd;--tint:#eef0e6;--warn:#fbecd6;--warnink:#7a4a10;--bad:#a8322a;--badbg:#fbe3e0;--inc:#3F7D3A;--exp:#D08A2E;--ok:#2f6b3a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
+header{background:var(--g);color:#fff;padding:14px 18px 0}
+.hin{max-width:1240px;margin:0 auto}
+a.back{color:#cfd3c6;font-size:13px;text-decoration:none}
+header h1{font:600 24px/1.2 Georgia,serif;margin:4px 0 2px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header .sub{color:#cfd3c6;font-size:13px;margin:0 0 8px}
+.lockline{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border-radius:99px;padding:3px 10px;font:500 12px/1.4 inherit;color:#e9e4d6}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{background:none;border:0;color:#cfd3c6;font:600 14px inherit;padding:11px 12px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav button.on,nav button:hover{color:#fff;border-color:var(--gold)}
+nav .badge{background:var(--gold);color:#1f2620;border-radius:99px;padding:0 7px;font-size:11px;margin-left:5px}
+main{max-width:1240px;margin:0 auto;padding:16px 18px 80px}
+h2{font:600 20px/1.25 Georgia,serif;margin:0 0 4px;color:var(--g)}
+h3{font-size:14px;margin:0 0 8px;color:var(--g)}
+.lead{color:var(--mut);margin:0 0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.kpi .l{color:var(--mut);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.kpi .v{font:600 26px/1.2 Georgia,serif;margin:4px 0 2px}
+.kpi .d{font-size:12px;color:var(--mut)}
+.up{color:var(--ok)}.down{color:var(--bad)}
+button,.btn{font:600 13px inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:7px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+button:hover{border-color:var(--g2)}
+button.pri{background:var(--g);color:#fff;border-color:var(--g)}
+button.pri:hover{background:var(--g2)}
+button.gold{background:var(--gold);border-color:var(--gold);color:#1f2620}
+button.danger{color:var(--bad)}
+button.sm{padding:4px 9px;font-size:12px}
+button:disabled{opacity:.45;cursor:default}
+select,input[type=text],input[type=number],input[type=date],input[type=month],input[type=search],textarea{font:13px inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;color:var(--ink);max-width:100%}
+textarea{width:100%;min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid #efe9dc;text-align:left;vertical-align:middle}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);background:#faf7f0;position:sticky;top:0;z-index:1}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.rev td{background:#fffaf0}
+tr.dup td{opacity:.55}
+.tblwrap{max-height:68vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.chip{display:inline-block;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:600;background:var(--tint);color:var(--g2);white-space:nowrap}
+.chip.rev{background:var(--warn);color:var(--warnink)}
+.chip.bad{background:var(--badbg);color:var(--bad)}
+.chip.ok{background:#e3f0e1;color:var(--ok)}
+.chip.cl{background:#ece8f6;color:#5a4a8a}
+.mut{color:var(--mut)}
+.small{font-size:12px}
+.drop{border:2px dashed #cbbf9f;border-radius:14px;padding:26px;text-align:center;background:#fffdf8;cursor:pointer;transition:.15s}
+.drop.over{background:var(--tint);border-color:var(--g2)}
+.drop b{font-size:16px;color:var(--g)}
+.note{background:var(--warn);color:var(--warnink);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:13px}
+.good{background:#e6f1e3;color:#24502b;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:13px}
+.pl td{border:0;padding:4px 8px}
+.pl tr.h td{font-weight:700;border-top:1px solid var(--line);padding-top:8px}
+.pl tr.t td{font-weight:700;background:var(--tint)}
+.pl tr.big td{font-weight:700;font-size:15px;background:var(--g);color:#fff}
+.pl td.ind{padding-left:26px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mut);margin:0 0 6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#tip{position:fixed;pointer-events:none;background:#1f2620;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;z-index:50;display:none;max-width:280px;line-height:1.4}
+.empty{text-align:center;padding:50px 20px;color:var(--mut)}
+.empty h2{margin-bottom:8px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:18px 0}
+.step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left}
+.step .num{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--g2);color:#fff;text-align:center;line-height:26px;font-weight:700;margin-bottom:6px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #efe9dc}
+.check:last-child{border:0}
+.check .ic{font-size:16px;width:22px;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(20,25,20,.5);display:none;align-items:flex-start;justify-content:center;z-index:40;overflow:auto;padding:30px 12px}
+.modal.on{display:flex}
+.modal .box{background:var(--cream);border-radius:16px;max-width:1100px;width:100%;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.hbar{display:grid;grid-template-columns:minmax(120px,190px) 1fr 90px;gap:8px;align-items:center;margin:4px 0;font-size:13px}
+.hbar .bar{height:14px;background:var(--g2);border-radius:0 4px 4px 0;min-width:2px}
+.hbar .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;border-radius:0;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--g);color:#fff}
+input.pay{border:1px solid transparent;background:transparent;width:100%;min-width:170px;padding:3px 5px}
+input.pay:hover,input.pay:focus{border-color:var(--line);background:#fff}
+select.catsel{max-width:230px;font-size:12px;padding:3px 5px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--g);color:#fff;padding:10px 16px;border-radius:10px;z-index:60;font-weight:600;display:none}
+@media(max-width:700px){.g2{grid-template-columns:1fr}.hbar{grid-template-columns:110px 1fr 76px}}
+</style>
+</head>
+<body>
+<header><div class="hin">
+  <a class="back" href="index.html#sdlr/admin">&larr; Back to the Dock</a>
+  <h1>Books <span class="lockline">&#128274; Your numbers stay on this computer</span></h1>
+  <p class="sub">Upload each month's bank and card statements. It sorts every line, learns from Mike's ledger, and builds the P&amp;L and overviews.</p>
+  <nav id="nav"></nav>
+</div></header>
+<main id="main"></main>
+
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+<div id="tip"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="filein" multiple accept=".csv,.xlsx,.xls,.pdf,.json,.txt,.qfx,.ofx" style="display:none">
+
+<script>
+/* =====================================================================
+   BOOKS: monthly bookkeeping for Reliable Builders / SDLR
+   - Everything is stored in this browser (IndexedDB). Nothing is sent to the hub.
+   - Statements (CSV, Excel, PDF) are read in the browser.
+   - Categories follow Mike's ledger: Category > Subcategory > chart-of-accounts group
+     ("21.Materials&Tools"). The number decides how a line counts:
+       00 opening balance | 01-19 income | 20-28 cost of sales | 29 general expenses
+       30+ below the line (loans, owner money, investments, transfers, taxes)
+   ===================================================================== */
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+const PDFWORKER='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const XLSXJS='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTHS_L=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const TRANSFER='38.Internal Transfers';
+
+/* Starting categories, in Mike's structure. Importing his ledger adds all of his own. */
+const SEED_CATS=[
+ ['01.Income|Customers','Customer Payment','Sales'],
+ ['21.Materials&Tools','Materials&Tools','Materials&Tools'],
+ ['22.Services','SubContractors','SubContractors'],
+ ['23.Production','Dump Fees','Dump Fees'],['23.Production','Machinery Rental','Machinery Rental'],['23.Production','HotMop','HotMop'],['23.Production','Castings','Castings'],['23.Production','Truck Rental','Rental'],
+ ['25.Payroll','Payroll Employees','Payroll Employees'],['25.Payroll','Payroll Expenses','Payroll Expenses'],
+ ['29.General Expenses','Administrative','Administrative'],['29.General Expenses','Administrative','Employees Meals'],['29.General Expenses','Administrative','Office Supplies'],['29.General Expenses','Administrative','Legal Fees'],
+ ['29.General Expenses','Book Keeping','Book Keeping'],
+ ['29.General Expenses','Communications','Communications'],['29.General Expenses','Communications','Celular Service'],['29.General Expenses','Communications','Hosting'],['29.General Expenses','Communications','Internet'],
+ ['29.General Expenses','Financial','Fees'],['29.General Expenses','Financial','Bankcard discount fee'],['29.General Expenses','Financial','Financial'],
+ ['29.General Expenses','Insurance','Insurance'],['29.General Expenses','Insurance','Workers Comp Insurance'],
+ ['29.General Expenses','Licensing','Licensing'],['29.General Expenses','Marketing','Marketing'],
+ ['29.General Expenses','Office&Shop Rentals','Rent Payment (Office)'],['29.General Expenses','Office&Shop Rentals','Rent Payment (Shop)'],
+ ['29.General Expenses','Transportation','Fuel'],['29.General Expenses','Transportation','Maintenance'],['29.General Expenses','Transportation','Parking'],['29.General Expenses','Transportation','Tolls'],['29.General Expenses','Transportation','DMV'],['29.General Expenses','Transportation','Auto Repair'],
+ ['29.General Expenses','Travel','Travel'],
+ ["31.Owner's Loan","Owner's loan","Owner's loan"],
+ ['34.Loan Principal','Loan Principal','Loan Principal'],
+ ['35.Asset Purchases','Asset Purchase','Asset Purchase'],
+ [TRANSFER,'Card Payment','Card Payment'],[TRANSFER,'Transfer','Transfer'],
+ ['43.Taxes','Franchise Tax','Franchise Tax'],['43.Taxes','Taxes','Taxes']
+];
+
+/* Keyword guesses for lines no rule knows yet. [pattern, psj, cat, sub, payee] */
+const KEYWORDS=[
+ [/AMEX EPAYMENT|AMERICAN EXPRESS ACH|AMEX ACH|AMERICAN EXPRESS PMT/,TRANSFER,'Card Payment','Card Payment','American Express payment'],
+ [/CAPITAL ONE.*(PMT|PAYMENT)|CAPITAL ONE MOBILE PYMT|CAP ONE/,TRANSFER,'Card Payment','Card Payment','Capital One payment'],
+ [/PAYMENT.{0,6}THANK YOU|AUTOPAY PAYMENT|ONLINE PAYMENT.*THANK|MOBILE PAYMENT.*THANK|AUTOMATIC PAYMENT/,TRANSFER,'Card Payment','Card Payment','Card payment received'],
+ [/ONLINE TRANSFER (TO|FROM)|TRANSFER (TO|FROM) (CHECKING|SAVINGS)/,TRANSFER,'Transfer','Transfer',null],
+ [/HOME DEPOT|LOWE'?S|DAL.?TILE|BEDROSIAN|ARIZONA TILE|EMSER|FLOOR ?& ?DECOR|COLUMBIA STONE|MSI ?INTERNATIONAL|\bMSI\b|E\.?B\.? ?BRADLEY|WATTS PREMIER|PARADA|GRANITE|TILE SHOP|SHERWIN|DUNN.?EDWARDS|SITEONE|HORIZON DISTRIBUTION|EWING|ORCHARD SUPPLY|ACE HARDWARE|HARBOR FREIGHT|GRAINGER|FASTENAL|WHITE CAP|BELGARD|ANGELUS|PAVESTONE|CEMEX|VULCAN/,'21.Materials&Tools','Materials&Tools','Materials&Tools',null],
+ [/AMAZON|AMZN/,'21.Materials&Tools','Materials&Tools','Materials&Tools','Amazon Marketplace','guess'],
+ [/SHELL|CHEVRON|\bARCO\b|\b76\b|MOBIL|EXXON|VALERO|CIRCLE K|SPEEDWAY|COSTCO GAS|SINCLAIR|USA GASOLINE|GAS STATION|FUEL/,'29.General Expenses','Transportation','Fuel','Gas Stations'],
+ [/AUTOZONE|O'?REILLY|NAPA|JIFFY LUBE|PEP BOYS|DISCOUNT TIRE|FIRESTONE|TIRE/,'29.General Expenses','Transportation','Maintenance',null],
+ [/PARKING|PAYBYPHONE|PARKMOBILE|ACE PARKING/,'29.General Expenses','Transportation','Parking',null],
+ [/FASTRAK|TOLL/,'29.General Expenses','Transportation','Tolls',null],
+ [/\bDMV\b/,'29.General Expenses','Transportation','DMV','DMV'],
+ [/VERIZON|T-MOBILE|TMOBILE|AT&T|ATT\*|SPECTRUM|COX COMM/,'29.General Expenses','Communications','Celular Service',null],
+ [/GOOGLE|GODADDY|SQUARESPACE|HIGHLEVEL|VERCEL|MICROSOFT|ADOBE|DROPBOX|ZOOM/,'29.General Expenses','Communications','Hosting',null],
+ [/FACEBK|META ?PLATFORMS|FACEBOOK|YELP|ANGI|THUMBTACK|NEXTDOOR|VISTAPRINT|GOTPRINT|SIGNS\.COM/,'29.General Expenses','Marketing','Marketing',null],
+ [/\bADP\b|GUSTO|PAYCHEX|PAYROLL|INTUIT.*PAYROLL|QUICKBOOKS PAYROLL/,'25.Payroll','Payroll Expenses','Payroll Expenses','Payroll System'],
+ [/FRANCHISE TAX|FTB/,'43.Taxes','Franchise Tax','Franchise Tax','Franchise Tax'],
+ [/IRS|USATAXPYMT|EFTPS|EDD/,'43.Taxes','Taxes','Taxes',null],
+ [/INSURANCE|STATE FARM|GEICO|PROGRESSIVE|HISCOX|NEXT INSUR|ECOMP|WORKERS COMP/,'29.General Expenses','Insurance','Insurance',null],
+ [/MONTHLY SERVICE FEE|SERVICE CHARGE|OVERDRAFT|WIRE FEE|\bFEE\b|INTEREST CHARGE|ANNUAL FEE|LATE FEE/,'29.General Expenses','Financial','Fees',null],
+ [/MERCHANT|BANKCARD|SQUARE INC|STRIPE|CLOVER/,'29.General Expenses','Financial','Bankcard discount fee',null],
+ [/RESTAURANT|PIZZA|TACO|BURGER|MCDONALD|STARBUCKS|CHIPOTLE|SUBWAY|IN-N-OUT|JACK IN THE BOX|DONUT|CAFE|GRILL|HIBACHI|DOORDASH|UBER ?EATS/,'29.General Expenses','Administrative','Employees Meals',null,'guess'],
+ [/STAPLES|OFFICE ?DEPOT|OFFICEMAX/,'29.General Expenses','Administrative','Office Supplies',null],
+ [/U-?HAUL|PENSKE|ENTERPRISE TRUCK|SUNBELT|UNITED RENTALS|HERC|HOME DEPOT RENTAL/,'23.Production','Machinery Rental','Machinery Rental',null],
+ [/DUMP|LANDFILL|MIRAMAR|EDCO|WASTE MANAGEMENT|REPUBLIC SERVICES|SYCAMORE LANDFILL/,'23.Production','Dump Fees','Dump Fees',null],
+ [/MOBILE DEPOSIT|DEPOSIT|ZELLE FROM|EDEPOSIT|REMOTE DEPOSIT|STRIPE TRANSFER|SQUARE.*TRANSFER/,'01.Income|Customers','Customer Payment','Sales',null,'guess']
+];
+
+/* ---------------- state ---------------- */
+let S=null; // the saved data
+const UI={tab:'overview',year:null,period:'ytd',month:null,f:{q:'',acct:'',cat:'',status:'',month:''},show:300,sel:new Set(),pending:null,remember:true};
+
+function blank(){return{v:1,cats:SEED_CATS.map(([psj,cat,sub])=>({psj,cat,sub})),txns:[],rules:{},accounts:[],imports:[],sales:[],opening:null,closed:{},prefix:'GG',created:new Date().toISOString()}}
+
+/* IndexedDB: one record holds everything */
+const DB={db:null,
+ open(){return new Promise((res,rej)=>{const r=indexedDB.open('sdlr-books',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{DB.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+ get(k){return new Promise((res,rej)=>{const t=DB.db.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error)})},
+ put(k,v){return new Promise((res,rej)=>{const t=DB.db.transaction('kv','readwrite').objectStore('kv').put(v,k);t.onsuccess=()=>res();t.onerror=()=>rej(t.error)})}};
+let saveT=null;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>DB.put('state',S).catch(e=>alert('Could not save: '+e)),250)}
+
+/* ---------------- helpers ---------------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=n=>Math.round(n*100)/100;
+function money(n,dec){if(n==null||isNaN(n))return'—';const neg=n<0;n=Math.abs(n);const s=n.toLocaleString('en-US',{minimumFractionDigits:dec===0?0:2,maximumFractionDigits:dec===0?0:2});return(neg?'-$':'$')+s}
+function short(n){const a=Math.abs(n);const s=a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e4?Math.round(a/1e3)+'k':a>=1e3?(a/1e3).toFixed(1)+'k':Math.round(a)+'';return(n<0?'-$':'$')+s}
+const pct=(a,b)=>b?Math.round(a/b*1000)/10+'%':'—';
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600)}
+function psjNum(p){const n=parseInt(String(p||''),10);return isNaN(n)?null:n}
+function kindOf(p){const n=psjNum(p);if(n==null)return'none';if(n===0)return'open';if(n<20)return'inc';if(n<30)return'exp';return'bal'}
+const isCOS=p=>{const n=psjNum(p);return n!=null&&n>=20&&n<29};
+function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector('script[src="'+src+'"]'))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load '+src+' (are you online?)'));document.head.appendChild(s)})}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parseDate(v,fallbackYear){
+ if(v==null||v==='')return null;
+ if(v instanceof Date){if(isNaN(v))return null;return ymd(new Date(v.getTime()+90000))}
+ if(typeof v==='number'){if(v>20000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return d.toISOString().slice(0,10)}return null}
+ let s=String(v).trim();let m;
+ if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
+ if(m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})\b/)){let y=+m[3];if(y<100)y+=2000;return y+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0')}
+ if(m=s.match(/^(\d{1,2})[\/\-](\d{1,2})\b/)){const y=fallbackYear||new Date().getFullYear();return y+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0')}
+ if(m=s.match(/^(\d{1,2})[\s\-]([A-Za-z]{3})[a-z]*[\s\-,]+(\d{2,4})/)){const mi=MONTHS.findIndex(x=>x.toLowerCase()===m[2].toLowerCase());if(mi>=0){let y=+m[3];if(y<100)y+=2000;return y+'-'+String(mi+1).padStart(2,'0')+'-'+m[1].padStart(2,'0')}}
+ if(m=s.match(/^([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})/)){const mi=MONTHS.findIndex(x=>x.toLowerCase()===m[1].toLowerCase());if(mi>=0)return m[3]+'-'+String(mi+1).padStart(2,'0')+'-'+m[2].padStart(2,'0')}
+ const d=new Date(s);return isNaN(d)?null:ymd(d)}
+function parseAmt(v){if(v==null||v==='')return null;if(typeof v==='number')return v;let s=String(v).trim();if(!s)return null;let neg=false;if(/^\(.*\)$/.test(s)){neg=true;s=s.slice(1,-1)}if(/-\s*\$?[\d,.]+|[\d,.]+\s*-$|CR$/i.test(s)&&/-/.test(s))neg=true;s=s.replace(/[^0-9.]/g,'');if(!s||s==='.')return null;const n=parseFloat(s);return isNaN(n)?null:(neg?-n:n)}
+
+/* payee cleanup + matching */
+const STOP=new Set(['THE','INC','LLC','CO','CORP','OF','AND','LTD','COMPANY','CORPORATION','USA','US','WWW','COM','NA']);
+function cleanDesc(d){
+ let s=String(d||'').toUpperCase();
+ s=s.replace(/PURCHASE AUTHORIZED ON \d\d\/\d\d|RECURRING PAYMENT AUTHORIZED ON \d\d\/\d\d|PURCHASE INTL AUTHORIZED ON \d\d\/\d\d|POS PURCHASE|POS DEBIT|CHECKCARD \d{4}|DEBIT CARD PURCHASE|CARD PURCHASE|PURCHASE RETURN AUTHORIZED ON \d\d\/\d\d|ONLINE TRANSFER REF #\S+|BUSINESS TO BUSINESS ACH|ACH (DEBIT|CREDIT)|SQ \*|TST\* |PP\*|SP \*|PAYPAL \*/g,' ');
+ s=s.replace(/\bS\d{8,}\b|\bP\d{8,}\b|\bCARD \d{4}\b|\bREF\s*#?\s*\S+|#\s*\d+|\b\d{6,}\b|X{3,}\d+/g,' ');
+ return s.replace(/[^A-Z0-9&' ]/g,' ').replace(/\s+/g,' ').trim()}
+function keyOf(p){return cleanDesc(p).split(' ').filter(w=>w&&!STOP.has(w)&&!/^\d{1,5}$/.test(w)).slice(0,4).join(' ')}
+const compact=s=>s.replace(/[^A-Z0-9]/g,'');
+function titleCase(s){return s.toLowerCase().replace(/\b([a-z])/g,c=>c.toUpperCase()).replace(/\b(Llc|Inc)\b/g,m=>m.toUpperCase())}
+function guessPayee(desc){const c=cleanDesc(desc).replace(/\b(CA|CALIFORNIA|SAN DIEGO|EL CAJON|LA MESA|SANTEE|CHULA VISTA|SPRING VALLEY|ESCONDIDO|OCEANSIDE|CARLSBAD|NATIONAL CITY|LAKESIDE|POWAY|VISTA|SAN MARCOS|SAN JOSE|LOS ANGELES)\b.*$/,'').trim();const w=c.split(' ').filter(x=>!/^\d+$/.test(x)).slice(0,4).join(' ');return titleCase(w||String(desc||'').slice(0,40))}
+
+function ruleFor(desc){
+ const c=cleanDesc(desc),cc=compact(c);if(!c)return null;
+ let best=null,bl=0;
+ for(const k in S.rules){if(k.length<3)continue;const kc=compact(k);if(kc.length<3)continue;
+  if((' '+c+' ').includes(' '+k+' ')||(kc.length>=5&&cc.includes(kc))){if(kc.length>bl){best=S.rules[k];bl=kc.length}}}
+ return best}
+function topOf(rule){let t=null,n=0,tot=0;for(const k in rule.c){tot+=rule.c[k];if(rule.c[k]>n){n=rule.c[k];t=k}}if(!t)return null;const[psj,cat,sub]=t.split('||');return{psj,cat,sub,share:n/tot,n:tot}}
+function learn(payee,desc,psj,cat,sub,weight){
+ if(!psj||psj==='null')return;const k=keyOf(payee||desc);if(!k||k.length<3)return;
+ const r=S.rules[k]||(S.rules[k]={payee:payee||guessPayee(desc),c:{}});
+ if(payee)r.payee=payee;const key=psj+'||'+cat+'||'+sub;
+ if(weight==='set'){r.c={};r.c[key]=1000}else r.c[key]=(r.c[key]||0)+(weight||1)}
+
+/* categorize one raw line -> {payee,psj,cat,sub,conf} */
+function categorize(desc,dir){
+ // card payments and transfers between our own accounts come first, before any vendor rule
+ const U=String(desc||'').toUpperCase();
+ for(const [re,psj,cat,sub,payee] of KEYWORDS){if(psj!==TRANSFER)break;if(re.test(U))return{payee:payee||guessPayee(desc),psj,cat,sub,conf:'keyword'}}
+ const r=ruleFor(desc);
+ if(r){const t=topOf(r);if(t){const ok=t.share>=.8;
+   // a rule learned from money going out should not sort money coming in, unless it is a transfer/below-the-line
+   const k=kindOf(t.psj);if((k==='exp'&&dir==='in')||(k==='inc'&&dir==='out'))return{payee:r.payee,psj:'',cat:'',sub:'',conf:'none'};
+   return{payee:r.payee,psj:t.psj,cat:t.cat,sub:t.sub,conf:ok?'rule':'guess'}}}
+ const u=String(desc||'').toUpperCase();
+ for(const [re,psj,cat,sub,payee,lvl] of KEYWORDS){if(re.test(u)){const k=kindOf(psj);if(k==='inc'&&dir==='out')continue;if(k==='exp'&&dir==='in'&&!/RETURN|REFUND|CREDIT/.test(u))continue;return{payee:payee||guessPayee(desc),psj,cat,sub,conf:lvl||'keyword'}}}
+ return{payee:guessPayee(desc),psj:'',cat:'',sub:'',conf:'none'}}
+
+function catKey(t){return t.psj?t.psj+'||'+t.cat+'||'+t.sub:''}
+function ensureCat(psj,cat,sub){if(!psj)return;if(!S.cats.some(c=>c.psj===psj&&c.cat===cat&&c.sub===sub))S.cats.push({psj,cat,sub})}
+function sortedCats(){return S.cats.slice().sort((a,b)=>(psjNum(a.psj)-psjNum(b.psj))||a.psj.localeCompare(b.psj)||a.cat.localeCompare(b.cat)||a.sub.localeCompare(b.sub))}
+function catOptions(sel){let h='<option value="">— Not sorted —</option>',g='';for(const c of sortedCats()){if(c.psj!==g){if(g)h+='</optgroup>';h+='<optgroup label="'+esc(c.psj)+'">';g=c.psj}const v=c.psj+'||'+c.cat+'||'+c.sub;h+='<option value="'+esc(v)+'"'+(v===sel?' selected':'')+'>'+esc(c.cat===c.sub?c.cat:c.cat+' › '+c.sub)+'</option>'}return h+(g?'</optgroup>':'')}
+function catLabel(t){if(!t.psj)return'';return t.cat===t.sub?t.cat:t.cat+' › '+t.sub}
+
+/* ---------------- money math ---------------- */
+function years(){const ys=new Set(S.txns.map(t=>+t.date.slice(0,4)));S.sales.forEach(s=>ys.add(s.y));if(!ys.size)ys.add(new Date().getFullYear());return[...ys].sort((a,b)=>b-a)}
+function latestMonth(y){let m=0;for(const t of S.txns)if(+t.date.slice(0,4)===y)m=Math.max(m,+t.date.slice(5,7));return m||12}
+function periodRange(){const y=UI.year;if(UI.period==='month'){const m=UI.month||latestMonth(y);const mm=String(m).padStart(2,'0');return{from:y+'-'+mm+'-01',to:y+'-'+mm+'-31',label:MONTHS_L[m-1]+' '+y}}
+ if(UI.period==='year')return{from:y+'-01-01',to:y+'-12-31',label:'All of '+y};
+ const m=latestMonth(y);return{from:y+'-01-01',to:y+'-'+String(m).padStart(2,'0')+'-31',label:'Year to date '+y+' (Jan–'+MONTHS[m-1]+')'}}
+function inRange(t,r){return t.date>=r.from&&t.date<=r.to}
+function signed(t){return t.dir==='in'?t.amount:-t.amount}
+function plOf(list){
+ const o={inc:0,cos:0,ga:0,unsorted:0,unsortedN:0,bal:{},byGroup:{},byCat:{}};
+ for(const t of list){const k=kindOf(t.psj);
+  if(k==='none'){o.unsorted+=t.amount;o.unsortedN++;continue}
+  if(k==='open')continue;
+  if(k==='inc'){o.inc+=signed(t);add(o,t,signed(t));continue}
+  if(k==='exp'){const v=-signed(t);if(isCOS(t.psj))o.cos+=v;else o.ga+=v;add(o,t,v);continue}
+  if(k==='bal'&&t.psj!==TRANSFER){const b=o.bal[t.psj]||(o.bal[t.psj]={in:0,out:0,cats:{}});if(t.dir==='in')b.in+=t.amount;else b.out+=t.amount;b.cats[t.cat]=(b.cats[t.cat]||0)+signed(t)}}
+ o.exp=o.cos+o.ga;o.op=o.inc-o.cos;o.net=o.inc-o.exp;return o
+ function add(o,t,v){const g=o.byGroup[t.psj]||(o.byGroup[t.psj]={total:0,cats:{}});g.total+=v;g.cats[t.cat]=(g.cats[t.cat]||0)+v;o.byCat[t.cat]=(o.byCat[t.cat]||0)+v}}
+function runningBalance(upto){if(!S.opening)return null;let b=S.opening.amount;for(const t of S.txns){if(t.date<=upto&&t.date>=S.opening.date&&t.psj!==TRANSFER&&kindOf(t.psj)!=='open')b+=signed(t)}return b}
+function monthly(y){const a=[];for(let m=1;m<=12;m++){const mm=y+'-'+String(m).padStart(2,'0');a.push(plOf(S.txns.filter(t=>t.date.slice(0,7)===mm)))}return a}
+const reviewList=()=>S.txns.filter(t=>t.status==='review');
+
+/* ---------------- render shell ---------------- */
+const TABS=[['overview','Overview'],['upload','Upload'],['review','Review'],['txns','Transactions'],['pl','P&L'],['cards','Cards & people'],['sales','Sales history'],['close','Month close'],['setup','Setup']];
+function nav(){const n=reviewList().length;$('#nav').innerHTML=TABS.map(([k,l])=>'<button data-tab="'+k+'" class="'+(UI.tab===k?'on':'')+'">'+l+(k==='review'&&n?'<span class="badge">'+n+'</span>':'')+'</button>').join('')}
+function go(t){UI.tab=t;UI.sel.clear();render();window.scrollTo(0,0);history.replaceState(null,'','#'+t)}
+function render(){nav();const f={overview:vOverview,upload:vUpload,review:vReview,txns:vTxns,pl:vPL,cards:vCards,sales:vSales,close:vClose,setup:vSetup}[UI.tab]||vOverview;$('#main').innerHTML=f();after()}
+function after(){document.querySelectorAll('[data-after]').forEach(el=>{const fn=window[el.dataset.after];fn&&fn(el)})}
+
+function periodBar(){const ys=years();return'<div class="row" style="margin:0 0 14px">'+
+ '<select data-act="year">'+ys.map(y=>'<option'+(y===UI.year?' selected':'')+'>'+y+'</option>').join('')+'</select>'+
+ '<div class="seg">'+[['ytd','Year to date'],['month','One month'],['year','Full year']].map(([k,l])=>'<button data-act="period" data-v="'+k+'" class="'+(UI.period===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+
+ (UI.period==='month'?'<select data-act="month">'+MONTHS_L.map((m,i)=>'<option value="'+(i+1)+'"'+((UI.month||latestMonth(UI.year))===i+1?' selected':'')+'>'+m+'</option>').join('')+'</select>':'')+
+ '<span class="mut small">'+esc(periodRange().label)+'</span></div>'}
+
+function emptyState(){return'<div class="empty"><h2>Let\'s set up the books</h2><p>Three steps. After that, each month is just step 2.</p><div class="steps">'+
+ '<div class="step"><div class="num">1</div><h3>Bring in Mike\'s ledger</h3><p class="small mut">Drop in his TLog Excel file. Books copies every category he uses, learns which vendor goes where, and loads the year so far.</p></div>'+
+ '<div class="step"><div class="num">2</div><h3>Upload the month\'s statements</h3><p class="small mut">Wells Fargo, Amex, Capital One: CSV, Excel or PDF. Every line gets sorted automatically.</p></div>'+
+ '<div class="step"><div class="num">3</div><h3>Check the few it wasn\'t sure about</h3><p class="small mut">Fix a category once and it remembers that vendor forever. Then the P&amp;L and overviews are ready.</p></div></div>'+
+ '<button class="pri" data-go="upload">Start: upload Mike\'s ledger</button></div>'}
+
+/* ---------------- Overview ---------------- */
+function vOverview(){
+ if(!S.txns.length)return emptyState();
+ const r=periodRange(),list=S.txns.filter(t=>inRange(t,r)),p=plOf(list);
+ // comparison: previous period of the same length
+ let cmp=null,cmpLabel='';
+ if(UI.period==='month'){const m=UI.month||latestMonth(UI.year);const py=m===1?UI.year-1:UI.year,pm=m===1?12:m-1;const mm=py+'-'+String(pm).padStart(2,'0');cmp=plOf(S.txns.filter(t=>t.date.slice(0,7)===mm));cmpLabel='vs '+MONTHS[pm-1]}
+ else{const from=(UI.year-1)+r.from.slice(4),to=(UI.year-1)+r.to.slice(4);const l2=S.txns.filter(t=>t.date>=from&&t.date<=to);if(l2.length){cmp=plOf(l2);cmpLabel='vs same time '+(UI.year-1)}}
+ const dlt=(a,b,good)=>{if(!cmp||!b)return'';const d=a-b,pc=Math.round(d/Math.abs(b)*100);const up=d>=0;const cls=(up===good)?'up':'down';return'<span class="'+cls+'">'+(up?'▲':'▼')+' '+Math.abs(pc)+'%</span> '+cmpLabel};
+ const bal=runningBalance(r.to);
+ const rev=reviewList().length;
+ let h='<h2>Overview</h2>'+periodBar();
+ if(rev)h+='<div class="note">&#9888;&#65039; '+rev+' line'+(rev>1?'s':'')+' still need a category ('+money(reviewList().reduce((a,t)=>a+t.amount,0),0)+'). The numbers below leave them out until they\'re sorted. <button class="sm" data-go="review">Review now</button></div>';
+ h+='<div class="grid g4" style="margin-bottom:14px">'+
+  kpi('Money in (sales)',money(p.inc,0),dlt(p.inc,cmp&&cmp.inc,true))+
+  kpi('Money out (costs)',money(p.exp,0),dlt(p.exp,cmp&&cmp.exp,false))+
+  kpi('Profit',money(p.net,0),'<b>'+pct(p.net,p.inc)+'</b> margin'+(cmp?' · '+dlt(p.net,cmp.net,true):''))+
+  kpi('Running balance',bal==null?'—':money(bal,0),bal==null?'Set the opening balance in Setup':'Bank account on '+fmtD(r.to>todayStr()?todayStr():r.to))+'</div>';
+ h+='<div class="grid g4" style="margin-bottom:14px">'+
+  kpi('Job costs',money(p.cos,0),pct(p.cos,p.inc)+' of sales · materials, subs, crew')+
+  kpi('Running the business',money(p.ga,0),pct(p.ga,p.inc)+' of sales · overhead')+
+  kpi('Gross profit on jobs',money(p.op,0),pct(p.op,p.inc)+' kept after job costs')+
+  kpi('Below the line',money(Object.values(p.bal).reduce((a,b)=>a+b.out-b.in,0),0),'Loans, owner money, investments (not in profit)')+'</div>';
+ h+='<div class="grid g2"><div class="card"><h3>Money in vs money out, by month ('+UI.year+')</h3><div class="legend"><span><i style="background:var(--inc)"></i>Money in</span><span><i style="background:var(--exp)"></i>Money out</span></div><div data-after="chartMonthly"></div><details class="small"><summary class="mut" style="cursor:pointer">Show as a table</summary>'+monthlyTable()+'</details></div>'+
+  '<div class="card"><h3>Where the money went</h3><p class="small mut" style="margin:-4px 0 8px">'+esc(r.label)+', by category</p>'+hbars(Object.entries(p.byCat).filter(([k])=>!(kindOf(catPsj(k))==='inc')).sort((a,b)=>b[1]-a[1]).slice(0,12))+'</div></div>';
+ // top vendors + below-the-line
+ const ven={};for(const t of list){if(t.dir!=='out'||kindOf(t.psj)!=='exp')continue;ven[t.payee]=(ven[t.payee]||0)+t.amount}
+ const cust={};for(const t of list){if(kindOf(t.psj)!=='inc')continue;cust[t.payee]=(cust[t.payee]||0)+signed(t)}
+ h+='<div class="grid g2"><div class="card"><h3>Top 10 vendors</h3>'+hbars(Object.entries(ven).sort((a,b)=>b[1]-a[1]).slice(0,10))+'</div>'+
+  '<div class="card"><h3>Top 10 customers (money in)</h3>'+hbars(Object.entries(cust).sort((a,b)=>b[1]-a[1]).slice(0,10),'var(--inc)')+'</div></div>';
+ const bl=Object.entries(p.bal).sort((a,b)=>psjNum(a[0])-psjNum(b[0]));
+ if(bl.length)h+='<div class="card"><h3>Below the line: money that moved but isn\'t profit or loss</h3><table><tr><th>Group</th><th class="n">In</th><th class="n">Out</th><th class="n">Net</th></tr>'+bl.map(([g,b])=>'<tr><td>'+esc(g)+'<div class="small mut">'+esc(Object.keys(b.cats).join(', '))+'</div></td><td class="n">'+money(b.in,0)+'</td><td class="n">'+money(b.out,0)+'</td><td class="n">'+money(b.in-b.out,0)+'</td></tr>').join('')+'</table></div>';
+ h+=insights(p,list,r);
+ return h}
+function kpi(l,v,d){return'<div class="kpi"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="d">'+(d||'')+'</div></div>'}
+function catPsj(cat){const c=S.cats.find(x=>x.cat===cat);return c?c.psj:''}
+function todayStr(){return ymd(new Date())}
+function fmtD(s){if(!s)return'';const[y,m,d]=s.split('-');return MONTHS[+m-1]+' '+(+d)+', '+y}
+function hbars(rows,color){if(!rows.length)return'<p class="mut small">Nothing yet.</p>';const mx=Math.max(...rows.map(r=>Math.abs(r[1])))||1;return rows.map(([n,v])=>'<div class="hbar" data-tip="'+esc(n)+': '+money(v)+'"><span class="nm">'+esc(n)+'</span><span><span class="bar" style="display:block;width:'+Math.max(.5,Math.abs(v)/mx*100)+'%;'+(color?'background:'+color:'')+'"></span></span><span class="n" style="text-align:right">'+short(v)+'</span></div>').join('')}
+function monthlyTable(){const a=monthly(UI.year);return'<table style="margin-top:6px"><tr><th>Month</th><th class="n">In</th><th class="n">Out</th><th class="n">Profit</th><th class="n">Margin</th></tr>'+a.map((p,i)=>p.inc||p.exp?'<tr><td>'+MONTHS_L[i]+'</td><td class="n">'+money(p.inc,0)+'</td><td class="n">'+money(p.exp,0)+'</td><td class="n">'+money(p.net,0)+'</td><td class="n">'+pct(p.net,p.inc)+'</td></tr>':'').join('')+'</table>'}
+function insights(p,list,r){
+ const out=[];
+ if(p.inc&&p.cos/p.inc>.8)out.push('Job costs are <b>'+pct(p.cos,p.inc)+'</b> of sales. Every $1 of sales leaves about '+money(1-p.cos/p.inc)+' to run the business. Price or job cost is the lever here.');
+ const fin=Object.entries(p.byCat).filter(([c])=>/\bINT\b|interest|loan|\bfees?\b|financial/i.test(c)).reduce((a,[,v])=>a+v,0);
+ if(fin>0&&p.inc)out.push('Interest and finance fees cost <b>'+money(fin,0)+'</b> ('+pct(fin,p.inc)+' of sales) in this period.');
+ const fuel=list.filter(t=>t.sub==='Fuel'&&t.dir==='out').reduce((a,t)=>a+t.amount,0);if(fuel)out.push('Fuel: <b>'+money(fuel,0)+'</b> in this period. See Cards &amp; people for which card.');
+ const unsorted=p.unsorted;if(unsorted)out.push('<b>'+money(unsorted,0)+'</b> across '+p.unsortedN+' lines is not sorted yet, so totals may move.');
+ if(!out.length)return'';return'<div class="card"><h3>What stands out</h3><ul style="margin:0;padding-left:18px">'+out.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'}
+
+/* SVG: grouped monthly bars, one axis, thin bars, rounded tops, 2px gap */
+window.chartMonthly=function(el){
+ const a=monthly(UI.year),W=Math.max(520,el.clientWidth||600),H=240,pl=54,pr=8,pt=10,pb=26;
+ const mx=Math.max(1,...a.map(p=>Math.max(p.inc,p.exp)));const step=niceStep(mx/4),top=Math.ceil(mx/step)*step;
+ const cw=(W-pl-pr)/12,bw=Math.min(18,(cw-10)/2);const y=v=>pt+(H-pt-pb)*(1-v/top);
+ let s='<svg width="100%" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Money in and out by month">';
+ for(let v=0;v<=top+1e-6;v+=step){s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#eee6d6"/><text x="'+(pl-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11" fill="#646b61">'+short(v)+'</text>'}
+ a.forEach((p,i)=>{const cx=pl+cw*i+cw/2;
+  s+=bar(cx-bw-1,p.inc,'#3F7D3A',MONTHS_L[i]+' · money in '+money(p.inc,0));
+  s+=bar(cx+1,p.exp,'#D08A2E',MONTHS_L[i]+' · money out '+money(p.exp,0)+' · profit '+money(p.net,0));
+  s+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle" font-size="11" fill="#646b61">'+MONTHS[i]+'</text>';
+  s+='<rect x="'+(cx-cw/2)+'" y="'+pt+'" width="'+cw+'" height="'+(H-pt-pb)+'" fill="transparent" data-tip="<b>'+MONTHS_L[i]+'</b><br>In '+money(p.inc,0)+'<br>Out '+money(p.exp,0)+'<br>Profit '+money(p.net,0)+'"/>'});
+ s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(0)+'" y2="'+y(0)+'" stroke="#b9b09a"/></svg>';el.innerHTML=s;
+ function bar(x,v,c){if(v<=0)return'';const h=y(0)-y(v),r=Math.min(4,h,bw/2);return'<path d="M'+x+','+y(0)+'V'+(y(v)+r)+'Q'+x+','+y(v)+' '+(x+r)+','+y(v)+'H'+(x+bw-r)+'Q'+(x+bw)+','+y(v)+' '+(x+bw)+','+(y(v)+r)+'V'+y(0)+'Z" fill="'+c+'"/>'}}
+function niceStep(v){const p=Math.pow(10,Math.floor(Math.log10(v||1)));const n=v/p;return(n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p}
+
+/* ---------------- Upload ---------------- */
+function vUpload(){
+ const hasLedger=S.imports.some(i=>i.kind==='ledger');
+ let h='<h2>Upload</h2><p class="lead">Drop files here: bank and card statements (CSV, Excel or PDF), Mike\'s TLog ledger, or a Books backup. Files are read on this computer and never sent anywhere.</p>';
+ if(!hasLedger)h+='<div class="note"><b>First time?</b> Start with Mike\'s ledger (the TLog Excel file). It teaches Books his categories and which vendor goes where, so statements sort themselves from then on.</div>';
+ h+='<div class="drop" id="drop"><b>Drop statements or the ledger here</b><br><span class="mut">or click to choose files · CSV · XLSX · PDF · Books backup (.json)</span></div>';
+ h+='<div class="grid g2" style="margin-top:14px"><div class="card"><h3>Best file to download from each bank</h3><ul class="small" style="margin:0;padding-left:18px">'+
+  '<li><b>Wells Fargo:</b> Account activity → Download account activity → <b>Comma delimited (CSV)</b>, pick the month.</li>'+
+  '<li><b>Amex:</b> Statements &amp; activity → pick the statement → Download → <b>CSV</b> (tick "include all additional transaction details" if offered).</li>'+
+  '<li><b>Capital One:</b> View statements / transactions → Download transactions → <b>CSV</b>.</li>'+
+  '<li>PDF statements work too, but CSV is exact. With a PDF, glance at the money in/out column in the preview.</li></ul></div>'+
+  '<div class="card"><h3>Uploaded so far</h3>'+(S.imports.length?'<table><tr><th>File</th><th>Type</th><th>Account</th><th class="n">Lines</th><th>Added</th><th></th></tr>'+S.imports.slice().reverse().map(i=>'<tr><td class="small">'+esc(i.name)+'</td><td><span class="chip">'+esc(i.kind)+'</span></td><td class="small">'+esc(i.acct||'')+'</td><td class="n">'+i.count+'</td><td class="small mut">'+esc((i.at||'').slice(0,10))+'</td><td><button class="sm danger" data-act="undoimport" data-id="'+i.id+'" title="Remove every line this file added">Undo</button></td></tr>').join('')+'</table>':'<p class="mut small">Nothing yet.</p>')+'</div></div>';
+ return h}
+window.addEventListener('dragover',e=>{e.preventDefault();const d=$('#drop');d&&d.classList.add('over')});
+window.addEventListener('dragleave',e=>{const d=$('#drop');d&&d.classList.remove('over')});
+window.addEventListener('drop',e=>{e.preventDefault();const d=$('#drop');d&&d.classList.remove('over');if(e.dataTransfer.files.length)handleFiles([...e.dataTransfer.files])});
+$('#filein').addEventListener('change',e=>{handleFiles([...e.target.files]);e.target.value=''});
+
+async function handleFiles(files){
+ for(const f of files){
+  try{
+   const ext=f.name.split('.').pop().toLowerCase();
+   if(ext==='json'){await restoreBackup(f);continue}
+   let rows=null,text=null;
+   if(ext==='xlsx'||ext==='xls'){await loadScript(XLSXJS);const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
+     if(isLedger(wb)){await importLedger(wb,f.name);continue}
+     const ws=wb.Sheets[wb.SheetNames[0]];rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''})}
+   else if(ext==='pdf'){text=await pdfLines(f)}
+   else{rows=parseCSV(await f.text())}
+   const parsed=rows?parseRows(rows):parsePdf(text);
+   if(!parsed.lines.length){alert(f.name+': I couldn\'t find any transactions in this file. A CSV download from the bank works best.');continue}
+   await previewImport(f.name,parsed,ext);
+  }catch(err){console.error(err);alert(f.name+': '+err.message)}}}
+
+/* ----- Mike's ledger ----- */
+function sheetRows(wb,name){return XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:null})}
+function findHeader(rows,needles){for(let i=0;i<Math.min(rows.length,15);i++){const r=(rows[i]||[]).map(x=>String(x||'').toLowerCase());if(needles.every(n=>r.some(c=>c.includes(n))))return i}return-1}
+function isLedger(wb){return wb.SheetNames.some(n=>{const r=sheetRows(wb,n);return findHeader(r,['payee','category','subcategory'])>=0})}
+async function importLedger(wb,fname){
+ const sh=wb.SheetNames.find(n=>findHeader(sheetRows(wb,n),['payee','category','subcategory'])>=0);
+ const rows=sheetRows(wb,sh),hi=findHeader(rows,['payee','category','subcategory']),hd=rows[hi].map(x=>String(x||'').trim().toLowerCase());
+ const col=(...names)=>{for(const n of names){const i=hd.findIndex(h=>h===n);if(i>=0)return i}for(const n of names){const i=hd.findIndex(h=>h.includes(n));if(i>=0)return i}return-1};
+ const C={date:col('date'),payee:col('payee|beneficiary','payee'),cat:col('category'),sub:col('subcategory'),pmt:col('pmt form','pmt'),inv:col('invoice#','invoice'),inc:col('income'),exp:col('expense'),ntcr:col('non taxable cr'),ntdb:col('non taxable db'),ref:col('inv/ref'),gref:col('gg_ref','ref'),psj:col('psj category','psj')};
+ const yearGuess=(fname.match(/(\d{2})_\d{4}/)||[])[1];
+ const list=[];let opening=null,skipped=0;
+ for(let i=hi+1;i<rows.length;i++){const r=rows[i];if(!r)continue;
+  const date=parseDate(r[C.date]);const payee=String(r[C.payee]??'').trim();
+  if(!date||!payee||payee==='null'){if(payee||r[C.inc]||r[C.exp])skipped++;continue}
+  const psj=String(r[C.psj]??'').trim(),cat=String(r[C.cat]??'').trim(),sub=String(r[C.sub]??'').trim()||cat;
+  const inc=parseAmt(r[C.inc]),exp=parseAmt(r[C.exp]),ncr=C.ntcr>=0?parseAmt(r[C.ntcr]):null,ndb=C.ntdb>=0?parseAmt(r[C.ntdb]):null;
+  if(kindOf(psj)==='open'||/opening balance/i.test(payee)){opening={date,amount:ncr||inc||0};continue}
+  let amount=null,dir=null;
+  if(inc){amount=inc;dir='in'}else if(exp){amount=exp;dir='out'}else if(ncr){amount=ncr;dir='in'}else if(ndb){amount=ndb;dir='out'}
+  if(amount==null||amount===0){skipped++;continue}
+  if(amount<0){amount=-amount;dir=dir==='in'?'out':'in'}
+  const pmt=String(r[C.pmt]??'').trim();const ref=String(r[C.ref]??'').trim();
+  const acct=acctFromLedger(pmt,ref);
+  const good=psj&&psj!=='null'&&kindOf(psj)!=='none';
+  list.push({id:uid(),date,payee,desc:payee,amount:r2(amount),dir,acct,pmt:pmt==='null'?'':pmt,ref:ref==='XXXX'?'':ref,inv:String(r[C.inv]??'').trim(),gref:String(r[C.gref]??'').trim(),psj:good?psj:'',cat:good?cat:'',sub:good?sub:'',conf:good?'ledger':'none',status:good?'ok':'review',src:null})}
+ // sales history tab
+ let sales=[];for(const n of wb.SheetNames){const r=sheetRows(wb,n);const h2=findHeader(r,['year','month','sales']);if(h2<0)continue;const hh=r[h2].map(x=>String(x||'').toLowerCase().trim());const yi=hh.indexOf('year'),mi=hh.indexOf('month'),si=hh.indexOf('sales');if(yi<0||mi<0||si<0)continue;
+  for(let i=h2+1;i<r.length;i++){const x=r[i];if(!x)continue;const y=+x[yi],m=MONTHS_L.findIndex(M=>M.toLowerCase()===String(x[mi]||'').toLowerCase().trim())+1,a=parseAmt(x[si]);if(y>2000&&m>0&&a!=null)sales.push({y,m,amt:a})}break}
+ const yrs=[...new Set(list.map(t=>t.date.slice(0,4)))];
+ const existing=S.txns.filter(t=>yrs.includes(t.date.slice(0,4))).length;
+ const cats=new Set(list.filter(t=>t.psj).map(catKey));
+ openModal('<h2>Mike\'s ledger: '+esc(fname)+'</h2>'+
+  '<div class="good">Found <b>'+list.length+'</b> transactions ('+yrs.join(', ')+'), <b>'+cats.size+'</b> categories'+(opening?', an opening balance of <b>'+money(opening.amount)+'</b> on '+fmtD(opening.date):'')+(sales.length?', and <b>'+sales.length+'</b> months of sales history':'')+'.'+(skipped?' Skipped '+skipped+' blank or unreadable rows.':'')+'</div>'+
+  (existing?'<div class="note">There are already '+existing+' lines for '+yrs.join(', ')+'. <label><input type="checkbox" id="lgReplace" checked> Replace them with this ledger</label> (uncheck to only learn the categories and vendors).</div>':'')+
+  '<p>Books will learn which category each vendor goes in. From then on, statement lines from those vendors sort themselves.</p>'+
+  '<div class="row"><button class="pri" id="lgGo">Import ledger</button><button data-act="closemodal">Cancel</button></div>');
+ $('#lgGo').onclick=()=>{
+  const replace=existing?$('#lgReplace').checked:true;
+  const imp={id:uid(),name:fname,kind:'ledger',acct:'',count:replace?list.length:0,at:new Date().toISOString()};
+  for(const t of list){ensureCat(t.psj,t.cat,t.sub);learn(t.payee,t.desc,t.psj,t.cat,t.sub,1)}
+  if(replace){S.txns=S.txns.filter(t=>!yrs.includes(t.date.slice(0,4)));list.forEach(t=>t.src=imp.id);S.txns.push(...list)}
+  if(opening&&replace)S.opening=opening;
+  if(sales.length){const k=s=>s.y+'-'+s.m;const m=new Map(S.sales.map(s=>[k(s),s]));sales.forEach(s=>m.set(k(s),s));S.sales=[...m.values()]}
+  for(const a of new Set(list.map(t=>t.acct)))addAccount(a,/wells|bank/i.test(a)?'bank':'card');
+  const pre=(list.find(t=>t.gref)||{}).gref;if(pre&&/^([A-Z]+)\d{2}-/.test(pre))S.prefix=pre.match(/^([A-Z]+)/)[1];
+  S.imports.push(imp);sortTx();save();closeModal();UI.year=+yrs.sort().pop();toast('Ledger imported: '+list.length+' lines, '+Object.keys(S.rules).length+' vendors learned');go('overview')}}
+function acctFromLedger(pmt,ref){if(/^amex/i.test(ref))return'Amex';if(/^cap1/i.test(ref))return'Capital One';if(!pmt||/^(check|direct transfer|refund|cc payment|null)$/i.test(pmt))return'Wells Fargo';if(/gas|^mike-#|^mike #/i.test(pmt))return'Capital One';if(/9100|9103|amex/i.test(pmt))return'Amex';return pmt}
+function addAccount(name,type){if(!name)return;if(!S.accounts.some(a=>a.name===name))S.accounts.push({name,type:type||'card'})}
+function sortTx(){S.txns.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)}
+
+/* ----- statements: CSV / Excel ----- */
+function parseCSV(text){const out=[];let row=[],f='',q=false;for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);out.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);out.push(row)}return out.filter(r=>r.some(x=>String(x).trim()))}
+function parseRows(rows){
+ // find header row (has a date-ish and amount-ish word) or none (Wells Fargo CSV)
+ let hi=-1;for(let i=0;i<Math.min(rows.length,12);i++){const r=rows[i].map(x=>String(x).toLowerCase());if(r.some(c=>/date/.test(c))&&r.some(c=>/amount|debit|credit|withdraw|deposit/.test(c))){hi=i;break}}
+ const H=hi>=0?rows[hi].map(x=>String(x).toLowerCase().trim()):null;const body=rows.slice(hi+1);
+ const idx=re=>H?H.findIndex(h=>re.test(h)):-1;
+ let C={};
+ if(H){C.date=idx(/^(transaction )?date$|trans.*date|^date/);if(C.date<0)C.date=idx(/date/);C.desc=idx(/description|payee|merchant|name|memo|details/);C.amt=idx(/^amount|amount$/);C.debit=idx(/debit|withdraw|charge/);C.credit=idx(/credit|deposit|payment/);C.card=idx(/card ?no|card number|account ?#|account number|last ?4/);C.member=idx(/card ?member|cardholder/);C.cat=idx(/^category$/);C.check=idx(/check ?(no|number|#)/);if(C.credit===C.amt)C.credit=-1;if(C.debit===C.amt)C.debit=-1}
+ else{ // guess by content
+  const n=Math.max(...body.slice(0,20).map(r=>r.length));const score=i=>body.slice(0,30).reduce((a,r)=>a+(parseDate(r[i])?1:0),0);
+  let best=-1,bs=0;for(let i=0;i<n;i++){const s=score(i);if(s>bs){bs=s;best=i}}C.date=best;
+  let ai=-1,as=0;for(let i=0;i<n;i++){if(i===C.date)continue;const s=body.slice(0,30).reduce((a,r)=>a+(/^-?\(?\$?[\d,]+\.\d{2}\)?$/.test(String(r[i]).trim())?1:0),0);if(s>as){as=s;ai=i}}C.amt=ai;
+  let di=-1,dl=0;for(let i=0;i<n;i++){if(i===C.date||i===C.amt)continue;const l=body.slice(0,30).reduce((a,r)=>a+String(r[i]||'').length,0);if(l>dl){dl=l;di=i}}C.desc=di}
+ const lines=[];
+ for(const r of body){const date=parseDate(r[C.date]);if(!date)continue;let desc=String(C.desc>=0?r[C.desc]:'').trim();
+  let amt=null;
+  if(C.debit>=0||C.credit>=0){const d=C.debit>=0?parseAmt(r[C.debit]):null,c=C.credit>=0?parseAmt(r[C.credit]):null;if(d)amt=-Math.abs(d);else if(c)amt=Math.abs(c)}
+  if(amt==null&&C.amt>=0)amt=parseAmt(r[C.amt]);
+  if(amt==null||amt===0)continue;
+  const card=C.card>=0?String(r[C.card]||'').replace(/\D/g,'').slice(-5):'';const member=C.member>=0?String(r[C.member]||'').trim():'';
+  const chk=C.check>=0?String(r[C.check]||'').trim():'';
+  lines.push({date,desc,amt,card,member,check:chk})}
+ return{lines,signKnown:C.debit>=0||C.credit>=0,headers:H}}
+
+/* ----- statements: PDF ----- */
+async function pdfLines(f){await loadScript(PDFJS);pdfjsLib.GlobalWorkerOptions.workerSrc=PDFWORKER;const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;const out=[];
+ for(let p=1;p<=pdf.numPages;p++){const pg=await pdf.getPage(p);const tc=await pg.getTextContent();const rowsY=new Map();
+  for(const it of tc.items){if(!it.str.trim())continue;const y=Math.round(it.transform[5]/3)*3;if(!rowsY.has(y))rowsY.set(y,[]);rowsY.get(y).push({x:it.transform[4],s:it.str})}
+  [...rowsY.entries()].sort((a,b)=>b[0]-a[0]).forEach(([y,its])=>{its.sort((a,b)=>a.x-b.x);out.push({text:its.map(i=>i.s).join(' ').replace(/\s+/g,' ').trim(),items:its})})}
+ return out}
+function parsePdf(lines){
+ const all=lines.map(l=>l.text).join('\n');let year=null;const ym=all.match(/(?:statement|period|closing date|through|ending)[^\n]{0,60}?(20\d\d)/i)||all.match(/\b(20\d\d)\b/);if(ym)year=+ym[1];
+ // find the x-position of "Deposits"/"Withdrawals" headers (Wells Fargo style) to tell money in from money out
+ let xDep=null,xWd=null;for(const l of lines){for(const it of l.items){const s=it.s.toLowerCase();if(xDep==null&&/deposits|credits|additions/.test(s))xDep=it.x;if(xWd==null&&/withdrawals|debits|subtractions/.test(s))xWd=it.x}}
+ const out=[];const isCard=/american express|capital one|card ?member|credit limit|minimum payment/i.test(all);
+ for(const l of lines){const m=l.text.match(/^(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)\*?\s+(.*?)\s+(-?\(?\$?[\d,]+\.\d{2}\)?)(?:\s+(-?\$?[\d,]+\.\d{2}))?$/);if(!m)continue;
+  const date=parseDate(m[1],year);if(!date)continue;let desc=m[2].replace(/^\d{1,2}\/\d{1,2}\s+/,'').trim();if(/beginning balance|ending balance|^total|daily balance/i.test(desc))continue;
+  let amt=parseAmt(m[3]);if(amt==null)continue;let known=/-|\(/.test(m[3]);
+  if(!known&&xDep!=null&&xWd!=null){const amtItem=l.items.filter(i=>/[\d,]+\.\d{2}/.test(i.s));const ai=m[4]?amtItem[amtItem.length-2]:amtItem[amtItem.length-1];if(ai){amt=Math.abs(xDep<xWd?(ai.x<(xDep+xWd)/2?amt:-amt):(ai.x<(xDep+xWd)/2?-amt:amt));known=true}}
+  if(!known){const u=desc.toUpperCase();const isIn=/DEPOSIT|ZELLE FROM|TRANSFER FROM|REFUND|RETURN|CREDIT|PAYMENT.{0,6}THANK|AUTOPAY PAYMENT/.test(u);amt=isCard?(isIn?Math.abs(amt):-Math.abs(amt)):(isIn?Math.abs(amt):-Math.abs(amt))}
+  out.push({date,desc,amt,card:'',member:'',check:(desc.match(/^CHECK\s*#?\s*(\d+)/i)||[])[1]||'',pdfGuess:!known})}
+ return{lines:out,signKnown:true,pdf:true,isCard}}
+
+/* ----- preview + commit a statement ----- */
+function guessAccount(name,parsed){const u=(name+' '+parsed.lines.slice(0,5).map(l=>l.desc).join(' ')).toUpperCase();
+ if(/AMEX|AMERICAN EXPRESS|ACTIVITY\b/.test(name.toUpperCase())||parsed.lines.some(l=>l.member))return'Amex';
+ if(/CAPITAL|CAP ?ONE|TRANSACTION_DOWNLOAD/i.test(name)||(parsed.headers||[]).some(h=>/card no/.test(h)))return'Capital One';
+ if(/WELLS|WF|CHECKING|STATEMENT/i.test(name)||!parsed.headers)return'Wells Fargo';
+ return S.accounts[0]?S.accounts[0].name:'Wells Fargo'}
+function pmtFor(acct,line,type){
+ if(type==='bank'){if(line.check||/^CHECK\b|CHECK #|CHECK\s+\d/i.test(line.desc))return'Check';return'Direct Transfer'}
+ const digits=(line.card||'').replace(/\D/g,'');if(digits){const forms=[...new Set(S.txns.map(t=>t.pmt).filter(Boolean))];const f=forms.find(p=>{const d=p.replace(/\D/g,'');return d&&(digits.endsWith(d.slice(-4))||d.endsWith(digits.slice(-4)))});if(f)return f;return acct+' '+digits.slice(-4)}
+ if(line.member)return acct+' · '+titleCase(line.member.split(' ')[0]);return acct}
+async function previewImport(fname,parsed,ext){
+ let acct=guessAccount(fname,parsed);
+ // card CSVs with one amount column: charges are usually positive. Flip so money out is negative.
+ let flip=false;if(!parsed.signKnown||(!parsed.pdf&&acct!=='Wells Fargo'&&!parsed.headers?.some(h=>/debit|credit/.test(h)))){const pos=parsed.lines.filter(l=>l.amt>0).length;if(acct!=='Wells Fargo'&&pos>parsed.lines.length/2)flip=true}
+ UI.pending={fname,parsed,acct,flip,ext,rows:[]};buildPending();showPending()}
+function buildPending(){const P=UI.pending;const type=(S.accounts.find(a=>a.name===P.acct)||{}).type||(/wells|bank|checking/i.test(P.acct)?'bank':'card');
+ P.type=type;P.rows=P.parsed.lines.map(l=>{const amt=P.flip?-l.amt:l.amt;const dir=amt<0?'out':'in';const c=categorize(l.desc,dir);const pmt=pmtFor(P.acct,l,type);
+  let ref=l.check?('#'+l.check):'';if(!ref){const m=l.desc.match(/CHECK\s*#?\s*(\d{3,})/i);if(m)ref='#'+m[1]}
+  const t={id:uid(),date:l.date,desc:l.desc,payee:c.payee,amount:r2(Math.abs(amt)),dir,acct:P.acct,pmt,ref,inv:'',psj:c.psj,cat:c.cat,sub:c.sub,conf:c.conf,status:(c.conf==='rule'||c.conf==='keyword')&&!l.pdfGuess?'ok':'review'};
+  if(type==='bank'&&pmt==='Check'&&!c.psj){t.payee=ref?'Check '+ref:'Check'}
+  t.dup=findDup(t);t.keep=!t.dup;return t})}
+function findDup(t){const d0=new Date(t.date).getTime();for(const x of S.txns){if(x.amount!==t.amount||x.dir!==t.dir)continue;if(Math.abs(new Date(x.date).getTime()-d0)>3*864e5)continue;if(x.acct===t.acct||!x.acct)return x;}return null}
+function showPending(){const P=UI.pending;const n=P.rows.length,keep=P.rows.filter(r=>r.keep),rev=keep.filter(r=>r.status==='review').length,dups=P.rows.filter(r=>r.dup).length;
+ const inn=keep.filter(r=>r.dir==='in').reduce((a,r)=>a+r.amount,0),out=keep.filter(r=>r.dir==='out').reduce((a,r)=>a+r.amount,0);
+ const months=[...new Set(P.rows.map(r=>r.date.slice(0,7)))].sort();
+ let h='<h2>'+esc(P.fname)+'</h2><p class="lead">'+n+' lines · '+months.map(m=>MONTHS[+m.slice(5)-1]+' '+m.slice(0,4)).join(', ')+'</p>'+
+  '<div class="row" style="margin-bottom:10px"><label>Account: <select id="pAcct">'+[...new Set([P.acct,...S.accounts.map(a=>a.name),'Wells Fargo','Amex','Capital One'])].map(a=>'<option'+(a===P.acct?' selected':'')+'>'+esc(a)+'</option>').join('')+'<option value="__new">+ New account…</option></select></label>'+
+  '<button id="pFlip" title="Use this if money in and money out came out backwards">&#8645; Swap in/out</button>'+
+  '<span class="chip ok">'+(keep.length-rev)+' sorted</span>'+(rev?'<span class="chip rev">'+rev+' to check</span>':'')+(dups?'<span class="chip bad">'+dups+' already in Books (left out)</span>':'')+
+  '<span class="mut small">In '+money(inn)+' · Out '+money(out)+'</span></div>'+
+  (P.parsed.pdf?'<div class="note">This came from a PDF. Check the In/Out column. Lines I wasn\'t sure about are marked to check.</div>':'')+
+  '<div class="tblwrap" style="max-height:55vh"><table><tr><th></th><th>Date</th><th>Bank says</th><th>Payee</th><th>Category</th><th>Paid with</th><th class="n">In/Out</th><th class="n">Amount</th></tr>'+
+  P.rows.map((r,i)=>'<tr class="'+(r.dup?'dup ':'')+(r.status==='review'&&r.keep?'rev':'')+'"><td><input type="checkbox" data-pk="'+i+'" '+(r.keep?'checked':'')+'></td><td class="small">'+r.date.slice(5)+'</td><td class="small mut" style="max-width:260px">'+esc(r.desc)+(r.dup?'<div class="chip bad">matches '+esc(r.dup.payee)+' on '+r.dup.date.slice(5)+'</div>':'')+'</td><td><input class="pay" data-pp="'+i+'" value="'+esc(r.payee)+'"></td><td><select class="catsel" data-pc="'+i+'">'+catOptions(catKey(r))+'</select>'+confChip(r)+'</td><td class="small">'+esc(r.pmt)+(r.ref?' '+esc(r.ref):'')+'</td><td class="n"><button class="sm" data-pd="'+i+'">'+(r.dir==='in'?'<span class="up">In</span>':'<span class="down">Out</span>')+'</button></td><td class="n">'+money(r.amount)+'</td></tr>').join('')+'</table></div>'+
+  '<div class="row" style="margin-top:12px"><button class="pri" id="pGo">Add '+keep.length+' lines to the books</button><button data-act="closemodal">Cancel</button><label class="small"><input type="checkbox" id="pRem" '+(UI.remember?'checked':'')+'> Remember categories I change here for next time</label></div>';
+ openModal(h);
+ $('#pAcct').onchange=e=>{let v=e.target.value;if(v==='__new'){v=prompt('Name the account (for example "Amex Business" or "WF Savings")');if(!v){showPending();return}addAccount(v,confirm('Is this a bank account (checking/savings)? OK = bank, Cancel = credit card')?'bank':'card')}P.acct=v;buildPending();showPending()};
+ $('#pFlip').onclick=()=>{P.flip=!P.flip;buildPending();showPending()};
+ $('#mbox').onchange=e=>{const t=e.target;if(t.dataset.pk!=null){P.rows[+t.dataset.pk].keep=t.checked;showPending()}else if(t.dataset.pc!=null){const r=P.rows[+t.dataset.pc];const[psj,cat,sub]=(t.value||'||').split('||');Object.assign(r,{psj,cat,sub,conf:'manual',status:psj?'ok':'review',_changed:true});showPending()}else if(t.dataset.pp!=null){P.rows[+t.dataset.pp].payee=t.value;P.rows[+t.dataset.pp]._changed=true}else if(t.id==='pRem')UI.remember=t.checked};
+ $('#mbox').onclick=e=>{const b=e.target.closest('[data-pd]');if(b){const r=P.rows[+b.dataset.pd];r.dir=r.dir==='in'?'out':'in';const c=categorize(r.desc,r.dir);if(r.conf!=='manual')Object.assign(r,{psj:c.psj,cat:c.cat,sub:c.sub,conf:c.conf,status:c.psj?'ok':'review'});showPending()}};
+ $('#pGo').onclick=()=>{const imp={id:uid(),name:P.fname,kind:'statement',acct:P.acct,count:0,at:new Date().toISOString(),months};addAccount(P.acct,P.type);
+  for(const r of P.rows){if(!r.keep)continue;const t={...r};delete t.dup;delete t.keep;delete t._changed;t.src=imp.id;if(r._changed&&UI.remember&&r.psj)learn(r.payee,r.desc,r.psj,r.cat,r.sub,'set');S.txns.push(t);imp.count++}
+  S.imports.push(imp);sortTx();save();closeModal();UI.pending=null;UI.year=+months[months.length-1].slice(0,4);
+  const rv=S.txns.filter(t=>t.src===imp.id&&t.status==='review').length;toast('Added '+imp.count+' lines'+(rv?' · '+rv+' to check':''));go(rv?'review':'overview')}}
+function confChip(t){return{rule:'',ledger:'',manual:'',keyword:' <span class="chip">guess</span>',guess:' <span class="chip rev">best guess</span>',claude:' <span class="chip cl">Claude</span>',none:''}[t.conf]||''}
+
+/* ---------------- Review ---------------- */
+function vReview(){
+ const list=reviewList();
+ let h='<h2>Review</h2><p class="lead">Lines Books wasn\'t sure about. Pick a category and it remembers that vendor next time. Checks need a payee: type who the check was to.</p>';
+ if(!list.length)return h+'<div class="good">&#10003; Everything is sorted.</div>';
+ h+='<div class="row" style="margin-bottom:10px"><button class="gold" data-act="claude">&#10024; Sort these with Claude</button><button data-act="okall">Accept all best guesses</button><label class="small"><input type="checkbox" data-act="remember" '+(UI.remember?'checked':'')+'> Remember for this vendor</label><span class="mut small">'+list.length+' lines · '+money(list.reduce((a,t)=>a+t.amount,0))+'</span></div>';
+ return h+txTable(list,true)}
+
+/* ---------------- Transactions ---------------- */
+function vTxns(){
+ const F=UI.f;let list=S.txns;
+ if(F.month)list=list.filter(t=>t.date.slice(0,7)===F.month);
+ if(F.acct)list=list.filter(t=>t.acct===F.acct||t.pmt===F.acct);
+ if(F.cat)list=list.filter(t=>(F.cat==='__none'?!t.psj:(t.psj===F.cat||t.cat===F.cat)));
+ if(F.status)list=list.filter(t=>F.status==='in'?t.dir==='in':F.status==='out'?t.dir==='out':t.status===F.status);
+ if(F.q){const q=F.q.toLowerCase();list=list.filter(t=>(t.payee+' '+t.desc+' '+t.ref+' '+t.cat+' '+t.sub+' '+t.pmt+' '+t.amount).toLowerCase().includes(q))}
+ const months=[...new Set(S.txns.map(t=>t.date.slice(0,7)))].sort().reverse();
+ const accts=[...new Set(S.txns.map(t=>t.acct).concat(S.txns.map(t=>t.pmt)).filter(Boolean))].sort();
+ const groups=[...new Set(S.cats.map(c=>c.psj))].sort((a,b)=>psjNum(a)-psjNum(b));
+ const inn=list.filter(t=>t.dir==='in').reduce((a,t)=>a+t.amount,0),out=list.filter(t=>t.dir==='out').reduce((a,t)=>a+t.amount,0);
+ let h='<h2>Transactions</h2><div class="row" style="margin:6px 0 10px">'+
+  '<input type="search" placeholder="Search payee, amount, check #…" data-f="q" value="'+esc(F.q)+'" style="min-width:220px">'+
+  '<select data-f="month"><option value="">All months</option>'+months.map(m=>'<option value="'+m+'"'+(F.month===m?' selected':'')+'>'+MONTHS[+m.slice(5)-1]+' '+m.slice(0,4)+'</option>').join('')+'</select>'+
+  '<select data-f="acct"><option value="">All accounts &amp; cards</option>'+accts.map(a=>'<option'+(F.acct===a?' selected':'')+'>'+esc(a)+'</option>').join('')+'</select>'+
+  '<select data-f="cat"><option value="">All categories</option><option value="__none"'+(F.cat==='__none'?' selected':'')+'>Not sorted</option>'+groups.map(g=>'<option'+(F.cat===g?' selected':'')+'>'+esc(g)+'</option>').join('')+'</select>'+
+  '<select data-f="status"><option value="">Any</option><option value="review"'+(F.status==='review'?' selected':'')+'>To check</option><option value="in"'+(F.status==='in'?' selected':'')+'>Money in</option><option value="out"'+(F.status==='out'?' selected':'')+'>Money out</option></select>'+
+  '<button data-act="addtx">+ Add a line</button></div>'+
+  '<p class="small mut" style="margin:0 0 8px">'+list.length+' lines · In '+money(inn)+' · Out '+money(out)+' · Net '+money(inn-out)+'</p>';
+ return h+txTable(list.slice().reverse(),false)}
+function txTable(list,review){
+ const shown=list.slice(0,UI.show);
+ let h='';if(UI.sel.size)h+='<div class="row" style="margin:0 0 8px;background:var(--tint);padding:8px;border-radius:10px"><b>'+UI.sel.size+' selected</b><select id="bulkCat">'+catOptions('')+'</select><button class="sm pri" data-act="bulkcat">Set category</button><button class="sm danger" data-act="bulkdel">Delete</button><button class="sm" data-act="selnone">Clear</button></div>';
+ h+='<div class="tblwrap"><table><tr><th><input type="checkbox" data-act="selall"></th><th>Date</th><th>Payee</th><th>Category</th><th>Paid with</th><th>Ref</th><th class="n">In</th><th class="n">Out</th><th></th></tr>'+
+ shown.map(t=>'<tr class="'+(t.status==='review'?'rev':'')+'"><td><input type="checkbox" data-sel="'+t.id+'" '+(UI.sel.has(t.id)?'checked':'')+'></td><td class="small" style="white-space:nowrap">'+t.date+'</td><td><input class="pay" data-tp="'+t.id+'" value="'+esc(t.payee)+'">'+(t.desc&&t.desc!==t.payee?'<div class="small mut" style="padding-left:6px;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(t.desc)+'">'+esc(t.desc)+'</div>':'')+'</td><td><select class="catsel" data-tc="'+t.id+'">'+catOptions(catKey(t))+'</select>'+confChip(t)+(review&&t.status==='review'&&t.psj?' <button class="sm" data-ok="'+t.id+'">&#10003;</button>':'')+'</td><td class="small">'+esc(t.pmt||t.acct)+'</td><td class="small mut">'+esc(t.ref)+'</td><td class="n up">'+(t.dir==='in'?money(t.amount):'')+'</td><td class="n">'+(t.dir==='out'?money(t.amount):'')+'</td><td><button class="sm" data-del="'+t.id+'" title="Delete">&times;</button></td></tr>').join('')+'</table></div>';
+ if(list.length>UI.show)h+='<p style="text-align:center"><button data-act="more">Show more ('+(list.length-UI.show)+' left)</button></p>';
+ return h}
+
+/* ---------------- P&L ---------------- */
+function vPL(){
+ if(!S.txns.length)return emptyState();
+ const r=periodRange(),p=plOf(S.txns.filter(t=>inRange(t,r)));
+ const cmpYear=UI.year-1,cmpL=S.txns.filter(t=>t.date>=cmpYear+r.from.slice(4)&&t.date<=cmpYear+r.to.slice(4)),cp=cmpL.length?plOf(cmpL):null;
+ const col=(v,base)=>'<td class="n">'+money(v,0)+'</td><td class="n mut">'+pct(v,base)+'</td>'+(cp?'':'');
+ const cv=(g,c)=>{if(!cp)return'';const v=c==null?(cp.byGroup[g]||{}).total||0:((cp.byGroup[g]||{}).cats||{})[c]||0;return'<td class="n mut">'+money(v,0)+'</td>'};
+ let h='<h2>Profit &amp; Loss</h2>'+periodBar()+'<div class="row" style="margin:-4px 0 12px"><button data-act="exportxl">&#11015; Download Excel (Mike\'s layout)</button><button data-act="print">Print / PDF</button>'+(p.unsortedN?'<span class="chip rev">'+p.unsortedN+' lines not sorted are left out ('+money(p.unsorted,0)+')</span>':'')+'</div>';
+ h+='<div class="card" id="plcard"><div style="text-align:center;margin-bottom:8px"><b style="font:600 18px Georgia,serif;color:var(--g)">'+esc(S.company||'Reliable Builders Inc.')+'</b><br><span class="mut">Profit &amp; Loss · '+esc(r.label)+'</span></div><table class="pl"><tr><td></td><td class="n mut small">'+UI.year+'</td><td class="n mut small">% of sales</td>'+(cp?'<td class="n mut small">'+cmpYear+'</td>':'')+'</tr>';
+ const incG=Object.keys(p.byGroup).filter(g=>kindOf(g)==='inc');
+ h+='<tr class="h"><td>Income</td><td></td><td></td>'+(cp?'<td></td>':'')+'</tr>';
+ incG.forEach(g=>Object.entries(p.byGroup[g].cats).forEach(([c,v])=>h+='<tr><td class="ind">'+esc(c)+'</td>'+col(v,p.inc)+cv(g,c)+'</tr>'));
+ h+='<tr class="t"><td>Total income</td>'+col(p.inc,p.inc)+(cp?'<td class="n">'+money(cp.inc,0)+'</td>':'')+'</tr>';
+ h+='<tr class="h"><td>Cost of sales (job costs)</td><td></td><td></td>'+(cp?'<td></td>':'')+'</tr>';
+ Object.keys(p.byGroup).filter(isCOS).sort().forEach(g=>{const cats=Object.entries(p.byGroup[g].cats).sort((a,b)=>b[1]-a[1]);cats.forEach(([c,v])=>h+='<tr><td class="ind">'+esc(c)+(g.replace(/^\d+\./,'')===c?'':' <span class="mut small">'+esc(g.replace(/^\d+\./,''))+'</span>')+'</td>'+col(v,p.inc)+cv(g,c)+'</tr>')});
+ h+='<tr class="t"><td>Total cost of sales</td>'+col(p.cos,p.inc)+(cp?'<td class="n">'+money(cp.cos,0)+'</td>':'')+'</tr>';
+ h+='<tr class="t"><td>Operational profit (gross profit on jobs)</td>'+col(p.op,p.inc)+(cp?'<td class="n">'+money(cp.op,0)+'</td>':'')+'</tr>';
+ h+='<tr class="h"><td>General expenses (running the business)</td><td></td><td></td>'+(cp?'<td></td>':'')+'</tr>';
+ Object.keys(p.byGroup).filter(g=>kindOf(g)==='exp'&&!isCOS(g)).forEach(g=>Object.entries(p.byGroup[g].cats).sort((a,b)=>b[1]-a[1]).forEach(([c,v])=>h+='<tr><td class="ind">'+esc(c)+'</td>'+col(v,p.inc)+cv(g,c)+'</tr>'));
+ h+='<tr class="t"><td>Total general expenses</td>'+col(p.ga,p.inc)+(cp?'<td class="n">'+money(cp.ga,0)+'</td>':'')+'</tr>';
+ h+='<tr class="big"><td>Operational gross profit</td><td class="n">'+money(p.net,0)+'</td><td class="n">'+pct(p.net,p.inc)+'</td>'+(cp?'<td class="n">'+money(cp.net,0)+'</td>':'')+'</tr></table></div>';
+ // month-by-month
+ const a=monthly(UI.year);
+ h+='<div class="card"><h3>Month by month, '+UI.year+'</h3><div style="overflow:auto"><table><tr><th>Line</th>'+MONTHS.map(m=>'<th class="n">'+m+'</th>').join('')+'<th class="n">Total</th></tr>'+
+  [['Income','inc'],['Job costs','cos'],['Gross profit','op'],['General expenses','ga'],['Profit','net']].map(([l,k])=>'<tr'+(k==='net'?' style="font-weight:700"':'')+'><td>'+l+'</td>'+a.map(p=>'<td class="n small">'+(p[k]?short(p[k]):'')+'</td>').join('')+'<td class="n"><b>'+short(a.reduce((s,p)=>s+p[k],0))+'</b></td></tr>').join('')+'</table></div></div>';
+ return h}
+
+/* ---------------- Cards & people ---------------- */
+function vCards(){
+ if(!S.txns.length)return emptyState();
+ const r=periodRange(),list=S.txns.filter(t=>inRange(t,r)&&t.dir==='out'&&t.psj!==TRANSFER);
+ const by={},person={},fuel={};
+ for(const t of list){const k=t.pmt||t.acct||'Unknown';by[k]=(by[k]||0)+t.amount;const pr=personOf(t);person[pr]=(person[pr]||0)+t.amount;if(t.sub==='Fuel')fuel[k]=(fuel[k]||0)+t.amount}
+ let h='<h2>Cards &amp; people</h2>'+periodBar();
+ h+='<div class="grid g2"><div class="card"><h3>Spending by person</h3><p class="small mut" style="margin:-4px 0 8px">From the card name (Mike, Rich, gas cards). Bank checks and transfers count as Office.</p>'+hbars(Object.entries(person).sort((a,b)=>b[1]-a[1]))+'</div>'+
+  '<div class="card"><h3>Fuel by card</h3>'+(Object.keys(fuel).length?hbars(Object.entries(fuel).sort((a,b)=>b[1]-a[1]))+'<p class="small" style="margin:8px 0 0"><b>Total fuel: '+money(Object.values(fuel).reduce((a,b)=>a+b,0))+'</b></p>':'<p class="mut small">No fuel in this period.</p>')+'</div></div>';
+ h+='<div class="card"><h3>Every card and payment type</h3>'+hbars(Object.entries(by).sort((a,b)=>b[1]-a[1]))+'</div>';
+ h+=cardRecon();
+ return h}
+function personOf(t){const p=(t.pmt||'')+' '+(t.acct||'');if(/rich/i.test(p))return'Rich';if(/gas/i.test(p))return'Gas cards';if(/mike/i.test(p))return'Mike';if(/check|direct transfer|wells/i.test(p))return'Office (bank)';return t.pmt||t.acct||'Other'}
+function cardRecon(){
+ // money paid to each card from the bank vs charges on that card, month by month
+ const y=UI.year,rows=[];const cards=S.accounts.filter(a=>a.type==='card').map(a=>a.name);if(!cards.length)return'';
+ for(let m=1;m<=12;m++){const mm=y+'-'+String(m).padStart(2,'0');for(const c of cards){const re=new RegExp(c.split(' ')[0],'i');
+  const paid=S.txns.filter(t=>t.date.slice(0,7)===mm&&t.psj===TRANSFER&&t.dir==='out'&&(re.test(t.payee)||re.test(t.desc)||(/AMERICAN EXPRESS|AMEX/i.test(t.desc+t.payee)&&/amex/i.test(c))||(/CAPITAL ONE/i.test(t.desc+t.payee)&&/capital/i.test(c)))).reduce((a,t)=>a+t.amount,0);
+  const charged=S.txns.filter(t=>t.date.slice(0,7)===mm&&t.acct===c&&t.psj!==TRANSFER).reduce((a,t)=>a-signed(t),0);
+  if(paid||charged)rows.push({mm,c,paid,charged})}}
+ if(!rows.length)return'';
+ return'<div class="card"><h3>Card check: paid from the bank vs charged on the card ('+y+')</h3><p class="small mut" style="margin:-4px 0 8px">Card bills are paid a month later, so look at the running totals. A big gap usually means a card statement hasn\'t been uploaded yet.</p><table><tr><th>Month</th><th>Card</th><th class="n">Charged on the card</th><th class="n">Paid from the bank</th></tr>'+rows.map(r=>'<tr><td>'+MONTHS[+r.mm.slice(5)-1]+'</td><td>'+esc(r.c)+'</td><td class="n">'+money(r.charged,0)+'</td><td class="n">'+(r.paid?money(r.paid,0):'<span class="mut">—</span>')+'</td></tr>').join('')+'</table></div>'}
+
+/* ---------------- Sales history ---------------- */
+function salesGrid(){const g={};S.sales.forEach(s=>{(g[s.y]=g[s.y]||Array(12).fill(null))[s.m-1]=s.amt});
+ // fill months the history doesn't have from the ledger's income
+ const ys=new Set(S.txns.map(t=>+t.date.slice(0,4)));ys.forEach(y=>{const a=monthly(y);g[y]=g[y]||Array(12).fill(null);a.forEach((p,i)=>{if(g[y][i]==null&&p.inc)g[y][i]=p.inc})});return g}
+function vSales(){
+ const g=salesGrid(),ys=Object.keys(g).map(Number).sort();
+ if(!ys.length)return'<h2>Sales history</h2><p class="mut">Import Mike\'s ledger to bring in the sales history tab.</p>';
+ let h='<h2>Sales history</h2><p class="lead">Sales by month, from Mike\'s Sales tab, topped up with money in from the books for newer months.</p>';
+ h+='<div class="card"><h3>Sales by year</h3><div data-after="chartYears"></div></div>';
+ h+='<div class="card"><h3>This year against last year, month by month</h3><div class="legend"><span><i style="background:var(--inc)"></i>'+ys[ys.length-1]+'</span><span><i style="background:#b9b09a"></i>'+(ys[ys.length-2]||'')+'</span></div><div data-after="chartYoY"></div></div>';
+ h+='<div class="card" style="overflow:auto"><h3>Every month</h3><table><tr><th>Year</th>'+MONTHS.map(m=>'<th class="n">'+m+'</th>').join('')+'<th class="n">Total</th><th class="n">vs year before</th></tr>'+
+  ys.slice().reverse().map((y,i,arr)=>{const tot=g[y].reduce((a,b)=>a+(b||0),0);const prev=g[y-1]?g[y-1].reduce((a,b)=>a+(b||0),0):null;const d=prev?Math.round((tot-prev)/prev*100):null;return'<tr><td><b>'+y+'</b></td>'+g[y].map(v=>'<td class="n small">'+(v==null?'':short(v))+'</td>').join('')+'<td class="n"><b>'+money(tot,0)+'</b></td><td class="n '+(d>=0?'up':'down')+'">'+(d==null?'':(d>=0?'+':'')+d+'%')+'</td></tr>'}).join('')+'</table></div>';
+ return h}
+window.chartYears=function(el){const g=salesGrid(),ys=Object.keys(g).map(Number).sort();const v=ys.map(y=>g[y].reduce((a,b)=>a+(b||0),0));const W=Math.max(520,el.clientWidth||600),H=220,pl=54,pb=24,pt=12;const mx=Math.max(...v,1),st=niceStep(mx/4),top=Math.ceil(mx/st)*st;const cw=(W-pl-8)/ys.length,bw=Math.min(40,cw-10);const y=x=>pt+(H-pt-pb)*(1-x/top);
+ let s='<svg width="100%" viewBox="0 0 '+W+' '+H+'">';for(let t=0;t<=top+1e-6;t+=st)s+='<line x1="'+pl+'" x2="'+W+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="#eee6d6"/><text x="'+(pl-6)+'" y="'+(y(t)+4)+'" font-size="11" text-anchor="end" fill="#646b61">'+short(t)+'</text>';
+ ys.forEach((yr,i)=>{const x=pl+cw*i+(cw-bw)/2,h=y(0)-y(v[i]),r=Math.min(4,h);const partial=g[yr].some(m=>m==null);s+='<path d="M'+x+','+y(0)+'V'+(y(v[i])+r)+'Q'+x+','+y(v[i])+' '+(x+r)+','+y(v[i])+'H'+(x+bw-r)+'Q'+(x+bw)+','+y(v[i])+' '+(x+bw)+','+(y(v[i])+r)+'V'+y(0)+'Z" fill="'+(i===ys.length-1?'#3F7D3A':'#425443')+'" opacity="'+(partial?.6:1)+'" data-tip="<b>'+yr+'</b>: '+money(v[i],0)+(partial?' (not a full year)':'')+'"/><text x="'+(x+bw/2)+'" y="'+(H-7)+'" font-size="11" text-anchor="middle" fill="#646b61">'+yr+'</text>'});
+ el.innerHTML=s+'</svg>'};
+window.chartYoY=function(el){const g=salesGrid(),ys=Object.keys(g).map(Number).sort();const a=g[ys[ys.length-1]],b=g[ys[ys.length-2]]||[];const W=Math.max(520,el.clientWidth||600),H=220,pl=54,pb=24,pt=12;const mx=Math.max(1,...a.map(x=>x||0),...b.map(x=>x||0)),st=niceStep(mx/4),top=Math.ceil(mx/st)*st;const x=i=>pl+(W-pl-14)*(i/11),y=v=>pt+(H-pt-pb)*(1-v/top);
+ let s='<svg width="100%" viewBox="0 0 '+W+' '+H+'">';for(let t=0;t<=top+1e-6;t+=st)s+='<line x1="'+pl+'" x2="'+W+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="#eee6d6"/><text x="'+(pl-6)+'" y="'+(y(t)+4)+'" font-size="11" text-anchor="end" fill="#646b61">'+short(t)+'</text>';
+ const line=(arr,c)=>{const pts=arr.map((v,i)=>v==null?null:[x(i),y(v)]);let d='';pts.forEach((p,i)=>{if(!p)return;d+=(d&&pts[i-1]?'L':'M')+p[0]+','+p[1]});return'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="2"/>'+pts.map((p,i)=>p?'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="'+c+'" stroke="#fff" stroke-width="2"/>':'').join('')};
+ s+=line(b,'#b9b09a')+line(a,'#3F7D3A');
+ MONTHS.forEach((m,i)=>{s+='<text x="'+x(i)+'" y="'+(H-7)+'" font-size="11" text-anchor="middle" fill="#646b61">'+m+'</text><rect x="'+(x(i)-20)+'" y="'+pt+'" width="40" height="'+(H-pt-pb)+'" fill="transparent" data-tip="<b>'+MONTHS_L[i]+'</b><br>'+ys[ys.length-1]+': '+(a[i]==null?'—':money(a[i],0))+'<br>'+(ys[ys.length-2]||'')+': '+(b[i]==null?'—':money(b[i],0))+'"/>'});
+ el.innerHTML=s+'</svg>'};
+
+/* ---------------- Month close ---------------- */
+function vClose(){
+ const y=UI.year,m=UI.month||latestMonth(y),mm=y+'-'+String(m).padStart(2,'0');
+ const list=S.txns.filter(t=>t.date.slice(0,7)===mm);const rev=list.filter(t=>t.status==='review').length;
+ const p=plOf(list);
+ let h='<h2>Month close</h2><p class="lead">Do this once a month. When every box is ticked, the month\'s books are done.</p><div class="row" style="margin-bottom:12px"><select data-act="year">'+years().map(x=>'<option'+(x===y?' selected':'')+'>'+x+'</option>').join('')+'</select><select data-act="month">'+MONTHS_L.map((M,i)=>'<option value="'+(i+1)+'"'+(m===i+1?' selected':'')+'>'+M+'</option>').join('')+'</select>'+(S.closed[mm]?'<span class="chip ok">Closed on '+esc(S.closed[mm].slice(0,10))+'</span>':'')+'</div>';
+ const accts=S.accounts.length?S.accounts:[{name:'Wells Fargo',type:'bank'}];
+ h+='<div class="card">';
+ accts.forEach(a=>{const n=list.filter(t=>t.acct===a.name).length;h+=chk(n>0,'Statement for <b>'+esc(a.name)+'</b> is in',n?n+' lines for '+MONTHS_L[m-1]:'Upload the '+MONTHS_L[m-1]+' statement')});
+ h+=chk(rev===0,'Every line has a category',rev?rev+' left to check':'All sorted');
+ const checks=list.filter(t=>t.pmt==='Check'&&/^check\b/i.test(t.payee)).length;h+=chk(checks===0,'Every check has a payee',checks?checks+' checks still say "Check #…"':'Done');
+ const bal=runningBalance(y+'-'+String(m).padStart(2,'0')+'-31');h+=chk(bal!=null,'Running balance matches the bank statement',bal!=null?'Books says '+money(bal)+' at month end. Compare it with the ending balance on the Wells Fargo statement.':'Set the opening balance in Setup');
+ h+=chk(!!S.closed[mm],'Month marked closed',S.closed[mm]?'Done':'Tick when everything above is right');
+ h+='</div><div class="row"><button class="pri" data-act="closemonth" data-m="'+mm+'">'+(S.closed[mm]?'Reopen month':'Mark '+MONTHS_L[m-1]+' closed')+'</button><button data-act="exportxl">&#11015; Download Excel for the accountant</button></div>';
+ h+='<div class="grid g4" style="margin-top:14px">'+kpi('Money in',money(p.inc,0),'')+kpi('Money out',money(p.exp,0),'')+kpi('Profit',money(p.net,0),pct(p.net,p.inc)+' margin')+kpi('Lines',list.length,'')+'</div>';
+ return h}
+function chk(ok,t,d){return'<div class="check"><span class="ic">'+(ok?'&#9989;':'&#11036;')+'</span><div><b>'+t+'</b><div class="small mut">'+d+'</div></div></div>'}
+
+/* ---------------- Setup ---------------- */
+function vSetup(){
+ let h='<h2>Setup</h2>';
+ h+='<div class="grid g2"><div class="card"><h3>Company &amp; opening balance</h3><div class="row" style="margin-bottom:8px"><label>Company name on the P&amp;L <input type="text" data-set="company" value="'+esc(S.company||'Reliable Builders Inc.')+'"></label></div>'+
+  '<div class="row" style="margin-bottom:8px"><label>Reference prefix <input type="text" data-set="prefix" value="'+esc(S.prefix)+'" style="width:70px"></label><span class="small mut">Lines are numbered '+esc(S.prefix)+'26-001, '+esc(S.prefix)+'26-002… in the Excel download</span></div>'+
+  '<div class="row"><label>Opening balance date <input type="date" id="obd" value="'+esc(S.opening?S.opening.date:'')+'"></label><label>Amount <input type="number" step="0.01" id="oba" value="'+esc(S.opening?S.opening.amount:'')+'"></label><button class="sm" data-act="saveopen">Save</button></div><p class="small mut">The bank balance on that date (Mike\'s "WF opening balance"). The running balance starts from here.</p></div>'+
+  '<div class="card"><h3>Accounts &amp; cards</h3>'+(S.accounts.length?'<table>'+S.accounts.map((a,i)=>'<tr><td>'+esc(a.name)+'</td><td><select data-acctype="'+i+'"><option value="bank"'+(a.type==='bank'?' selected':'')+'>Bank</option><option value="card"'+(a.type==='card'?' selected':'')+'>Credit card</option></select></td><td><button class="sm danger" data-delacct="'+i+'">Remove</button></td></tr>').join('')+'</table>':'<p class="mut small">Added when you upload statements.</p>')+'<button class="sm" data-act="addacct" style="margin-top:8px">+ Add account</button></div></div>';
+ // categories
+ h+='<div class="card"><h3>Categories ('+S.cats.length+')</h3><p class="small mut" style="margin:-4px 0 8px">Same three levels as Mike\'s ledger. The number in front decides how it counts: 01–19 income, 20–28 job costs, 29 general expenses, 30+ below the line (loans, owner money, transfers, taxes).</p>'+
+  '<div class="row" style="margin-bottom:8px"><input type="text" id="ncP" placeholder="Group, e.g. 29.General Expenses" list="psjl"><datalist id="psjl">'+[...new Set(S.cats.map(c=>c.psj))].map(p=>'<option value="'+esc(p)+'">').join('')+'</datalist><input type="text" id="ncC" placeholder="Category"><input type="text" id="ncS" placeholder="Subcategory"><button class="sm pri" data-act="addcat">Add</button></div>'+
+  '<div class="tblwrap" style="max-height:40vh"><table><tr><th>Group</th><th>Category</th><th>Subcategory</th><th class="n">Lines</th><th></th></tr>'+sortedCats().map(c=>{const n=S.txns.filter(t=>t.psj===c.psj&&t.cat===c.cat&&t.sub===c.sub).length;return'<tr><td class="small">'+esc(c.psj)+'</td><td>'+esc(c.cat)+'</td><td>'+esc(c.sub)+'</td><td class="n">'+n+'</td><td>'+(n?'':'<button class="sm danger" data-delcat="'+esc(c.psj+'||'+c.cat+'||'+c.sub)+'">&times;</button>')+'</td></tr>'}).join('')+'</table></div></div>';
+ // rules
+ const rules=Object.entries(S.rules).map(([k,r])=>({k,r,t:topOf(r)})).filter(x=>x.t).sort((a,b)=>b.t.n-a.t.n);
+ h+='<div class="card"><h3>Vendors Books knows ('+rules.length+')</h3><p class="small mut" style="margin:-4px 0 8px">When a statement line contains the words on the left, it gets that category. Learned from Mike\'s ledger and from your fixes.</p><input type="search" id="ruleq" placeholder="Find a vendor" style="margin-bottom:8px"><div class="tblwrap" style="max-height:40vh"><table id="ruletbl"><tr><th>Matches</th><th>Payee name</th><th>Category</th><th class="n">Seen</th><th></th></tr>'+rules.map(x=>'<tr data-rk="'+esc(x.k.toLowerCase()+' '+x.r.payee.toLowerCase())+'"><td class="small"><code>'+esc(x.k)+'</code></td><td>'+esc(x.r.payee)+'</td><td class="small">'+esc(x.t.cat===x.t.sub?x.t.cat:x.t.cat+' › '+x.t.sub)+(x.t.share<.8?' <span class="chip rev">mixed</span>':'')+'</td><td class="n">'+x.t.n+'</td><td><button class="sm danger" data-delrule="'+esc(x.k)+'">&times;</button></td></tr>').join('')+'</table></div></div>';
+ h+='<div class="card"><h3>Backup &amp; moving computers</h3><p class="small">Everything lives in this browser on this computer. Download a backup after each month close. To use Books on another computer, open this page there and drop the backup file on Upload.</p><div class="row"><button data-act="backup">&#11015; Download backup</button><button data-act="exportxl">&#11015; Excel (Mike\'s layout)</button><button data-act="exportcsv">&#11015; CSV of all lines</button><button class="danger" data-act="wipe">Erase everything on this computer</button></div></div>';
+ return h}
+
+/* ---------------- Claude sorting ---------------- */
+function claudeModal(){const list=reviewList().slice(0,250);
+ const cats=sortedCats().map(c=>c.psj+' | '+c.cat+' | '+c.sub).join('\n');
+ const known=Object.entries(S.rules).map(([k,r])=>({r,t:topOf(r)})).filter(x=>x.t&&x.t.n>=2).slice(0,150).map(x=>x.r.payee+' -> '+x.t.cat+' | '+x.t.sub).join('\n');
+ const lines=list.map(t=>t.id+' | '+t.date+' | '+(t.dir==='in'?'IN':'OUT')+' | '+t.amount.toFixed(2)+' | '+(t.pmt||t.acct)+' | '+t.desc.replace(/\|/g,'/')).join('\n');
+ const prompt='You are sorting bank and credit card lines for a San Diego construction company (tile, granite, landscaping, remodeling) into its own chart of accounts.\n\nCATEGORIES (group | category | subcategory). Use ONLY these, exactly as written:\n'+cats+'\n\nHOW THIS COMPANY HAS SORTED VENDORS BEFORE:\n'+known+'\n\nRULES: credit card payments and transfers between the company\'s own accounts go to '+TRANSFER+'. Customer deposits are income. If you really cannot tell, use "?" for all three.\n\nLINES (id | date | in/out | amount | paid with | bank description):\n'+lines+'\n\nReply with ONLY a JSON array, one object per line: [{"id":"...","payee":"clean vendor name","psj":"group","cat":"category","sub":"subcategory"}]';
+ openModal('<h2>&#10024; Sort with Claude</h2><p>1. Copy this and paste it into a new chat at <a href="https://claude.ai/new" target="_blank" rel="noopener">claude.ai</a>.<br>2. Paste Claude\'s answer in the second box and press Apply. Nothing changes until you do.</p>'+(reviewList().length>250?'<div class="note">There are '+reviewList().length+' lines. This sends the first 250; run it again for the rest.</div>':'')+
+  '<textarea id="cpOut" readonly style="min-height:160px">'+esc(prompt)+'</textarea><div class="row" style="margin:8px 0 14px"><button class="pri" id="cpCopy">Copy for Claude</button><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Open claude.ai</a></div>'+
+  '<textarea id="cpIn" placeholder="Paste Claude\'s answer here"></textarea><div class="row" style="margin-top:8px"><button class="pri" id="cpApply">Apply</button><button data-act="closemodal">Close</button></div>');
+ $('#cpCopy').onclick=()=>{navigator.clipboard.writeText(prompt).then(()=>toast('Copied. Paste it into Claude'))};
+ $('#cpApply').onclick=()=>{let txt=$('#cpIn').value;const m=txt.match(/\[[\s\S]*\]/);if(!m)return alert('I couldn\'t find the JSON list in that answer.');let arr;try{arr=JSON.parse(m[0])}catch(e){return alert('That answer isn\'t valid JSON: '+e.message)}
+  let n=0,bad=0;for(const a of arr){const t=S.txns.find(x=>x.id===a.id);if(!t)continue;if(!a.psj||a.psj==='?'){bad++;continue}
+   if(!S.cats.some(c=>c.psj===a.psj&&c.cat===a.cat&&c.sub===a.sub)){bad++;continue}
+   Object.assign(t,{psj:a.psj,cat:a.cat,sub:a.sub,conf:'claude',status:'ok'});if(a.payee)t.payee=a.payee;learn(t.payee,t.desc,t.psj,t.cat,t.sub,1);n++}
+  save();closeModal();toast('Claude sorted '+n+' lines'+(bad?' · '+bad+' left for you':''));render()}}
+
+/* ---------------- Excel export (Mike's layout) ---------------- */
+async function exportXL(){
+ await loadScript(XLSXJS);const y=UI.year;const list=S.txns.filter(t=>+t.date.slice(0,4)===y);
+ const wb=XLSX.utils.book_new();const yy=String(y).slice(2);
+ const head=['Date','Payee|Beneficiary','Category','Subcategory','Pmt form','Invoice#','Income','Expense','Non Taxable CR','Non Taxable DB','Bank balance','Inv/Ref',S.prefix+'_Ref','PSJ Category','Account','Bank description'];
+ const rows=[head];let bal=S.opening&&S.opening.date.slice(0,4)==y?S.opening.amount:(runningBalance((y-1)+'-12-31'));let n=0;
+ if(S.opening&&S.opening.date.slice(0,4)==y)rows.push([S.opening.date,'Opening balance','Op. Balance','Op. Balance','','','','',S.opening.amount,'',bal,'Op. Balance',S.prefix+yy+'-000','00.Openning balance','','']);
+ // keep Mike's own reference numbers; new lines continue after his highest one
+ const refRe=new RegExp('^'+S.prefix+yy+'-(\\d+)$');n=list.reduce((m,t)=>{const x=(t.gref||'').match(refRe);return x?Math.max(m,+x[1]):m},0);
+ for(const t of list){const k=kindOf(t.psj);const bl=k==='bal';if(bal!=null&&t.psj!==TRANSFER)bal+=signed(t);
+  const ref=t.gref&&refRe.test(t.gref)?t.gref:S.prefix+yy+'-'+String(++n).padStart(3,'0');
+  rows.push([t.date,t.payee,t.cat||'NOT SORTED',t.sub||'',t.pmt||'',t.inv||'',!bl&&t.dir==='in'?t.amount:'',!bl&&t.dir==='out'?t.amount:'',bl&&t.dir==='in'?t.amount:'',bl&&t.dir==='out'?t.amount:'',bal==null?'':r2(bal),t.ref||'',ref,t.psj||'',t.acct||'',t.desc!==t.payee?t.desc:''])}
+ const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:11},{wch:30},{wch:20},{wch:24},{wch:16},{wch:9},{wch:12},{wch:12},{wch:12},{wch:12},{wch:13},{wch:16},{wch:11},{wch:22},{wch:14},{wch:40}];
+ XLSX.utils.book_append_sheet(wb,ws,S.prefix+yy+'_TLog');
+ // summary pivot
+ const piv={};for(const t of list){const g=t.psj||'NOT SORTED',c=t.cat||'NOT SORTED';piv[g]=piv[g]||{};const o=piv[g][c]=piv[g][c]||[0,0,0,0];const k=kindOf(t.psj)==='bal';o[k?(t.dir==='in'?2:3):(t.dir==='in'?0:1)]+=t.amount}
+ const sum=[['Row Labels','Sum of Income','Sum of Expense','Sum of Non Taxable CR','Sum of Non Taxable DB']];Object.keys(piv).sort((a,b)=>(psjNum(a)??99)-(psjNum(b)??99)).forEach(g=>{const tot=[0,0,0,0];Object.values(piv[g]).forEach(v=>v.forEach((x,i)=>tot[i]+=x));sum.push([g,...tot.map(x=>x?r2(x):'')]);Object.entries(piv[g]).forEach(([c,v])=>sum.push(['   '+c,...v.map(x=>x?r2(x):'')]))});
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sum),'Summary');
+ // P&L
+ const p=plOf(list),pl=[[S.company||'Reliable Builders Inc.'],['Profit & Loss Statement '+y],['Generated '+todayStr()],[],['Income','',''],...Object.entries(p.byGroup).filter(([g])=>kindOf(g)==='inc').flatMap(([g,o])=>Object.entries(o.cats).map(([c,v])=>['   '+c,r2(v)])),['Total Income',r2(p.inc),1],[],['Cost of Sales'],...Object.entries(p.byGroup).filter(([g])=>isCOS(g)).flatMap(([g,o])=>Object.entries(o.cats).map(([c,v])=>['   '+c,r2(v)])),['Cost of Sales',r2(p.cos),p.inc?r2(p.cos/p.inc):''],['Operational Profit',r2(p.op),p.inc?r2(p.op/p.inc):''],[],['General Expenses'],...Object.entries(p.byGroup).filter(([g])=>kindOf(g)==='exp'&&!isCOS(g)).flatMap(([g,o])=>Object.entries(o.cats).map(([c,v])=>['   '+c,r2(v)])),['Total General Expenses',r2(p.ga),p.inc?r2(p.ga/p.inc):''],[],['Operational Gross Profit',r2(p.net),p.inc?r2(p.net/p.inc):'']];
+ const pws=XLSX.utils.aoa_to_sheet(pl);pws['!cols']=[{wch:34},{wch:14},{wch:10}];XLSX.utils.book_append_sheet(wb,pws,'P&L');
+ // monthly by category
+ const cats=[...new Set(list.filter(t=>t.psj&&kindOf(t.psj)!=='bal').map(t=>t.psj+'||'+t.cat))].sort();const mrows=[['Group','Category',...MONTHS,'Total']];cats.forEach(k=>{const[g,c]=k.split('||');const a=Array(12).fill(0);list.filter(t=>t.psj===g&&t.cat===c).forEach(t=>a[+t.date.slice(5,7)-1]+=kindOf(g)==='inc'?signed(t):-signed(t));mrows.push([g,c,...a.map(r2),r2(a.reduce((x,z)=>x+z,0))])});
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(mrows),'Monthly');
+ // sales
+ const g=salesGrid();const srows=[['Year',...MONTHS_L,'Total']];Object.keys(g).sort().forEach(yr=>srows.push([+yr,...g[yr].map(v=>v==null?'':r2(v)),r2(g[yr].reduce((a,b)=>a+(b||0),0))]));XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(srows),'Sales');
+ XLSX.writeFile(wb,'TLog'+S.prefix+yy+'_'+todayStr().slice(5).replace('-','')+'.xlsx');toast('Excel downloaded')}
+function exportCSV(){const h=['date','payee','category','subcategory','group','in','out','paid_with','account','ref','bank_description','status'];const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const rows=[h.join(',')].concat(S.txns.map(t=>[t.date,t.payee,t.cat,t.sub,t.psj,t.dir==='in'?t.amount:'',t.dir==='out'?t.amount:'',t.pmt,t.acct,t.ref,t.desc,t.status].map(q).join(',')));dl(new Blob([rows.join('\n')],{type:'text/csv'}),'books-all-lines-'+todayStr()+'.csv')}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function restoreBackup(f){let d;try{d=JSON.parse(await f.text())}catch(e){throw new Error('This is not a Books backup file')}if(!d||!Array.isArray(d.txns))throw new Error('This is not a Books backup file');if(S.txns.length&&!confirm('Replace everything on this computer with the backup from '+(d.savedAt||'?').slice(0,10)+' ('+d.txns.length+' lines)?'))return;S=Object.assign(blank(),d);save();toast('Backup restored: '+S.txns.length+' lines');UI.year=years()[0];go('overview')}
+
+/* ---------------- modal + events ---------------- */
+function openModal(h){$('#mbox').innerHTML=h;$('#modal').classList.add('on');$('#mbox').onchange=null;$('#mbox').onclick=null}
+function closeModal(){$('#modal').classList.remove('on');$('#mbox').innerHTML=''}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+document.addEventListener('click',async e=>{
+ const T=e.target;const b=T.closest('button,[data-tab],[data-go],.drop,a');if(!b)return;
+ if(b.id==='drop'){$('#filein').click();return}
+ if(b.dataset.tab){go(b.dataset.tab);return}
+ if(b.dataset.go){go(b.dataset.go);return}
+ if(b.dataset.del){if(!confirm('Delete this line?'))return;S.txns=S.txns.filter(t=>t.id!==b.dataset.del);save();render();return}
+ if(b.dataset.ok){const t=S.txns.find(x=>x.id===b.dataset.ok);t.status='ok';learn(t.payee,t.desc,t.psj,t.cat,t.sub,1);save();render();return}
+ if(b.dataset.delrule){delete S.rules[b.dataset.delrule];save();render();return}
+ if(b.dataset.delcat){const[p,c,s]=b.dataset.delcat.split('||');S.cats=S.cats.filter(x=>!(x.psj===p&&x.cat===c&&x.sub===s));save();render();return}
+ if(b.dataset.delacct!=null){S.accounts.splice(+b.dataset.delacct,1);save();render();return}
+ const a=b.dataset.act;if(!a)return;
+ if(a==='period'){UI.period=b.dataset.v;render()}
+ else if(a==='closemodal')closeModal();
+ else if(a==='more'){UI.show+=300;render()}
+ else if(a==='undoimport'){const imp=S.imports.find(i=>i.id===b.dataset.id);if(!confirm('Remove the '+imp.count+' lines that "'+imp.name+'" added?'))return;S.txns=S.txns.filter(t=>t.src!==imp.id);S.imports=S.imports.filter(i=>i.id!==imp.id);save();render()}
+ else if(a==='claude')claudeModal();
+ else if(a==='okall'){let n=0;reviewList().forEach(t=>{if(t.psj){t.status='ok';n++}});save();toast(n+' accepted');render()}
+ else if(a==='bulkcat'){const v=$('#bulkCat').value;if(!v)return;const[psj,cat,sub]=v.split('||');S.txns.forEach(t=>{if(UI.sel.has(t.id)){Object.assign(t,{psj,cat,sub,conf:'manual',status:'ok'});if(UI.remember)learn(t.payee,t.desc,psj,cat,sub,1)}});UI.sel.clear();save();render()}
+ else if(a==='bulkdel'){if(!confirm('Delete '+UI.sel.size+' lines?'))return;S.txns=S.txns.filter(t=>!UI.sel.has(t.id));UI.sel.clear();save();render()}
+ else if(a==='selnone'){UI.sel.clear();render()}
+ else if(a==='addtx'){const d=prompt('Date (YYYY-MM-DD)',todayStr());if(!d)return;const p=prompt('Payee');if(!p)return;const amt=parseAmt(prompt('Amount (negative = money out, e.g. -125.00)'));if(amt==null)return;const c=categorize(p,amt<0?'out':'in');S.txns.push({id:uid(),date:parseDate(d)||todayStr(),payee:p,desc:p,amount:Math.abs(amt),dir:amt<0?'out':'in',acct:'Manual',pmt:'Cash/Other',ref:'',inv:'',psj:c.psj,cat:c.cat,sub:c.sub,conf:c.conf,status:c.psj?'ok':'review',src:null});sortTx();save();render()}
+ else if(a==='exportxl')exportXL().catch(err=>alert(err.message));
+ else if(a==='exportcsv')exportCSV();
+ else if(a==='backup'){S.savedAt=new Date().toISOString();dl(new Blob([JSON.stringify(S)],{type:'application/json'}),'books-backup-'+todayStr()+'.json')}
+ else if(a==='print')window.print();
+ else if(a==='wipe'){if(prompt('This erases every line, rule and category on this computer. Download a backup first. Type ERASE to continue.')!=='ERASE')return;S=blank();save();render()}
+ else if(a==='saveopen'){const d=$('#obd').value,v=parseFloat($('#oba').value);if(!d||isNaN(v))return alert('Enter a date and an amount');S.opening={date:d,amount:v};save();toast('Opening balance saved')}
+ else if(a==='addacct'){const n=prompt('Account name');if(!n)return;addAccount(n,confirm('Bank account? OK = bank, Cancel = credit card')?'bank':'card');save();render()}
+ else if(a==='addcat'){const p=$('#ncP').value.trim(),c=$('#ncC').value.trim(),s=$('#ncS').value.trim()||c;if(!p||!c||psjNum(p)==null)return alert('Give a group that starts with a number (like 29.General Expenses) and a category');ensureCat(p,c,s);save();render()}
+ else if(a==='closemonth'){const m=b.dataset.m;if(S.closed[m])delete S.closed[m];else S.closed[m]=new Date().toISOString();save();render()}
+});
+document.addEventListener('change',e=>{const T=e.target;
+ if(T.closest('#mbox'))return;
+ if(T.dataset.act==='year'){UI.year=+T.value;UI.month=null;render();return}
+ if(T.dataset.act==='month'){UI.month=+T.value;render();return}
+ if(T.dataset.act==='remember'){UI.remember=T.checked;return}
+ if(T.dataset.act==='selall'){document.querySelectorAll('[data-sel]').forEach(c=>{c.checked=T.checked;T.checked?UI.sel.add(c.dataset.sel):UI.sel.delete(c.dataset.sel)});render();return}
+ if(T.dataset.sel){T.checked?UI.sel.add(T.dataset.sel):UI.sel.delete(T.dataset.sel);render();return}
+ if(T.dataset.f!=null&&T.dataset.f!=='q'){UI.f[T.dataset.f]=T.value;UI.show=300;render();return}
+ if(T.dataset.tc){const t=S.txns.find(x=>x.id===T.dataset.tc);const[psj,cat,sub]=(T.value||'||').split('||');Object.assign(t,{psj,cat,sub,conf:'manual',status:psj?'ok':'review'});if(psj&&UI.remember)learn(t.payee,t.desc,psj,cat,sub,'set');save();if(UI.tab==='review'){render()}else nav();return}
+ if(T.dataset.tp){const t=S.txns.find(x=>x.id===T.dataset.tp);t.payee=T.value.trim();if(t.psj&&UI.remember)learn(t.payee,t.desc,t.psj,t.cat,t.sub,1);save();return}
+ if(T.dataset.set){S[T.dataset.set]=T.value.trim();save();return}
+ if(T.dataset.acctype!=null){S.accounts[+T.dataset.acctype].type=T.value;save();return}
+});
+let qT=null;document.addEventListener('input',e=>{const T=e.target;if(T.dataset.f==='q'){clearTimeout(qT);qT=setTimeout(()=>{UI.f.q=T.value;UI.show=300;const pos=T.selectionStart;render();const n=document.querySelector('[data-f=q]');n.focus();n.setSelectionRange(pos,pos)},300)}
+ if(T.id==='ruleq'){const q=T.value.toLowerCase();document.querySelectorAll('#ruletbl tr[data-rk]').forEach(r=>r.style.display=r.dataset.rk.includes(q)?'':'none')}});
+/* tooltips */
+const tip=$('#tip');document.addEventListener('mousemove',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(!el){tip.style.display='none';return}tip.innerHTML=el.getAttribute('data-tip');tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px'});
+window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(after,200)});
+
+/* ---------------- start ---------------- */
+(async function(){
+ try{await DB.open();S=await DB.get('state')}catch(e){console.warn(e)}
+ if(!S)S=blank();
+ UI.year=years()[0];
+ const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))UI.tab=h;
+ if(!S.txns.length&&UI.tab==='overview')UI.tab='overview';
+ render();
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+})();
+</script>
+<style media="print">header,nav,.row button,.note,#tip{display:none!important}body{background:#fff}.card{border:0}</style>
+</body>
+</html>
