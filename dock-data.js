@@ -72,13 +72,12 @@ window.DOCK_ROLES = {
       'print-shops':  { n:'Print shops & QR codes', i:'\u{1F5A8}\u{FE0F}', d:'Where print gets ordered and where the QR codes are made', ids:['gotprint','signs-com','qr-generator'] },
       'downloaders':  { n:'Video downloaders', i:'\u{2B07}\u{FE0F}', d:'Save a video from YouTube, Facebook or Instagram', ids:['snapyt','snapsave','saveclip'] },
       'renders':      { n:'Concept renders', i:'\u{1F5BC}\u{FE0F}', d:'Make the homeowner’s concept render. Use the Magnific web app, where the unlimited plan applies', ids:['magnific','freepik'] },
-      'more-estimate':{ n:'More estimate tools', i:'\u{1F9EE}', d:'The site workup intake, the pricing page and the Command Center', ids:['sdlr-intake','sdlr-estimator','sdlr-hq'] }
+      'more-estimate':{ n:'More estimate tools', i:'\u{1F9EE}', d:'The site workup intake and the pricing page', ids:['sdlr-intake','sdlr-estimator'] }
     },
     /* How a tile reads on the role tabs, when it should read differently there (Everything keeps the original) */
     as: {
       'ghl':      { n:'GoHighLevel', u:'https://app.shiftvisionmedia.com/v2/location/CVZdDtC80vAZqJwSMWZc/dashboard', d:'SDLR’s leads, calls, texts, calendar and pipeline. On a phone, use the GoHighLevel app' },
       'gws-sdlr': { n:'SDLR email', u:'https://mail.google.com', d:'The team inboxes on Google Workspace' },
-      'sdlr-hq':  { d:'The in-house CRM with the BidForge estimate builder' },
       'sdlr-video-system': { n:'Trust Video Scripts', d:'The Process VSL and 8 more. Copy sends just the spoken words to the teleprompter' },
       'sdlr-video-playbook': { n:'Social Video Scripts', d:'20 short videos for the feed: read one, record it with the teleprompter, mark it filmed. Includes the 30-day filming calendar' },
       'sdlr-nc-ads': { n:'North County Ad Scripts', d:'Front and back yard ad scripts, the best combinations, the test plan and a teleprompter' }
@@ -109,7 +108,7 @@ window.DOCK_ROLES = {
         who:'For whoever answers the phone. Start with the First Call Guide.',
         groups:[
           { n:'Start here', start:true, d:'The guide covers every new lead, from the first five minutes to a booked consultation. GoHighLevel is where the leads, calls, texts and calendar live.', ids:['sdlr-first-call','ghl'] },
-          { n:'Leads & phones', d:'New Facebook leads, every lead on a map, and the tracking numbers.', ids:['fb-leads','sdlr-lead-map','sdlr-hq','@phone-lines'] },
+          { n:'Leads & phones', d:'New Facebook leads, every lead on a map, and the tracking numbers.', ids:['fb-leads','sdlr-lead-map','@phone-lines'] },
           { n:'Office', d:'Calendar, email, documents and receipts.', ids:['gcal','gws-sdlr','gdocs','tally','sdlr-books','sdlr-email-signatures'] },
           { n:'Send to callers', d:'The website and the tap-to-save business card.', ids:['site-sdlr','sdlr-ecard'] }
         ] }
@@ -124,7 +123,6 @@ window.DOCK_ITEMS = [
   { id:'sdlr-ads-live', n:'Ads Live', d:'Live Google Ads numbers for SDLR: spend, clicks, leads, cost per lead, what people searched and ad approvals. Updates every hour; passcode protected', u:'sdlr-ads.html', k:'app', b:['sdlr'], i:'\u{1F4C8}', c:'#2f3d2a', ours:true, s:'live', p:'free', add:'2026-11-12' },
   { id:'sdlr-site-mapper', n:'Site Mapper', d:'Drone mapping for site visits: type the address, it pulls the lot lines and plans the Air 2S flight, then turns the photos into a 3D model you can measure, a site plan PDF and a SketchUp file', u:'http://localhost:4380', k:'app', b:['sdlr'], i:'🛰️', c:'#2e382b', ours:true, s:'local', p:'free', add:'2026-12-21', note:'Runs on the Mac Studio only: open SDLR Site Mapper from Applications first. Not yet tested on a real flight' },
   { id:'sdlr-design-studio', n:'Design Studio', d:'3D backyard and front yard builder for homeowners: pick a style, change the pool, patio, driveway, walkway, planting, lighting and more, see it day or night, then email the design to yourself', u:'', k:'app', b:['sdlr'], i:'🏡', c:'#2e382b', ours:true, s:'building', add:'2026-12-06', note:'Private test version only, not public yet. Prices in it are placeholders' },
-  { id:'sdlr-hq', n:'Command Center', d:'CRM, inbox, follow-ups, BidForge estimates. The GoHighLevel replacement', u:'https://sdlr-hq.vercel.app', k:'app', b:['sdlr'], i:'🏛️', c:'#2f3a22', ours:true, s:'live', add:'2026-09-28' },
   { id:'swo-ledger', n:'One Ledger', d:'Starts With One Properties: every investment property\u2019s money in one place \u2014 rent, mortgages, insurance, contractor payments, receipts, ARV history and profit per deal. Live and shared across every phone and computer; each person signs in with their name + PIN', u:'https://swo-ledger.shiftvisionphotos.workers.dev', k:'app', b:['svm'], cl:'swo', i:'\u{1F3E0}', c:'#b8923d', ours:true, s:'live', p:'free', add:'2026-11-14', note:'Client app for Starts With One (SVM client). Cloudflare Worker + D1; source ~/Projects/swo-ledger, repo gio483/swo-ledger' },
   { id:'tally', n:'Tally', d:'Snap receipts and client checks, AI reads them, tag each to a project: what every job cost, what each client paid and still owes', u:'https://tally.shiftvisionphotos.workers.dev', k:'app', b:['sdlr','svm'], i:'🧾', c:'#1f6f4f', ours:true, s:'live', add:'2026-11-02' },
   { id:'same-spot', n:'Same Spot', d:'Before/after camera: shows the old photo over the live view so every progress and after shot matches the before exactly, then makes post images and wipe videos', u:'https://same-spot.shiftvisionphotos.workers.dev', k:'app', b:['sdlr','svm'], i:'📸', c:'#2c3a24', ours:true, s:'live', add:'2026-11-02' },
