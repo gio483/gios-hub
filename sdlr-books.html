@@ -113,7 +113,7 @@ select.catsel{max-width:230px;font-size:12px;padding:3px 5px}
 
 <script>
 /* =====================================================================
-   BOOKS: monthly bookkeeping for Reliable Builders / SDLR
+   BOOKS: monthly bookkeeping for San Diego Landscape Remodeling (SDLR)
    - Everything is stored in this browser (IndexedDB). Nothing is sent to the hub.
    - Statements (CSV, Excel, PDF) are read in the browser.
    - Categories follow Mike's ledger: Category > Subcategory > chart-of-accounts group
@@ -184,7 +184,7 @@ const KEYWORDS=[
 let S=null; // the saved data
 const UI={tab:'overview',year:null,period:'ytd',month:null,f:{q:'',acct:'',cat:'',status:'',month:''},show:300,sel:new Set(),pending:null,remember:true};
 
-function blank(){return{v:1,cats:SEED_CATS.map(([psj,cat,sub])=>({psj,cat,sub})),txns:[],rules:{},accounts:[],imports:[],sales:[],opening:null,closed:{},prefix:'GG',created:new Date().toISOString()}}
+function blank(){return{v:1,cats:SEED_CATS.map(([psj,cat,sub])=>({psj,cat,sub})),txns:[],rules:{},accounts:[],imports:[],sales:[],opening:null,closed:{},prefix:'SDLR',company:'San Diego Landscape Remodeling',created:new Date().toISOString()}}
 
 /* IndexedDB: one record holds everything */
 const DB={db:null,
@@ -302,7 +302,7 @@ function periodBar(){const ys=years();return'<div class="row" style="margin:0 0 
  '<span class="mut small">'+esc(periodRange().label)+'</span></div>'}
 
 function emptyState(){return'<div class="empty"><h2>Let\'s set up the books</h2><p>Three steps. After that, each month is just step 2.</p><div class="steps">'+
- '<div class="step"><div class="num">1</div><h3>Bring in Mike\'s ledger</h3><p class="small mut">Drop in his TLog Excel file. Books copies every category he uses, learns which vendor goes where, and loads the year so far.</p></div>'+
+ '<div class="step"><div class="num">1</div><h3>Teach it Mike\'s categories</h3><p class="small mut">Drop in his TLog Excel file once. Books copies his categories and learns which vendor goes where. His other company\'s numbers are not loaded into the SDLR books.</p></div>'+
  '<div class="step"><div class="num">2</div><h3>Upload the month\'s statements</h3><p class="small mut">Wells Fargo, Amex, Capital One: CSV, Excel or PDF. Every line gets sorted automatically.</p></div>'+
  '<div class="step"><div class="num">3</div><h3>Check the few it wasn\'t sure about</h3><p class="small mut">Fix a category once and it remembers that vendor forever. Then the P&amp;L and overviews are ready.</p></div></div>'+
  '<button class="pri" data-go="upload">Start: upload Mike\'s ledger</button> <button data-go="setup">Or load the books from the Google Sheet</button></div>'}
@@ -377,7 +377,7 @@ function niceStep(v){const p=Math.pow(10,Math.floor(Math.log10(v||1)));const n=v
 function vUpload(){
  const hasLedger=S.imports.some(i=>i.kind==='ledger');
  let h='<h2>Upload</h2><p class="lead">Drop files here: bank and card statements (CSV, Excel or PDF), Mike\'s TLog ledger, or a Books backup. Files are read on this computer and never sent anywhere.</p>';
- if(!hasLedger)h+='<div class="note"><b>First time?</b> Start with Mike\'s ledger (the TLog Excel file). It teaches Books his categories and which vendor goes where, so statements sort themselves from then on.</div>';
+ if(!hasLedger)h+='<div class="note"><b>First time?</b> Drop in Mike\'s ledger (the TLog Excel file) once. It only teaches Books his categories and which vendor goes where, so SDLR statements sort themselves. Then upload SDLR\'s bank and card statements.</div>';
  h+='<div class="drop" id="drop"><b>Drop statements or the ledger here</b><br><span class="mut">or click to choose files · CSV · XLSX · PDF · Books backup (.json)</span></div>';
  h+='<div class="grid g2" style="margin-top:14px"><div class="card"><h3>Best file to download from each bank</h3><ul class="small" style="margin:0;padding-left:18px">'+
   '<li><b>Wells Fargo:</b> Account activity → Download account activity → <b>Comma delimited (CSV)</b>, pick the month.</li>'+
@@ -440,19 +440,20 @@ async function importLedger(wb,fname){
  const cats=new Set(list.filter(t=>t.psj).map(catKey));
  openModal('<h2>Mike\'s ledger: '+esc(fname)+'</h2>'+
   '<div class="good">Found <b>'+list.length+'</b> transactions ('+yrs.join(', ')+'), <b>'+cats.size+'</b> categories'+(opening?', an opening balance of <b>'+money(opening.amount)+'</b> on '+fmtD(opening.date):'')+(sales.length?', and <b>'+sales.length+'</b> months of sales history':'')+'.'+(skipped?' Skipped '+skipped+' blank or unreadable rows.':'')+'</div>'+
-  (existing?'<div class="note">There are already '+existing+' lines for '+yrs.join(', ')+'. <label><input type="checkbox" id="lgReplace" checked> Replace them with this ledger</label> (uncheck to only learn the categories and vendors).</div>':'')+
-  '<p>Books will learn which category each vendor goes in. From then on, statement lines from those vendors sort themselves.</p>'+
+  '<p>Books learns Mike\'s categories and which category each vendor goes in. From then on, SDLR statement lines from those vendors sort themselves.</p>'+
+  '<label style="display:block;margin:6px 0"><input type="radio" name="lgMode" value="learn" checked> <b>Learn categories and vendors only</b> (recommended). None of this ledger\'s money, balances or sales history goes into the SDLR books.</label>'+
+  '<label style="display:block;margin:6px 0 12px"><input type="radio" name="lgMode" value="load"> Also load its transactions, opening balance and sales history'+(existing?' (replaces the '+existing+' lines already here for '+yrs.join(', ')+')':'')+'. Only if this ledger <i>is</i> SDLR\'s own.</label>'+
   '<div class="row"><button class="pri" id="lgGo">Import ledger</button><button data-act="closemodal">Cancel</button></div>');
  $('#lgGo').onclick=()=>{
-  const replace=existing?$('#lgReplace').checked:true;
+  const replace=($('input[name=lgMode]:checked')||{}).value==='load';
   const imp={id:uid(),name:fname,kind:'ledger',acct:'',count:replace?list.length:0,at:new Date().toISOString()};
   for(const t of list){ensureCat(t.psj,t.cat,t.sub);learn(t.payee,t.desc,t.psj,t.cat,t.sub,1)}
   if(replace){S.txns=S.txns.filter(t=>!yrs.includes(t.date.slice(0,4)));list.forEach(t=>t.src=imp.id);S.txns.push(...list)}
   if(opening&&replace)S.opening=opening;
-  if(sales.length){const k=s=>s.y+'-'+s.m;const m=new Map(S.sales.map(s=>[k(s),s]));sales.forEach(s=>m.set(k(s),s));S.sales=[...m.values()]}
-  for(const a of new Set(list.map(t=>t.acct)))addAccount(a,/wells|bank/i.test(a)?'bank':'card');
-  const pre=(list.find(t=>t.gref)||{}).gref;if(pre&&/^([A-Z]+)\d{2}-/.test(pre))S.prefix=pre.match(/^([A-Z]+)/)[1];
-  S.imports.push(imp);sortTx();save();closeModal();UI.year=+yrs.sort().pop();sheetAuto();toast('Ledger imported: '+list.length+' lines, '+Object.keys(S.rules).length+' vendors learned');go('overview')}}
+  if(replace&&sales.length){const k=s=>s.y+'-'+s.m;const m=new Map(S.sales.map(s=>[k(s),s]));sales.forEach(s=>m.set(k(s),s));S.sales=[...m.values()]}
+  if(replace)for(const a of new Set(list.map(t=>t.acct)))addAccount(a,/wells|bank/i.test(a)?'bank':'card');
+  const pre=(list.find(t=>t.gref)||{}).gref;if(replace&&pre&&/^([A-Z]+)\d{2}-/.test(pre))S.prefix=pre.match(/^([A-Z]+)/)[1];
+  S.imports.push(imp);sortTx();save();closeModal();if(replace){UI.year=+yrs.sort().pop();sheetAuto()}toast(replace?'Ledger imported: '+list.length+' lines, '+Object.keys(S.rules).length+' vendors learned':'Learned '+cats.size+' categories and '+Object.keys(S.rules).length+' vendors. Now upload SDLR statements.');go(replace?'overview':'upload')}}
 function acctFromLedger(pmt,ref){if(/^amex/i.test(ref))return'Amex';if(/^cap1/i.test(ref))return'Capital One';if(!pmt||/^(check|direct transfer|refund|cc payment|null)$/i.test(pmt))return'Wells Fargo';if(/gas|^mike-#|^mike #/i.test(pmt))return'Capital One';if(/9100|9103|amex/i.test(pmt))return'Amex';return pmt}
 function addAccount(name,type){if(!name)return;if(!S.accounts.some(a=>a.name===name))S.accounts.push({name,type:type||'card'})}
 function sortTx(){S.txns.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)}
@@ -591,7 +592,7 @@ function vPL(){
  const col=(v,base)=>'<td class="n">'+money(v,0)+'</td><td class="n mut">'+pct(v,base)+'</td>'+(cp?'':'');
  const cv=(g,c)=>{if(!cp)return'';const v=c==null?(cp.byGroup[g]||{}).total||0:((cp.byGroup[g]||{}).cats||{})[c]||0;return'<td class="n mut">'+money(v,0)+'</td>'};
  let h='<h2>Profit &amp; Loss</h2>'+periodBar()+'<div class="row" style="margin:-4px 0 12px"><button data-act="exportxl">&#11015; Download Excel (Mike\'s layout)</button><button data-act="print">Print / PDF</button>'+(sheetCfg().url?'<button data-act="sheetsend">&#8593; Send to Google Sheet</button>':'')+''+(p.unsortedN?'<span class="chip rev">'+p.unsortedN+' lines not sorted are left out ('+money(p.unsorted,0)+')</span>':'')+'</div>';
- h+='<div class="card" id="plcard"><div style="text-align:center;margin-bottom:8px"><b style="font:600 18px Georgia,serif;color:var(--g)">'+esc(S.company||'Reliable Builders Inc.')+'</b><br><span class="mut">Profit &amp; Loss · '+esc(r.label)+'</span></div><table class="pl"><tr><td></td><td class="n mut small">'+UI.year+'</td><td class="n mut small">% of sales</td>'+(cp?'<td class="n mut small">'+cmpYear+'</td>':'')+'</tr>';
+ h+='<div class="card" id="plcard"><div style="text-align:center;margin-bottom:8px"><b style="font:600 18px Georgia,serif;color:var(--g)">'+esc(S.company||'San Diego Landscape Remodeling')+'</b><br><span class="mut">Profit &amp; Loss · '+esc(r.label)+'</span></div><table class="pl"><tr><td></td><td class="n mut small">'+UI.year+'</td><td class="n mut small">% of sales</td>'+(cp?'<td class="n mut small">'+cmpYear+'</td>':'')+'</tr>';
  const incG=Object.keys(p.byGroup).filter(g=>kindOf(g)==='inc');
  h+='<tr class="h"><td>Income</td><td></td><td></td>'+(cp?'<td></td>':'')+'</tr>';
  incG.forEach(g=>Object.entries(p.byGroup[g].cats).forEach(([c,v])=>h+='<tr><td class="ind">'+esc(c)+'</td>'+col(v,p.inc)+cv(g,c)+'</tr>'));
@@ -639,7 +640,7 @@ function salesGrid(){const g={};S.sales.forEach(s=>{(g[s.y]=g[s.y]||Array(12).fi
  const ys=new Set(S.txns.map(t=>+t.date.slice(0,4)));ys.forEach(y=>{const a=monthly(y);g[y]=g[y]||Array(12).fill(null);a.forEach((p,i)=>{if(g[y][i]==null&&p.inc)g[y][i]=p.inc})});return g}
 function vSales(){
  const g=salesGrid(),ys=Object.keys(g).map(Number).sort();
- if(!ys.length)return'<h2>Sales history</h2><p class="mut">Import Mike\'s ledger to bring in the sales history tab.</p>';
+ if(!ys.length)return'<h2>Sales history</h2><p class="mut">Sales history fills in as SDLR statements are uploaded.</p>';
  let h='<h2>Sales history</h2><p class="lead">Sales by month, from Mike\'s Sales tab, topped up with money in from the books for newer months.</p>';
  h+='<div class="card"><h3>Sales by year</h3><div data-after="chartYears"></div></div>';
  h+='<div class="card"><h3>This year against last year, month by month</h3><div class="legend"><span><i style="background:var(--inc)"></i>'+ys[ys.length-1]+'</span><span><i style="background:#b9b09a"></i>'+(ys[ys.length-2]||'')+'</span></div><div data-after="chartYoY"></div></div>';
@@ -678,7 +679,7 @@ function chk(ok,t,d){return'<div class="check"><span class="ic">'+(ok?'&#9989;':
 /* ---------------- Setup ---------------- */
 function vSetup(){
  let h='<h2>Setup</h2>';
- h+='<div class="grid g2"><div class="card"><h3>Company &amp; opening balance</h3><div class="row" style="margin-bottom:8px"><label>Company name on the P&amp;L <input type="text" data-set="company" value="'+esc(S.company||'Reliable Builders Inc.')+'"></label></div>'+
+ h+='<div class="grid g2"><div class="card"><h3>Company &amp; opening balance</h3><div class="row" style="margin-bottom:8px"><label>Company name on the P&amp;L <input type="text" data-set="company" value="'+esc(S.company||'San Diego Landscape Remodeling')+'"></label></div>'+
   '<div class="row" style="margin-bottom:8px"><label>Reference prefix <input type="text" data-set="prefix" value="'+esc(S.prefix)+'" style="width:70px"></label><span class="small mut">Lines are numbered '+esc(S.prefix)+'26-001, '+esc(S.prefix)+'26-002… in the Excel download</span></div>'+
   '<div class="row"><label>Opening balance date <input type="date" id="obd" value="'+esc(S.opening?S.opening.date:'')+'"></label><label>Amount <input type="number" step="0.01" id="oba" value="'+esc(S.opening?S.opening.amount:'')+'"></label><button class="sm" data-act="saveopen">Save</button></div><p class="small mut">The bank balance on that date (Mike\'s "WF opening balance"). The running balance starts from here.</p></div>'+
   '<div class="card"><h3>Accounts &amp; cards</h3>'+(S.accounts.length?'<table>'+S.accounts.map((a,i)=>'<tr><td>'+esc(a.name)+'</td><td><select data-acctype="'+i+'"><option value="bank"'+(a.type==='bank'?' selected':'')+'>Bank</option><option value="card"'+(a.type==='card'?' selected':'')+'>Credit card</option></select></td><td><button class="sm danger" data-delacct="'+i+'">Remove</button></td></tr>').join('')+'</table>':'<p class="mut small">Added when you upload statements.</p>')+'<button class="sm" data-act="addacct" style="margin-top:8px">+ Add account</button></div></div>';
@@ -702,7 +703,7 @@ function sheetCard(){const c=sheetCfg(),on=c.url&&c.code;const info=UI.sheetInfo
   '<div class="row" style="margin-top:10px"><button class="pri" data-act="sheetsave">Save &amp; test</button><button data-act="sheetsend" '+(on?'':'disabled')+'>&#8593; Send to Google Sheet now</button><button data-act="sheetpull" '+(on?'':'disabled')+'>&#8595; Load books from the Sheet</button></div>'+
   '<p class="small mut" style="margin:8px 0 0">The link and passcode stay in this browser only. They are not in the page\'s code or in backups. Edit in Books, not in the Sheet: each send rewrites the Books tabs (other tabs you add are left alone).</p>';
  h+='<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">One-time setup (about 10 minutes)</summary><ol class="small" style="margin:8px 0;padding-left:20px">'+
-  '<li>Signed in to the SDLR Google account, make a new Google Sheet (sheets.new) and name it, for example "Books — Reliable Builders".</li>'+
+  '<li>Signed in to the SDLR Google account, make a new Google Sheet (sheets.new) and name it, for example "Books — San Diego Landscape Remodeling".</li>'+
   '<li>In the Sheet: <b>Extensions → Apps Script</b>. Delete what is there and paste the script below (use the Copy button).</li>'+
   '<li>Change <code>CHANGE-ME</code> to a long passcode. Press <b>Save</b>.</li>'+
   '<li><b>Deploy → New deployment</b> → gear icon → <b>Web app</b>. Execute as: <b>Me</b>. Who has access: <b>Anyone</b>. Press Deploy and allow access when Google asks (it is your own script).</li>'+
@@ -745,7 +746,7 @@ function buildTabs(y){
  tabs.push({name:'Summary '+y,rows:sum,cols:[34,16,16,20,20],money:[2,3,4,5]});
  // P&L
  const p=plOf(list);const lines=(f)=>Object.entries(p.byGroup).filter(([g])=>f(g)).flatMap(([g,o])=>Object.entries(o.cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>['   '+c,r2(v),p.inc?r2(v/p.inc):'']));
- const pl=[[S.company||'Reliable Builders Inc.','',''],['Profit & Loss Statement '+y,'',''],['Updated '+todayStr(),'','% of sales'],['','',''],['Income','',''],...lines(g=>kindOf(g)==='inc'),['Total Income',r2(p.inc),1],['','',''],['Cost of Sales','',''],...lines(isCOS),['Cost of Sales',r2(p.cos),p.inc?r2(p.cos/p.inc):''],['Operational Profit',r2(p.op),p.inc?r2(p.op/p.inc):''],['','',''],['General Expenses','',''],...lines(g=>kindOf(g)==='exp'&&!isCOS(g)),['Total General Expenses',r2(p.ga),p.inc?r2(p.ga/p.inc):''],['','',''],['Operational Gross Profit',r2(p.net),p.inc?r2(p.net/p.inc):'']];
+ const pl=[[S.company||'San Diego Landscape Remodeling','',''],['Profit & Loss Statement '+y,'',''],['Updated '+todayStr(),'','% of sales'],['','',''],['Income','',''],...lines(g=>kindOf(g)==='inc'),['Total Income',r2(p.inc),1],['','',''],['Cost of Sales','',''],...lines(isCOS),['Cost of Sales',r2(p.cos),p.inc?r2(p.cos/p.inc):''],['Operational Profit',r2(p.op),p.inc?r2(p.op/p.inc):''],['','',''],['General Expenses','',''],...lines(g=>kindOf(g)==='exp'&&!isCOS(g)),['Total General Expenses',r2(p.ga),p.inc?r2(p.ga/p.inc):''],['','',''],['Operational Gross Profit',r2(p.net),p.inc?r2(p.net/p.inc):'']];
  if(p.unsortedN)pl.push(['','',''],['Not sorted yet (left out): '+p.unsortedN+' lines',r2(p.unsorted),'']);
  tabs.push({name:'P&L '+y,rows:pl,cols:[38,16,12],money:[2],pct:[3]});
  // monthly by category
