@@ -132,15 +132,16 @@ const TRANSFER='38.Internal Transfers';
 const SEED_CATS=[
  ['01.Income|Customers','Customer Payment','Sales'],
  ['21.Materials&Tools','Materials&Tools','Materials&Tools'],
- ['22.Services','SubContractors','SubContractors'],
- ['23.Production','Dump Fees','Dump Fees'],['23.Production','Machinery Rental','Machinery Rental'],['23.Production','HotMop','HotMop'],['23.Production','Castings','Castings'],['23.Production','Truck Rental','Rental'],
+ ['21.Materials&Tools','Materials&Tools','Lumber & Pergola'],['21.Materials&Tools','Materials&Tools','Pavers & Hardscape'],['21.Materials&Tools','Materials&Tools','Concrete & Aggregate'],['21.Materials&Tools','Materials&Tools','Turf'],['21.Materials&Tools','Materials&Tools','Plants & Irrigation'],['21.Materials&Tools','Materials&Tools','Lighting & Electrical'],['21.Materials&Tools','Materials&Tools','Fire Features & BBQ'],['21.Materials&Tools','Materials&Tools','Tools & Equipment'],
+ ['22.Services','SubContractors','SubContractors'],['22.Services','SubContractors','Concrete Sub'],['22.Services','SubContractors','Electrical Sub'],['22.Services','SubContractors','Plumbing & Gas Sub'],['22.Services','Design & Renders','Design & Renders'],
+ ['23.Production','Dump Fees','Dump Fees'],['23.Production','Machinery Rental','Machinery Rental'],['23.Production','Permits','Permits'],['23.Production','Delivery','Delivery'],['23.Production','Truck Rental','Rental'],
  ['25.Payroll','Payroll Employees','Payroll Employees'],['25.Payroll','Payroll Expenses','Payroll Expenses'],
  ['29.General Expenses','Administrative','Administrative'],['29.General Expenses','Administrative','Employees Meals'],['29.General Expenses','Administrative','Office Supplies'],['29.General Expenses','Administrative','Legal Fees'],
  ['29.General Expenses','Book Keeping','Book Keeping'],
  ['29.General Expenses','Communications','Communications'],['29.General Expenses','Communications','Celular Service'],['29.General Expenses','Communications','Hosting'],['29.General Expenses','Communications','Internet'],
  ['29.General Expenses','Financial','Fees'],['29.General Expenses','Financial','Bankcard discount fee'],['29.General Expenses','Financial','Financial'],
  ['29.General Expenses','Insurance','Insurance'],['29.General Expenses','Insurance','Workers Comp Insurance'],
- ['29.General Expenses','Licensing','Licensing'],['29.General Expenses','Marketing','Marketing'],
+ ['29.General Expenses','Licensing','Licensing'],['29.General Expenses','Marketing','Marketing'],['29.General Expenses','Marketing','Google Ads'],['29.General Expenses','Marketing','Meta Ads'],['29.General Expenses','Marketing','Print & Signs'],['29.General Expenses','Communications','Software'],
  ['29.General Expenses','Office&Shop Rentals','Rent Payment (Office)'],['29.General Expenses','Office&Shop Rentals','Rent Payment (Shop)'],
  ['29.General Expenses','Transportation','Fuel'],['29.General Expenses','Transportation','Maintenance'],['29.General Expenses','Transportation','Parking'],['29.General Expenses','Transportation','Tolls'],['29.General Expenses','Transportation','DMV'],['29.General Expenses','Transportation','Auto Repair'],
  ['29.General Expenses','Travel','Travel'],
@@ -157,6 +158,17 @@ const KEYWORDS=[
  [/CAPITAL ONE.*(PMT|PAYMENT)|CAPITAL ONE MOBILE PYMT|CAP ONE/,TRANSFER,'Card Payment','Card Payment','Capital One payment'],
  [/PAYMENT.{0,6}THANK YOU|AUTOPAY PAYMENT|ONLINE PAYMENT.*THANK|MOBILE PAYMENT.*THANK|AUTOMATIC PAYMENT/,TRANSFER,'Card Payment','Card Payment','Card payment received'],
  [/ONLINE TRANSFER (TO|FROM)|TRANSFER (TO|FROM) (CHECKING|SAVINGS)/,TRANSFER,'Transfer','Transfer',null],
+ [/GOOGLE ?\*? ?ADS|ADWORDS/,'29.General Expenses','Marketing','Google Ads','Google Ads'],
+ [/FACEBK|META ?PLATFORMS|FACEBOOK ADS/,'29.General Expenses','Marketing','Meta Ads','Meta Ads'],
+ [/HIGHLEVEL|GOHIGHLEVEL|LEADCONNECTOR/,'29.General Expenses','Communications','Software','HighLevel'],
+ [/LUMBER|DIXIELINE|DIXIE LINE|SIMPSON|TREX|TIMBERTECH|AZEK|ALUMAWOOD|PERGOLA/,'21.Materials&Tools','Materials&Tools','Lumber & Pergola',null],
+ [/BELGARD|ORCO|ANGELUS|PAVESTONE|ACKER.?STONE|CALSTONE|PAVER|STONE ?YARD|STONEYARD|FLAGSTONE|BOULDER/,'21.Materials&Tools','Materials&Tools','Pavers & Hardscape',null],
+ [/READY ?MIX|SUPERIOR READY|VULCAN|CALPORTLAND|CEMEX|CONCRETE|AGGREGATE|SAND ?& ?GRAVEL|GRAVEL/,'21.Materials&Tools','Materials&Tools','Concrete & Aggregate',null],
+ [/SYNLAWN|TURF|ARTIFICIAL GRASS|EASYTURF|\bSOD\b/,'21.Materials&Tools','Materials&Tools','Turf',null],
+ [/NURSERY|EWING|SITEONE|RAIN ?BIRD|HUNTER INDUSTR|IRRIGATION|PLANT/,'21.Materials&Tools','Materials&Tools','Plants & Irrigation',null],
+ [/LIGHTING|KICHLER|VOLT LIGHTING|ELECTRIC SUPPLY|PLATT|CED /,'21.Materials&Tools','Materials&Tools','Lighting & Electrical',null],
+ [/BBQ|BARBEQUE|FIRE ?PIT|FIREPIT|OUTDOOR KITCHEN|BLAZE|BULL OUTDOOR/,'21.Materials&Tools','Materials&Tools','Fire Features & BBQ',null],
+ [/PERMIT|CITY OF |COUNTY OF SAN DIEGO|DEVELOPMENT SERVICES/,'23.Production','Permits','Permits',null],
  [/HOME DEPOT|LOWE'?S|DAL.?TILE|BEDROSIAN|ARIZONA TILE|EMSER|FLOOR ?& ?DECOR|COLUMBIA STONE|MSI ?INTERNATIONAL|\bMSI\b|E\.?B\.? ?BRADLEY|WATTS PREMIER|PARADA|GRANITE|TILE SHOP|SHERWIN|DUNN.?EDWARDS|SITEONE|HORIZON DISTRIBUTION|EWING|ORCHARD SUPPLY|ACE HARDWARE|HARBOR FREIGHT|GRAINGER|FASTENAL|WHITE CAP|BELGARD|ANGELUS|PAVESTONE|CEMEX|VULCAN/,'21.Materials&Tools','Materials&Tools','Materials&Tools',null],
  [/AMAZON|AMZN/,'21.Materials&Tools','Materials&Tools','Materials&Tools','Amazon Marketplace','guess'],
  [/SHELL|CHEVRON|\bARCO\b|\b76\b|MOBIL|EXXON|VALERO|CIRCLE K|SPEEDWAY|COSTCO GAS|SINCLAIR|USA GASOLINE|GAS STATION|FUEL/,'29.General Expenses','Transportation','Fuel','Gas Stations'],
@@ -250,7 +262,7 @@ function learn(payee,desc,psj,cat,sub,weight){
 function categorize(desc,dir){
  // card payments and transfers between our own accounts come first, before any vendor rule
  const U=String(desc||'').toUpperCase();
- for(const [re,psj,cat,sub,payee] of KEYWORDS){if(psj!==TRANSFER)break;if(re.test(U))return{payee:payee||guessPayee(desc),psj,cat,sub,conf:'keyword'}}
+ for(const [re,psj,cat,sub,payee] of KEYWORDS){if(psj!==TRANSFER&&!/^(Google Ads|Meta Ads)$/.test(sub))continue;if(re.test(U))return{payee:payee||guessPayee(desc),psj,cat,sub,conf:'keyword'}}
  const r=ruleFor(desc);
  if(r){const t=topOf(r);if(t){const ok=t.share>=.8;
    // a rule learned from money going out should not sort money coming in, unless it is a transfer/below-the-line
@@ -447,7 +459,8 @@ async function importLedger(wb,fname){
  $('#lgGo').onclick=()=>{
   const replace=($('input[name=lgMode]:checked')||{}).value==='load';
   const imp={id:uid(),name:fname,kind:'ledger',acct:'',count:replace?list.length:0,at:new Date().toISOString()};
-  for(const t of list){ensureCat(t.psj,t.cat,t.sub);learn(t.payee,t.desc,t.psj,t.cat,t.sub,1)}
+  const mikeOnly=t=>!replace&&(psjNum(t.psj)>=30&&t.psj!==TRANSFER&&!/^43\./.test(t.psj)||/\bINT\b|\bPPL\b|loans?\b|interest|personal|investment/i.test(t.cat+' '+t.sub));
+  for(const t of list){if(!t.psj||mikeOnly(t))continue;ensureCat(t.psj,t.cat,t.sub);learn(t.payee,t.desc,t.psj,t.cat,t.sub,1)}
   if(replace){S.txns=S.txns.filter(t=>!yrs.includes(t.date.slice(0,4)));list.forEach(t=>t.src=imp.id);S.txns.push(...list)}
   if(opening&&replace)S.opening=opening;
   if(replace&&sales.length){const k=s=>s.y+'-'+s.m;const m=new Map(S.sales.map(s=>[k(s),s]));sales.forEach(s=>m.set(k(s),s));S.sales=[...m.values()]}
