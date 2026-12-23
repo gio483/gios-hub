@@ -305,7 +305,7 @@ function emptyState(){return'<div class="empty"><h2>Let\'s set up the books</h2>
  '<div class="step"><div class="num">1</div><h3>Bring in Mike\'s ledger</h3><p class="small mut">Drop in his TLog Excel file. Books copies every category he uses, learns which vendor goes where, and loads the year so far.</p></div>'+
  '<div class="step"><div class="num">2</div><h3>Upload the month\'s statements</h3><p class="small mut">Wells Fargo, Amex, Capital One: CSV, Excel or PDF. Every line gets sorted automatically.</p></div>'+
  '<div class="step"><div class="num">3</div><h3>Check the few it wasn\'t sure about</h3><p class="small mut">Fix a category once and it remembers that vendor forever. Then the P&amp;L and overviews are ready.</p></div></div>'+
- '<button class="pri" data-go="upload">Start: upload Mike\'s ledger</button></div>'}
+ '<button class="pri" data-go="upload">Start: upload Mike\'s ledger</button> <button data-go="setup">Or load the books from the Google Sheet</button></div>'}
 
 /* ---------------- Overview ---------------- */
 function vOverview(){
@@ -319,6 +319,7 @@ function vOverview(){
  const bal=runningBalance(r.to);
  const rev=reviewList().length;
  let h='<h2>Overview</h2>'+periodBar();
+ if(UI.sheetNewer)h+='<div class="note">&#128196; The Google Sheet has newer books (saved '+esc(UI.sheetNewer.savedAt.slice(0,16).replace('T',' '))+(UI.sheetNewer.savedBy?' by '+esc(UI.sheetNewer.savedBy):'')+'). <button class="sm" data-act="sheetpull">Load them</button></div>';
  if(rev)h+='<div class="note">&#9888;&#65039; '+rev+' line'+(rev>1?'s':'')+' still need a category ('+money(reviewList().reduce((a,t)=>a+t.amount,0),0)+'). The numbers below leave them out until they\'re sorted. <button class="sm" data-go="review">Review now</button></div>';
  h+='<div class="grid g4" style="margin-bottom:14px">'+
   kpi('Money in (sales)',money(p.inc,0),dlt(p.inc,cmp&&cmp.inc,true))+
@@ -451,7 +452,7 @@ async function importLedger(wb,fname){
   if(sales.length){const k=s=>s.y+'-'+s.m;const m=new Map(S.sales.map(s=>[k(s),s]));sales.forEach(s=>m.set(k(s),s));S.sales=[...m.values()]}
   for(const a of new Set(list.map(t=>t.acct)))addAccount(a,/wells|bank/i.test(a)?'bank':'card');
   const pre=(list.find(t=>t.gref)||{}).gref;if(pre&&/^([A-Z]+)\d{2}-/.test(pre))S.prefix=pre.match(/^([A-Z]+)/)[1];
-  S.imports.push(imp);sortTx();save();closeModal();UI.year=+yrs.sort().pop();toast('Ledger imported: '+list.length+' lines, '+Object.keys(S.rules).length+' vendors learned');go('overview')}}
+  S.imports.push(imp);sortTx();save();closeModal();UI.year=+yrs.sort().pop();sheetAuto();toast('Ledger imported: '+list.length+' lines, '+Object.keys(S.rules).length+' vendors learned');go('overview')}}
 function acctFromLedger(pmt,ref){if(/^amex/i.test(ref))return'Amex';if(/^cap1/i.test(ref))return'Capital One';if(!pmt||/^(check|direct transfer|refund|cc payment|null)$/i.test(pmt))return'Wells Fargo';if(/gas|^mike-#|^mike #/i.test(pmt))return'Capital One';if(/9100|9103|amex/i.test(pmt))return'Amex';return pmt}
 function addAccount(name,type){if(!name)return;if(!S.accounts.some(a=>a.name===name))S.accounts.push({name,type:type||'card'})}
 function sortTx(){S.txns.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)}
@@ -541,7 +542,7 @@ function showPending(){const P=UI.pending;const n=P.rows.length,keep=P.rows.filt
  $('#mbox').onclick=e=>{const b=e.target.closest('[data-pd]');if(b){const r=P.rows[+b.dataset.pd];r.dir=r.dir==='in'?'out':'in';const c=categorize(r.desc,r.dir);if(r.conf!=='manual')Object.assign(r,{psj:c.psj,cat:c.cat,sub:c.sub,conf:c.conf,status:c.psj?'ok':'review'});showPending()}};
  $('#pGo').onclick=()=>{const imp={id:uid(),name:P.fname,kind:'statement',acct:P.acct,count:0,at:new Date().toISOString(),months};addAccount(P.acct,P.type);
   for(const r of P.rows){if(!r.keep)continue;const t={...r};delete t.dup;delete t.keep;delete t._changed;t.src=imp.id;if(r._changed&&UI.remember&&r.psj)learn(r.payee,r.desc,r.psj,r.cat,r.sub,'set');S.txns.push(t);imp.count++}
-  S.imports.push(imp);sortTx();save();closeModal();UI.pending=null;UI.year=+months[months.length-1].slice(0,4);
+  S.imports.push(imp);sortTx();save();closeModal();UI.pending=null;sheetAuto();UI.year=+months[months.length-1].slice(0,4);
   const rv=S.txns.filter(t=>t.src===imp.id&&t.status==='review').length;toast('Added '+imp.count+' lines'+(rv?' · '+rv+' to check':''));go(rv?'review':'overview')}}
 function confChip(t){return{rule:'',ledger:'',manual:'',keyword:' <span class="chip">guess</span>',guess:' <span class="chip rev">best guess</span>',claude:' <span class="chip cl">Claude</span>',none:''}[t.conf]||''}
 
@@ -589,7 +590,7 @@ function vPL(){
  const cmpYear=UI.year-1,cmpL=S.txns.filter(t=>t.date>=cmpYear+r.from.slice(4)&&t.date<=cmpYear+r.to.slice(4)),cp=cmpL.length?plOf(cmpL):null;
  const col=(v,base)=>'<td class="n">'+money(v,0)+'</td><td class="n mut">'+pct(v,base)+'</td>'+(cp?'':'');
  const cv=(g,c)=>{if(!cp)return'';const v=c==null?(cp.byGroup[g]||{}).total||0:((cp.byGroup[g]||{}).cats||{})[c]||0;return'<td class="n mut">'+money(v,0)+'</td>'};
- let h='<h2>Profit &amp; Loss</h2>'+periodBar()+'<div class="row" style="margin:-4px 0 12px"><button data-act="exportxl">&#11015; Download Excel (Mike\'s layout)</button><button data-act="print">Print / PDF</button>'+(p.unsortedN?'<span class="chip rev">'+p.unsortedN+' lines not sorted are left out ('+money(p.unsorted,0)+')</span>':'')+'</div>';
+ let h='<h2>Profit &amp; Loss</h2>'+periodBar()+'<div class="row" style="margin:-4px 0 12px"><button data-act="exportxl">&#11015; Download Excel (Mike\'s layout)</button><button data-act="print">Print / PDF</button>'+(sheetCfg().url?'<button data-act="sheetsend">&#8593; Send to Google Sheet</button>':'')+''+(p.unsortedN?'<span class="chip rev">'+p.unsortedN+' lines not sorted are left out ('+money(p.unsorted,0)+')</span>':'')+'</div>';
  h+='<div class="card" id="plcard"><div style="text-align:center;margin-bottom:8px"><b style="font:600 18px Georgia,serif;color:var(--g)">'+esc(S.company||'Reliable Builders Inc.')+'</b><br><span class="mut">Profit &amp; Loss · '+esc(r.label)+'</span></div><table class="pl"><tr><td></td><td class="n mut small">'+UI.year+'</td><td class="n mut small">% of sales</td>'+(cp?'<td class="n mut small">'+cmpYear+'</td>':'')+'</tr>';
  const incG=Object.keys(p.byGroup).filter(g=>kindOf(g)==='inc');
  h+='<tr class="h"><td>Income</td><td></td><td></td>'+(cp?'<td></td>':'')+'</tr>';
@@ -669,7 +670,7 @@ function vClose(){
  const checks=list.filter(t=>t.pmt==='Check'&&/^check\b/i.test(t.payee)).length;h+=chk(checks===0,'Every check has a payee',checks?checks+' checks still say "Check #…"':'Done');
  const bal=runningBalance(y+'-'+String(m).padStart(2,'0')+'-31');h+=chk(bal!=null,'Running balance matches the bank statement',bal!=null?'Books says '+money(bal)+' at month end. Compare it with the ending balance on the Wells Fargo statement.':'Set the opening balance in Setup');
  h+=chk(!!S.closed[mm],'Month marked closed',S.closed[mm]?'Done':'Tick when everything above is right');
- h+='</div><div class="row"><button class="pri" data-act="closemonth" data-m="'+mm+'">'+(S.closed[mm]?'Reopen month':'Mark '+MONTHS_L[m-1]+' closed')+'</button><button data-act="exportxl">&#11015; Download Excel for the accountant</button></div>';
+ h+='</div><div class="row"><button class="pri" data-act="closemonth" data-m="'+mm+'">'+(S.closed[mm]?'Reopen month':'Mark '+MONTHS_L[m-1]+' closed')+'</button><button data-act="exportxl">&#11015; Download Excel for the accountant</button>'+(sheetCfg().url?'<button data-act="sheetsend">&#8593; Send to Google Sheet</button>':'<button data-go="setup">Connect a Google Sheet</button>')+'</div>';
  h+='<div class="grid g4" style="margin-top:14px">'+kpi('Money in',money(p.inc,0),'')+kpi('Money out',money(p.exp,0),'')+kpi('Profit',money(p.net,0),pct(p.net,p.inc)+' margin')+kpi('Lines',list.length,'')+'</div>';
  return h}
 function chk(ok,t,d){return'<div class="check"><span class="ic">'+(ok?'&#9989;':'&#11036;')+'</span><div><b>'+t+'</b><div class="small mut">'+d+'</div></div></div>'}
@@ -688,7 +689,26 @@ function vSetup(){
  // rules
  const rules=Object.entries(S.rules).map(([k,r])=>({k,r,t:topOf(r)})).filter(x=>x.t).sort((a,b)=>b.t.n-a.t.n);
  h+='<div class="card"><h3>Vendors Books knows ('+rules.length+')</h3><p class="small mut" style="margin:-4px 0 8px">When a statement line contains the words on the left, it gets that category. Learned from Mike\'s ledger and from your fixes.</p><input type="search" id="ruleq" placeholder="Find a vendor" style="margin-bottom:8px"><div class="tblwrap" style="max-height:40vh"><table id="ruletbl"><tr><th>Matches</th><th>Payee name</th><th>Category</th><th class="n">Seen</th><th></th></tr>'+rules.map(x=>'<tr data-rk="'+esc(x.k.toLowerCase()+' '+x.r.payee.toLowerCase())+'"><td class="small"><code>'+esc(x.k)+'</code></td><td>'+esc(x.r.payee)+'</td><td class="small">'+esc(x.t.cat===x.t.sub?x.t.cat:x.t.cat+' › '+x.t.sub)+(x.t.share<.8?' <span class="chip rev">mixed</span>':'')+'</td><td class="n">'+x.t.n+'</td><td><button class="sm danger" data-delrule="'+esc(x.k)+'">&times;</button></td></tr>').join('')+'</table></div></div>';
- h+='<div class="card"><h3>Backup &amp; moving computers</h3><p class="small">Everything lives in this browser on this computer. Download a backup after each month close. To use Books on another computer, open this page there and drop the backup file on Upload.</p><div class="row"><button data-act="backup">&#11015; Download backup</button><button data-act="exportxl">&#11015; Excel (Mike\'s layout)</button><button data-act="exportcsv">&#11015; CSV of all lines</button><button class="danger" data-act="wipe">Erase everything on this computer</button></div></div>';
+ h+=sheetCard();
+ h+='<div class="card"><h3>Backup &amp; moving computers</h3><p class="small">Everything lives in this browser on this computer. Download a backup after each month close. To use Books on another computer, connect the Google Sheet above and load from it, or drop this backup file on Upload.</p><div class="row"><button data-act="backup">&#11015; Download backup</button><button data-act="exportxl">&#11015; Excel (Mike\'s layout)</button><button data-act="exportcsv">&#11015; CSV of all lines</button><button class="danger" data-act="wipe">Erase everything on this computer</button></div></div>';
+ return h}
+
+function sheetCard(){const c=sheetCfg(),on=c.url&&c.code;const info=UI.sheetInfo||{};
+ let h='<div class="card" id="gsheet"><h3>&#128196; Google Sheet (shared copy for Mike and the office)</h3>';
+ h+=on?'<div class="good">Connected'+(info.name?' to <b>'+esc(info.name)+'</b>':'')+'. '+(c.lastPush?'Last sent '+esc(c.lastPush.slice(0,16).replace('T',' '))+'. ':'')+(c.sheetUrl?'<a href="'+esc(c.sheetUrl)+'" target="_blank" rel="noopener">Open the Google Sheet</a>':'')+'</div>'+(info.error?'<div class="note">'+esc(info.error)+'</div>':'')
+  :'<p class="small">Every time you upload statements, Books fills a Google Sheet in Mike\'s layout: a TLog tab per year, Summary, P&amp;L, Monthly and Sales history. Mike opens the Sheet from any computer, or connects his own copy of Books to it and loads the same books.</p>';
+ h+='<div class="row" style="margin:8px 0"><label class="small">Web app link<br><input type="text" id="gsUrl" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(c.url||'')+'" style="width:420px"></label><label class="small">Passcode<br><input type="text" id="gsCode" value="'+esc(c.code||'')+'" style="width:150px" autocomplete="off"></label><label class="small">Your name<br><input type="text" id="gsWho" value="'+esc(c.who||'')+'" placeholder="Gio" style="width:110px"></label></div>'+
+  '<label class="small"><input type="checkbox" id="gsAuto" '+(c.auto!==false?'checked':'')+'> Send to the Sheet automatically after each upload, Claude sort and month close</label>'+
+  '<div class="row" style="margin-top:10px"><button class="pri" data-act="sheetsave">Save &amp; test</button><button data-act="sheetsend" '+(on?'':'disabled')+'>&#8593; Send to Google Sheet now</button><button data-act="sheetpull" '+(on?'':'disabled')+'>&#8595; Load books from the Sheet</button></div>'+
+  '<p class="small mut" style="margin:8px 0 0">The link and passcode stay in this browser only. They are not in the page\'s code or in backups. Edit in Books, not in the Sheet: each send rewrites the Books tabs (other tabs you add are left alone).</p>';
+ h+='<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">One-time setup (about 10 minutes)</summary><ol class="small" style="margin:8px 0;padding-left:20px">'+
+  '<li>Signed in to the SDLR Google account, make a new Google Sheet (sheets.new) and name it, for example "Books — Reliable Builders".</li>'+
+  '<li>In the Sheet: <b>Extensions → Apps Script</b>. Delete what is there and paste the script below (use the Copy button).</li>'+
+  '<li>Change <code>CHANGE-ME</code> to a long passcode. Press <b>Save</b>.</li>'+
+  '<li><b>Deploy → New deployment</b> → gear icon → <b>Web app</b>. Execute as: <b>Me</b>. Who has access: <b>Anyone</b>. Press Deploy and allow access when Google asks (it is your own script).</li>'+
+  '<li>Copy the <b>Web app URL</b> (ends in /exec) into "Web app link" above, type the passcode, press <b>Save &amp; test</b>, then <b>Send to Google Sheet now</b>.</li>'+
+  '<li>On Mike\'s computer: open this page, Setup, paste the same link and passcode, then <b>Load books from the Sheet</b>.</li></ol>'+
+  '<div class="row" style="margin-bottom:6px"><button class="sm" data-act="copyscript">Copy the script</button><span class="small mut">"Anyone" only means the link works without a Google sign-in. Nothing happens without the passcode.</span></div><textarea readonly style="min-height:140px">'+esc(APPS_SCRIPT)+'</textarea></details></div>';
  return h}
 
 /* ---------------- Claude sorting ---------------- */
@@ -705,35 +725,130 @@ function claudeModal(){const list=reviewList().slice(0,250);
   let n=0,bad=0;for(const a of arr){const t=S.txns.find(x=>x.id===a.id);if(!t)continue;if(!a.psj||a.psj==='?'){bad++;continue}
    if(!S.cats.some(c=>c.psj===a.psj&&c.cat===a.cat&&c.sub===a.sub)){bad++;continue}
    Object.assign(t,{psj:a.psj,cat:a.cat,sub:a.sub,conf:'claude',status:'ok'});if(a.payee)t.payee=a.payee;learn(t.payee,t.desc,t.psj,t.cat,t.sub,1);n++}
-  save();closeModal();toast('Claude sorted '+n+' lines'+(bad?' · '+bad+' left for you':''));render()}}
+  save();closeModal();sheetAuto();toast('Claude sorted '+n+' lines'+(bad?' · '+bad+' left for you':''));render()}}
 
-/* ---------------- Excel export (Mike's layout) ---------------- */
-async function exportXL(){
- await loadScript(XLSXJS);const y=UI.year;const list=S.txns.filter(t=>+t.date.slice(0,4)===y);
- const wb=XLSX.utils.book_new();const yy=String(y).slice(2);
+/* ---------------- Tabs in Mike's layout (used by the Excel download AND the Google Sheet) ---------------- */
+function buildTabs(y){
+ const list=S.txns.filter(t=>+t.date.slice(0,4)===y);const yy=String(y).slice(2);const tabs=[];
  const head=['Date','Payee|Beneficiary','Category','Subcategory','Pmt form','Invoice#','Income','Expense','Non Taxable CR','Non Taxable DB','Bank balance','Inv/Ref',S.prefix+'_Ref','PSJ Category','Account','Bank description'];
- const rows=[head];let bal=S.opening&&S.opening.date.slice(0,4)==y?S.opening.amount:(runningBalance((y-1)+'-12-31'));let n=0;
- if(S.opening&&S.opening.date.slice(0,4)==y)rows.push([S.opening.date,'Opening balance','Op. Balance','Op. Balance','','','','',S.opening.amount,'',bal,'Op. Balance',S.prefix+yy+'-000','00.Openning balance','','']);
+ const rows=[head];const own=S.opening&&S.opening.date.slice(0,4)==y;let bal=own?S.opening.amount:runningBalance((y-1)+'-12-31');
+ if(own)rows.push([S.opening.date,'Opening balance','Op. Balance','Op. Balance','','','','',S.opening.amount,'',bal,'Op. Balance',S.prefix+yy+'-000','00.Openning balance','','']);
  // keep Mike's own reference numbers; new lines continue after his highest one
- const refRe=new RegExp('^'+S.prefix+yy+'-(\\d+)$');n=list.reduce((m,t)=>{const x=(t.gref||'').match(refRe);return x?Math.max(m,+x[1]):m},0);
- for(const t of list){const k=kindOf(t.psj);const bl=k==='bal';if(bal!=null&&t.psj!==TRANSFER)bal+=signed(t);
+ const refRe=new RegExp('^'+S.prefix+yy+'-(\\d+)$');let n=list.reduce((m,t)=>{const x=(t.gref||'').match(refRe);return x?Math.max(m,+x[1]):m},0);
+ for(const t of list){const bl=kindOf(t.psj)==='bal';if(bal!=null&&t.psj!==TRANSFER)bal+=signed(t);
   const ref=t.gref&&refRe.test(t.gref)?t.gref:S.prefix+yy+'-'+String(++n).padStart(3,'0');
   rows.push([t.date,t.payee,t.cat||'NOT SORTED',t.sub||'',t.pmt||'',t.inv||'',!bl&&t.dir==='in'?t.amount:'',!bl&&t.dir==='out'?t.amount:'',bl&&t.dir==='in'?t.amount:'',bl&&t.dir==='out'?t.amount:'',bal==null?'':r2(bal),t.ref||'',ref,t.psj||'',t.acct||'',t.desc!==t.payee?t.desc:''])}
- const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:11},{wch:30},{wch:20},{wch:24},{wch:16},{wch:9},{wch:12},{wch:12},{wch:12},{wch:12},{wch:13},{wch:16},{wch:11},{wch:22},{wch:14},{wch:40}];
- XLSX.utils.book_append_sheet(wb,ws,S.prefix+yy+'_TLog');
+ tabs.push({name:S.prefix+yy+'_TLog',rows,cols:[11,30,20,24,16,9,12,12,12,12,13,16,11,22,14,40],money:[7,8,9,10,11]});
  // summary pivot
  const piv={};for(const t of list){const g=t.psj||'NOT SORTED',c=t.cat||'NOT SORTED';piv[g]=piv[g]||{};const o=piv[g][c]=piv[g][c]||[0,0,0,0];const k=kindOf(t.psj)==='bal';o[k?(t.dir==='in'?2:3):(t.dir==='in'?0:1)]+=t.amount}
  const sum=[['Row Labels','Sum of Income','Sum of Expense','Sum of Non Taxable CR','Sum of Non Taxable DB']];Object.keys(piv).sort((a,b)=>(psjNum(a)??99)-(psjNum(b)??99)).forEach(g=>{const tot=[0,0,0,0];Object.values(piv[g]).forEach(v=>v.forEach((x,i)=>tot[i]+=x));sum.push([g,...tot.map(x=>x?r2(x):'')]);Object.entries(piv[g]).forEach(([c,v])=>sum.push(['   '+c,...v.map(x=>x?r2(x):'')]))});
- XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sum),'Summary');
+ tabs.push({name:'Summary '+y,rows:sum,cols:[34,16,16,20,20],money:[2,3,4,5]});
  // P&L
- const p=plOf(list),pl=[[S.company||'Reliable Builders Inc.'],['Profit & Loss Statement '+y],['Generated '+todayStr()],[],['Income','',''],...Object.entries(p.byGroup).filter(([g])=>kindOf(g)==='inc').flatMap(([g,o])=>Object.entries(o.cats).map(([c,v])=>['   '+c,r2(v)])),['Total Income',r2(p.inc),1],[],['Cost of Sales'],...Object.entries(p.byGroup).filter(([g])=>isCOS(g)).flatMap(([g,o])=>Object.entries(o.cats).map(([c,v])=>['   '+c,r2(v)])),['Cost of Sales',r2(p.cos),p.inc?r2(p.cos/p.inc):''],['Operational Profit',r2(p.op),p.inc?r2(p.op/p.inc):''],[],['General Expenses'],...Object.entries(p.byGroup).filter(([g])=>kindOf(g)==='exp'&&!isCOS(g)).flatMap(([g,o])=>Object.entries(o.cats).map(([c,v])=>['   '+c,r2(v)])),['Total General Expenses',r2(p.ga),p.inc?r2(p.ga/p.inc):''],[],['Operational Gross Profit',r2(p.net),p.inc?r2(p.net/p.inc):'']];
- const pws=XLSX.utils.aoa_to_sheet(pl);pws['!cols']=[{wch:34},{wch:14},{wch:10}];XLSX.utils.book_append_sheet(wb,pws,'P&L');
+ const p=plOf(list);const lines=(f)=>Object.entries(p.byGroup).filter(([g])=>f(g)).flatMap(([g,o])=>Object.entries(o.cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>['   '+c,r2(v),p.inc?r2(v/p.inc):'']));
+ const pl=[[S.company||'Reliable Builders Inc.','',''],['Profit & Loss Statement '+y,'',''],['Updated '+todayStr(),'','% of sales'],['','',''],['Income','',''],...lines(g=>kindOf(g)==='inc'),['Total Income',r2(p.inc),1],['','',''],['Cost of Sales','',''],...lines(isCOS),['Cost of Sales',r2(p.cos),p.inc?r2(p.cos/p.inc):''],['Operational Profit',r2(p.op),p.inc?r2(p.op/p.inc):''],['','',''],['General Expenses','',''],...lines(g=>kindOf(g)==='exp'&&!isCOS(g)),['Total General Expenses',r2(p.ga),p.inc?r2(p.ga/p.inc):''],['','',''],['Operational Gross Profit',r2(p.net),p.inc?r2(p.net/p.inc):'']];
+ if(p.unsortedN)pl.push(['','',''],['Not sorted yet (left out): '+p.unsortedN+' lines',r2(p.unsorted),'']);
+ tabs.push({name:'P&L '+y,rows:pl,cols:[38,16,12],money:[2],pct:[3]});
  // monthly by category
  const cats=[...new Set(list.filter(t=>t.psj&&kindOf(t.psj)!=='bal').map(t=>t.psj+'||'+t.cat))].sort();const mrows=[['Group','Category',...MONTHS,'Total']];cats.forEach(k=>{const[g,c]=k.split('||');const a=Array(12).fill(0);list.filter(t=>t.psj===g&&t.cat===c).forEach(t=>a[+t.date.slice(5,7)-1]+=kindOf(g)==='inc'?signed(t):-signed(t));mrows.push([g,c,...a.map(r2),r2(a.reduce((x,z)=>x+z,0))])});
- XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(mrows),'Monthly');
- // sales
- const g=salesGrid();const srows=[['Year',...MONTHS_L,'Total']];Object.keys(g).sort().forEach(yr=>srows.push([+yr,...g[yr].map(v=>v==null?'':r2(v)),r2(g[yr].reduce((a,b)=>a+(b||0),0))]));XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(srows),'Sales');
- XLSX.writeFile(wb,'TLog'+S.prefix+yy+'_'+todayStr().slice(5).replace('-','')+'.xlsx');toast('Excel downloaded')}
+ const mp=monthly(y);mrows.push([],['','Total income',...mp.map(x=>r2(x.inc)),r2(mp.reduce((a,x)=>a+x.inc,0))],['','Total costs',...mp.map(x=>r2(x.exp)),r2(mp.reduce((a,x)=>a+x.exp,0))],['','Profit',...mp.map(x=>r2(x.net)),r2(mp.reduce((a,x)=>a+x.net,0))]);
+ tabs.push({name:'Monthly '+y,rows:mrows,cols:[22,26,11,11,11,11,11,11,11,11,11,11,11,11,13],money:[3,4,5,6,7,8,9,10,11,12,13,14,15]});
+ // sales history (all years)
+ const g=salesGrid();const srows=[['Year',...MONTHS_L,'Total']];Object.keys(g).sort().forEach(yr=>srows.push([+yr,...g[yr].map(v=>v==null?'':r2(v)),r2(g[yr].reduce((a,b)=>a+(b||0),0))]));
+ tabs.push({name:'Sales history',rows:srows,cols:[8,11,11,11,11,11,11,11,11,11,11,11,11,13],money:[2,3,4,5,6,7,8,9,10,11,12,13,14]});
+ return tabs}
+async function exportXL(){
+ await loadScript(XLSXJS);const y=UI.year;const wb=XLSX.utils.book_new();
+ for(const t of buildTabs(y)){const ws=XLSX.utils.aoa_to_sheet(t.rows);ws['!cols']=t.cols.map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,t.name.replace(/[\\\/?*\[\]:]/g,'').slice(0,31))}
+ XLSX.writeFile(wb,'TLog'+S.prefix+String(y).slice(2)+'_'+todayStr().slice(5).replace('-','')+'.xlsx');toast('Excel downloaded')}
+
+/* ---------------- Google Sheet link ----------------
+   The Sheet has a small Apps Script (shown in Setup) deployed as a web app. Books sends it:
+     ping -> sheet name + when it was last updated
+     push -> every year's tabs in Mike's layout + a hidden copy of all Books data (_books_data)
+     pull -> that hidden copy, so another computer (Mike's) loads the same books
+   The web app address and passcode are kept in this browser only (localStorage), never in this file
+   and never in a backup. */
+const SHEET_KEY='sdlr-books-sheet';
+function sheetCfg(){try{return JSON.parse(localStorage.getItem(SHEET_KEY))||{}}catch(e){return{}}}
+function setSheetCfg(c){localStorage.setItem(SHEET_KEY,JSON.stringify(c))}
+async function sheetCall(body){const c=sheetCfg();if(!c.url||!c.code)throw new Error('Connect the Google Sheet first (Setup → Google Sheet).');
+ let r;try{r=await fetch(c.url,{method:'POST',body:JSON.stringify(Object.assign({passcode:c.code},body)),headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow'})}catch(e){throw new Error('Could not reach the Google Sheet. Check the web app address, and that it is deployed with access "Anyone".')}
+ const txt=await r.text();let d;try{d=JSON.parse(txt)}catch(e){throw new Error('The Google Sheet answered with something unexpected. Is the address the /exec web app link?')}
+ if(!d.ok)throw new Error(d.error||'The Google Sheet refused the request');return d}
+let pushing=false;
+async function pushSheet(quiet){if(pushing)return;pushing=true;
+ try{if(!quiet)toast('Sending to the Google Sheet…');
+  const ys=[...new Set(S.txns.map(t=>+t.date.slice(0,4)))].sort();
+  const tabs=ys.flatMap(y=>buildTabs(y)).filter((t,i,a)=>t.name!=='Sales history'||a.findIndex(x=>x.name==='Sales history')===i);
+  S.savedAt=new Date().toISOString();S.savedBy=sheetCfg().who||'';
+  const d=await sheetCall({action:'push',tabs,state:JSON.stringify(S),savedAt:S.savedAt,savedBy:S.savedBy});
+  const c=sheetCfg();c.lastPush=S.savedAt;c.sheetUrl=d.url||c.sheetUrl;setSheetCfg(c);save();toast('Google Sheet updated ✓');if(UI.tab==='setup'||UI.tab==='close')render()}
+ catch(e){alert('Google Sheet: '+e.message)}finally{pushing=false}}
+async function pullSheet(){
+ try{const d=await sheetCall({action:'pull'});if(!d.state)return alert('The Google Sheet has no Books data yet. Send from the computer that has the books first.');
+  const st=JSON.parse(d.state);if(!Array.isArray(st.txns))throw new Error('The data in the Sheet is not readable');
+  if(S.txns.length&&!confirm('Replace the books on this computer with the Google Sheet copy ('+st.txns.length+' lines, saved '+(st.savedAt||'?').slice(0,16).replace('T',' ')+(st.savedBy?' by '+st.savedBy:'')+')?'))return;
+  S=Object.assign(blank(),st);save();const c=sheetCfg();c.lastPull=new Date().toISOString();setSheetCfg(c);UI.year=years()[0];toast('Loaded '+S.txns.length+' lines from the Google Sheet');go('overview')}
+ catch(e){alert('Google Sheet: '+e.message)}}
+async function checkSheetNewer(){const c=sheetCfg();if(!c.url||!c.code)return;try{const d=await sheetCall({action:'ping'});UI.sheetInfo=d;if(d.savedAt&&(!S.savedAt||d.savedAt>S.savedAt))UI.sheetNewer=d;else UI.sheetNewer=null;render()}catch(e){UI.sheetInfo={error:e.message}}}
+function sheetAuto(){const c=sheetCfg();if(c.url&&c.code&&c.auto!==false)pushSheet(true)}
+const APPS_SCRIPT=`/* Books -> Google Sheet. Paste into Extensions > Apps Script, set PASSCODE, then Deploy > New deployment > Web app
+   (Execute as: Me, Who has access: Anyone). Copy the /exec link into Books > Setup > Google Sheet. */
+const PASSCODE = 'CHANGE-ME';   // make this long; give it only to people who do the books
+
+function doPost(e) {
+  try {
+    const b = JSON.parse(e.postData.contents);
+    if (b.passcode !== PASSCODE) return out({ ok: false, error: 'Wrong passcode' });
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const props = PropertiesService.getDocumentProperties();
+    if (b.action === 'ping') return out({ ok: true, name: ss.getName(), url: ss.getUrl(), savedAt: props.getProperty('savedAt'), savedBy: props.getProperty('savedBy') });
+    if (b.action === 'pull') return out({ ok: true, state: readData(ss), savedAt: props.getProperty('savedAt') });
+    if (b.action === 'push') {
+      const lock = LockService.getDocumentLock(); lock.waitLock(30000);
+      try {
+        (b.tabs || []).forEach(t => writeTab(ss, t));
+        writeData(ss, b.state || '');
+        props.setProperties({ savedAt: b.savedAt || new Date().toISOString(), savedBy: b.savedBy || '' });
+      } finally { lock.releaseLock(); }
+      return out({ ok: true, url: ss.getUrl() });
+    }
+    return out({ ok: false, error: 'Unknown action' });
+  } catch (err) { return out({ ok: false, error: String(err) }); }
+}
+
+function writeTab(ss, t) {
+  const sh = ss.getSheetByName(t.name) || ss.insertSheet(t.name);
+  sh.clear();
+  const rows = t.rows || [];
+  if (!rows.length) return;
+  const w = Math.max.apply(null, rows.map(r => r.length));
+  const data = rows.map(r => { const x = r.slice(); while (x.length < w) x.push(''); return x; });
+  sh.getRange(1, 1, data.length, w).setValues(data);
+  sh.getRange(1, 1, 1, w).setFontWeight('bold').setBackground('#2E382B').setFontColor('#ffffff');
+  sh.setFrozenRows(1);
+  (t.money || []).forEach(c => { if (c <= w && data.length > 1) sh.getRange(2, c, data.length - 1, 1).setNumberFormat('$#,##0.00;-$#,##0.00;""'); });
+  (t.pct || []).forEach(c => { if (c <= w && data.length > 1) sh.getRange(2, c, data.length - 1, 1).setNumberFormat('0.0%;-0.0%;""'); });
+  (t.cols || []).forEach((wch, i) => { if (i < w) sh.setColumnWidth(i + 1, Math.max(60, wch * 7)); });
+}
+
+function writeData(ss, s) {
+  const sh = ss.getSheetByName('_books_data') || ss.insertSheet('_books_data');
+  sh.clear();
+  const size = 45000, chunks = [];
+  for (let i = 0; i < s.length; i += size) chunks.push([s.slice(i, i + size)]);
+  if (chunks.length) sh.getRange(1, 1, chunks.length, 1).setValues(chunks);
+  sh.hideSheet();
+}
+
+function readData(ss) {
+  const sh = ss.getSheetByName('_books_data');
+  if (!sh || sh.getLastRow() < 1) return '';
+  return sh.getRange(1, 1, sh.getLastRow(), 1).getValues().map(r => r[0]).join('');
+}
+
+function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+`;
 function exportCSV(){const h=['date','payee','category','subcategory','group','in','out','paid_with','account','ref','bank_description','status'];const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const rows=[h.join(',')].concat(S.txns.map(t=>[t.date,t.payee,t.cat,t.sub,t.psj,t.dir==='in'?t.amount:'',t.dir==='out'?t.amount:'',t.pmt,t.acct,t.ref,t.desc,t.status].map(q).join(',')));dl(new Blob([rows.join('\n')],{type:'text/csv'}),'books-all-lines-'+todayStr()+'.csv')}
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 async function restoreBackup(f){let d;try{d=JSON.parse(await f.text())}catch(e){throw new Error('This is not a Books backup file')}if(!d||!Array.isArray(d.txns))throw new Error('This is not a Books backup file');if(S.txns.length&&!confirm('Replace everything on this computer with the backup from '+(d.savedAt||'?').slice(0,10)+' ('+d.txns.length+' lines)?'))return;S=Object.assign(blank(),d);save();toast('Backup restored: '+S.txns.length+' lines');UI.year=years()[0];go('overview')}
@@ -772,7 +887,11 @@ document.addEventListener('click',async e=>{
  else if(a==='saveopen'){const d=$('#obd').value,v=parseFloat($('#oba').value);if(!d||isNaN(v))return alert('Enter a date and an amount');S.opening={date:d,amount:v};save();toast('Opening balance saved')}
  else if(a==='addacct'){const n=prompt('Account name');if(!n)return;addAccount(n,confirm('Bank account? OK = bank, Cancel = credit card')?'bank':'card');save();render()}
  else if(a==='addcat'){const p=$('#ncP').value.trim(),c=$('#ncC').value.trim(),s=$('#ncS').value.trim()||c;if(!p||!c||psjNum(p)==null)return alert('Give a group that starts with a number (like 29.General Expenses) and a category');ensureCat(p,c,s);save();render()}
- else if(a==='closemonth'){const m=b.dataset.m;if(S.closed[m])delete S.closed[m];else S.closed[m]=new Date().toISOString();save();render()}
+ else if(a==='sheetsave'){const c=sheetCfg();c.url=$('#gsUrl').value.trim();c.code=$('#gsCode').value.trim();c.who=$('#gsWho').value.trim();c.auto=$('#gsAuto').checked;if(c.url&&!/^https:\/\/script\.google(usercontent)?\.com\//.test(c.url))return alert('That doesn\'t look like an Apps Script web app link (it starts with https://script.google.com/macros/s/ and ends in /exec).');setSheetCfg(c);try{const d=await sheetCall({action:'ping'});c.sheetUrl=d.url;setSheetCfg(c);UI.sheetInfo=d;toast('Connected to '+d.name)}catch(err){UI.sheetInfo={error:err.message}}render()}
+ else if(a==='sheetsend')pushSheet(false);
+ else if(a==='sheetpull')pullSheet();
+ else if(a==='copyscript'){navigator.clipboard.writeText(APPS_SCRIPT).then(()=>toast('Script copied'))}
+ else if(a==='closemonth'){const m=b.dataset.m;if(S.closed[m])delete S.closed[m];else{S.closed[m]=new Date().toISOString();sheetAuto()}save();render()}
 });
 document.addEventListener('change',e=>{const T=e.target;
  if(T.closest('#mbox'))return;
@@ -800,7 +919,7 @@ window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTim
  UI.year=years()[0];
  const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))UI.tab=h;
  if(!S.txns.length&&UI.tab==='overview')UI.tab='overview';
- render();
+ render();checkSheetNewer();
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 })();
 </script>
