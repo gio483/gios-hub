@@ -152,6 +152,113 @@ window.FBG_POSTS = [
   "title": "Needs sidewalk photos",
   "need": "Otay Ranch needs a few real sidewalk photos of local houses before we can make this post.",
   "opts": []
+ },
+ {
+  "date": "2026-12-28",
+  "g": "eastlake",
+  "title": "Needs sidewalk photos",
+  "need": "Eastlake needs a few real sidewalk photos of local houses before we can make this post.",
+  "opts": []
+ },
+ {
+  "date": "2026-12-28",
+  "g": "sanmarcos",
+  "title": "San Marcos Full Backyard Remodel",
+  "opts": [
+   {
+    "img": "fbg/2026-12-28-sanmarcos.jpg?v=7035c36e",
+    "cap": "San Marcos neighbors, is the backyard still on your list for the new year?\n\nA lot of homes around here came with a small flat yard, a vinyl fence and not much else. The inside of the house gets finished, the years go by, and the back is still dirt or a square of tired grass that nobody uses.\n\nA small yard can do a lot when it is planned as one project. A covered patio off the back door for shade, a built in BBQ along the fence, a fire pit with stone seat walls, a clean rectangle of lawn for the kids or the dog, and a narrow planting bed to soften the fence. Everything has a spot and nothing feels crowded.\n\nJanuary is a good time to start planning if you want to be using it by spring. We do full backyard remodels, patio covers, pavers and planting all over San Marcos and North County, and we would be happy to come take a look at your yard. The estimate is free.\n\nCall or text 619.613.2511. Send a photo of your backyard if you have one and tell us what you would like to change.\n\nMike\nSan Diego Landscape Remodeling\n619.613.2511\nsandiegolandscaperemodeling.com",
+    "label": ""
+   }
+  ]
+ },
+ {
+  "date": "2026-12-29",
+  "g": "coronado",
+  "title": "Needs sidewalk photos",
+  "need": "Coronado needs a few real sidewalk photos of local houses before we can make this post.",
+  "opts": []
+ },
+ {
+  "date": "2026-12-29",
+  "g": "lakeside",
+  "title": "Lakeside Paver Driveway Yard Sign",
+  "opts": [
+   {
+    "img": "fbg/2026-12-29-lakeside.jpg?v=4d6d4481",
+    "cap": "Lakeside neighbors, where do you park the trailer?\n\nA lot of us out here have a trailer, a boat or an extra truck, and it ends up on the dirt beside the garage. The tires leave ruts, the weeds come up around it, and the old concrete driveway next to it is cracked anyway.\n\nOne way to fix both at once is a paver driveway with a matching parking pad on the side, running back to the gate. The base underneath gets built for the weight, a darker border keeps it looking sharp, and if a paver ever gets stained you can lift that one out and swap it. Add a clean lawn and some lavender and grasses by the house and the whole front looks put together.\n\nWe do paver driveways, parking pads, walkways, turf and planting all over Lakeside and East County, and we would be happy to come take a look at yours. The estimate is free.\n\nCall or text 619.613.2511. Send a photo of your driveway if you have one and tell us what you need to park there.\n\nMike\nSan Diego Landscape Remodeling\n619.613.2511\nsandiegolandscaperemodeling.com",
+    "label": ""
+   }
+  ]
+ },
+ {
+  "date": "2026-12-30",
+  "g": "escondido",
+  "title": "Escondido Cedar Pergola Backyard",
+  "opts": [
+   {
+    "img": "fbg/2026-12-30-escondido.jpg?v=153ca9fc",
+    "cap": "Escondido neighbors, does the back of your house bake all summer?\n\nIt gets hot up here, and a lot of backyards have a patio with nothing over it. The table is too hot to touch by lunch, the sun comes straight through the back windows, and the yard sits empty until dark.\n\nA cedar pergola is a simple way to change that. It breaks up the sun over the patio, it gives the table a real spot, and it makes the back of the house look finished. Put it over a new paver patio, add a lawn with a clean edge, some rosemary and a lemon tree along the fence, and it becomes the place where everyone eats dinner.\n\nIf you want shade before the heat comes back, winter is a good time to plan it. We build pergolas, patio covers, patios and planting all over Escondido and North County, and we would be happy to come take a look at yours. The estimate is free.\n\nCall or text 619.613.2511. Send a photo of your patio if you have one and tell us what time of day the sun hits it.\n\nMike\nSan Diego Landscape Remodeling\n619.613.2511\nsandiegolandscaperemodeling.com",
+    "label": ""
+   }
+  ]
+ },
+ {
+  "date": "2026-12-30",
+  "g": "alpine",
+  "title": "Alpine Hillside Storm Water Yard Sign",
+  "opts": [
+   {
+    "img": "fbg/2026-12-30-alpine.jpg?v=34d93aaf",
+    "cap": "Alpine neighbors, does the slope in front of your house keep ending up on your driveway?\n\nMost lots up here are on some kind of hill. When the slope is bare dirt, a little of it moves every year. You get ruts, you get mud on the driveway, and nothing you plant seems to stay put.\n\nThe fix is to hold the hill and give the water its own path. Low stone retaining walls make level spots, a river rock channel carries the storm water down to a drain, and native plants and mulch on each level hold the soil. The oaks and boulders you already have can stay right where they are, and it ends up looking like it belongs in Alpine.\n\nWe do hillside storm water work, retaining walls and planting all over Alpine and East County. We come out on a dry day, look at how the water moves on your lot and give you a free estimate.\n\nCall or text 619.613.2511. Send a photo of your slope if you have one and tell us what is going on.\n\nMike\nSan Diego Landscape Remodeling\n619.613.2511\nsandiegolandscaperemodeling.com",
+    "label": ""
+   }
+  ]
+ },
+ {
+  "date": "2026-12-30",
+  "g": "clairemont",
+  "title": "Needs sidewalk photos",
+  "need": "Clairemont needs a few real sidewalk photos of local houses before we can make this post.",
+  "opts": []
+ },
+ {
+  "date": "2026-12-31",
+  "g": "santee",
+  "title": "Santee Turf Front Yard Yard Sign",
+  "opts": [
+   {
+    "img": "fbg/2026-12-31-santee.jpg?v=ea9a4c94",
+    "cap": "Santee neighbors, how much of your weekend goes to a lawn that turns brown anyway?\n\nSummers here are tough on grass. You water it, mow it and feed it, and by August it still has dry spots. A lot of front yards end up half lawn and half dirt, and the water bill does not care.\n\nArtificial turf takes that chore off your list. It stays green all year with no mowing, and good turf does not have that shiny plastic look anymore. Add a straight paver walkway to the front door, a clean paver edge, and a small bed with agave, lavender and a few boulders, and the front of the house looks neat every single day.\n\nWe do turf, walkways, planting and driveways all over Santee and East County, and we would be happy to come take a look at yours. The estimate is free.\n\nHappy New Year, Santee. Call or text 619.613.2511. Send a photo of your front yard if you have one and tell us what you would like to change.\n\nMike\nSan Diego Landscape Remodeling\n619.613.2511\nsandiegolandscaperemodeling.com",
+    "label": ""
+   }
+  ]
+ },
+ {
+  "date": "2026-12-31",
+  "g": "temecula",
+  "title": "Needs sidewalk photos",
+  "need": "Murrieta and Temecula need a few real sidewalk photos of local houses before we can make this post.",
+  "opts": []
+ },
+ {
+  "date": "2027-01-01",
+  "g": "ncfriends",
+  "title": "North County New Front Yard Yard Sign",
+  "opts": [
+   {
+    "img": "fbg/2027-01-01-ncfriends.jpg?v=b953386e",
+    "cap": "Happy New Year, Escondido, Poway and North County neighbors. Is this the year the front yard finally gets done?\n\nA lot of the newer homes up here were handed over with a nice house, a concrete driveway and a front yard that was mostly dirt. Other yards were planted years ago and never really filled in. Either way you walk past it every day and it never feels finished.\n\nIt does not take much space to fix. A curved paver walkway to the front door, a low stone seat wall, a small lawn with a clean edge, and beds of lavender, rosemary, agave and citrus that do well in our weather. A few path lights along the walkway and it looks just as good when you get home at night.\n\nWe do walkways, driveways, planting, turf and lighting all over North County, and we would be happy to come take a look at yours. The estimate is free.\n\nCall or text 619.613.2511. Send a photo of the front of your house if you have one and tell us what you would like to change.\n\nMike\nSan Diego Landscape Remodeling\n619.613.2511\nsandiegolandscaperemodeling.com",
+    "label": ""
+   }
+  ]
+ },
+ {
+  "date": "2027-01-01",
+  "g": "otayranch",
+  "title": "Needs sidewalk photos",
+  "need": "Otay Ranch needs a few real sidewalk photos of local houses before we can make this post.",
+  "opts": []
  }
 ];
-window.FBG_LOADED = '2026-12-21 14:15';
+window.FBG_LOADED = '2026-12-26 09:29';
