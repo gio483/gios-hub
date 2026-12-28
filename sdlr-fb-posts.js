@@ -156,9 +156,14 @@ window.FBG_POSTS = [
  {
   "date": "2026-12-28",
   "g": "eastlake",
-  "title": "Needs sidewalk photos",
-  "need": "Eastlake needs a few real sidewalk photos of local houses before we can make this post.",
-  "opts": []
+  "title": "Eastlake Paver Driveway Yard Sign",
+  "opts": [
+   {
+    "img": "fbg/2026-12-28-eastlake.jpg?v=d42f39ca",
+    "cap": "Eastlake neighbors, does the front of your house look as good as the inside?\n\nA lot of the bigger homes around here still have the plain concrete driveway and the narrow walkway the builder poured. It is the largest thing you see from the street, and it is usually the last thing anyone gets around to.\n\nHere is what we do with a front yard like that:\n\n✅ Paver driveway with a darker border, all the way up to the garage\n✅ Wide paver steps that lead right to the front door\n✅ Low stucco walls with stone caps\n✅ Path lights so it looks good at night too\n✅ New planting that does well in our weather, and a clean lawn\n\nYou can do all of it as one project or start with just the driveway. January is a good time to plan if you want it done by spring, and if you have an HOA, tell us and we will plan around their rules from the start.\n\nWe work all over Eastlake and Chula Vista, and we would be happy to come take a look at yours. The estimate is free.\n\nCall or text 619.613.2511. Send a photo of your driveway if you have one and tell us what you would like to change.\n\nMike\nSan Diego Landscape Remodeling\n619.613.2511\nsandiegolandscaperemodeling.com",
+    "label": ""
+   }
+  ]
  },
  {
   "date": "2026-12-28",
@@ -261,4 +266,4 @@ window.FBG_POSTS = [
   "opts": []
  }
 ];
-window.FBG_LOADED = '2026-12-26 09:29';
+window.FBG_LOADED = '2026-12-28 12:52';
