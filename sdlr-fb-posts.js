@@ -161,7 +161,12 @@ window.FBG_POSTS = [
    {
     "img": "fbg/2026-12-28-eastlake.jpg?v=d42f39ca",
     "cap": "Eastlake neighbors, does the front of your house look as good as the inside?\n\nA lot of the bigger homes around here still have the plain concrete driveway and the narrow walkway the builder poured. It is the largest thing you see from the street, and it is usually the last thing anyone gets around to.\n\nHere is what we do with a front yard like that:\n\n✅ Paver driveway with a darker border, all the way up to the garage\n✅ Wide paver steps that lead right to the front door\n✅ Low stucco walls with stone caps\n✅ Path lights so it looks good at night too\n✅ New planting that does well in our weather, and a clean lawn\n\nYou can do all of it as one project or start with just the driveway. January is a good time to plan if you want it done by spring, and if you have an HOA, tell us and we will plan around their rules from the start.\n\nWe work all over Eastlake and Chula Vista, and we would be happy to come take a look at yours. The estimate is free.\n\nCall or text 619.613.2511. Send a photo of your driveway if you have one and tell us what you would like to change.\n\nMike\nSan Diego Landscape Remodeling\n619.613.2511\nsandiegolandscaperemodeling.com",
-    "label": ""
+    "label": "Yard Sign"
+   },
+   {
+    "img": "fbg/2026-12-28-eastlake-2.jpg?v=771a7177",
+    "cap": "Hi Eastlake, Mike here with San Diego Landscape Remodeling.\n\nHow many times did you cook outside this year, then carry everything back into the kitchen? A lot of backyards around here have a small slab by the back door, a grill on wheels and no shade, so everyone ends up back inside.\n\nHere is what we can build in a yard like that:\n\n✅ Covered patio with a wood ceiling and lights, tied into the look of your house\n✅ Outdoor kitchen with a built in grill, fridge and counter space\n✅ Paver patio with a darker border\n✅ Seat walls with stone caps, so there is always a place to sit\n✅ Turf that stays green all year, plus new planting and path lights\n\nYou can do the whole yard at once or start with the patio and add the rest later. If you want to be cooking out there this summer, now is a good time to start planning.\n\nWe work all over Eastlake and Chula Vista. The estimate is free.\n\nCall or text 619.613.2511. Send a photo of your backyard if you have one and tell us how you would like to use it.\n\nMike\nSan Diego Landscape Remodeling\n619.613.2511\nsandiegolandscaperemodeling.com",
+    "label": "Mike"
    }
   ]
  },
@@ -266,4 +271,4 @@ window.FBG_POSTS = [
   "opts": []
  }
 ];
-window.FBG_LOADED = '2026-12-28 12:52';
+window.FBG_LOADED = '2026-12-28 13:23';
