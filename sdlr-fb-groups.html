@@ -161,11 +161,31 @@ main{max-width:1320px}
 .vbar{background:#1b211a;color:#cfd5c7;font-size:12.5px;text-align:center;padding:7px 10px;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}
 .vbar a{color:#fff;text-decoration:none;padding:4px 10px;border-radius:99px;border:1px solid #3d4a3c;font-weight:600}
 .vbar a.on{background:var(--gold);border-color:var(--gold)}
+/* the open post always fits the window: photo on the left, caption scrolls, buttons stay on screen */
+.pane .sheet{height:calc(100vh - var(--hh,90px) - 40px);max-height:900px;grid-template-rows:minmax(0,1fr)}
+.pane .sheet .pic{min-height:0}.pane .sheet .pic img{max-height:100%}
+.dot{padding:0!important}
+.sheet .capbox{flex-shrink:0;overflow:visible}
+.sheet .foot{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sheet .foot .btn{font-size:13px;white-space:nowrap;gap:4px;padding:12px 4px}
+@media (min-width:981px) and (max-width:1240px){.split{grid-template-columns:300px 1fr;gap:16px}.pane .sheet{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
+/* Gio / Mike switch */
+.who{display:flex;background:rgba(255,255,255,.12);border-radius:99px;padding:3px;margin-bottom:9px}
+.who button{border:0;background:none;color:#dfe4d9;font-weight:700;font-size:14px;padding:9px 18px;border-radius:99px;cursor:pointer;display:flex;align-items:center;gap:7px;min-height:38px}
+.who button.on{background:var(--gold);color:#fff}
+.who em{font-style:normal;font-size:11px;line-height:1;background:rgba(255,255,255,.22);border-radius:99px;padding:4px 7px}
+.when-tip{font-size:12.5px;color:var(--mut);margin:-2px 4px 6px}
+.wkh{font:600 17px/1.2 Georgia,serif;margin:26px 4px 2px;padding-top:16px;border-top:1px solid var(--line)}
+.wkh small{font:500 12.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;color:var(--mut);margin-left:6px}
+.other{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font-size:13px;color:var(--mut);cursor:pointer;text-align:left;display:flex;justify-content:space-between;gap:10px;width:100%}
+.other b{color:var(--g)}
+@media (max-width:720px){.top-in{row-gap:4px}.sync{margin-bottom:2px}.who{order:3;width:100%;margin-bottom:4px}.who button{flex:1;justify-content:center}}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in">
   <div class="brand"><a href="./">&#8592; Hub</a><h1>Facebook Groups</h1><div class="sync" id="sync"><i></i><span>Loading…</span></div></div>
+  <div class="who" id="who" role="group" aria-label="Whose posts"><button data-who="gio">Gio</button><button data-who="mike">Mike</button></div>
   <nav class="tabs"><button data-v="board" class="on">Posts</button><button data-v="groups">Groups &amp; rules</button></nav>
 </div></header>
 <main id="app"></main>
@@ -260,14 +280,23 @@ const mondayOf=s=>{const t=dOf(s);t.setDate(t.getDate()-((t.getDay()+6)%7));retu
 const pretty=s=>dOf(s).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
 const short=s=>dOf(s).toLocaleDateString('en-US',{month:'numeric',day:'numeric'});
 const today=new Date();today.setHours(0,0,0,0);const TODAY=iso(today);
-const key=(date,g)=>date+'|'+g;
+/* whose posts are showing: Gio's or Mike's. ?who=mike opens on Mike's; the device remembers the last pick. */
+const PEOPLE={gio:'Gio',mike:'Mike'};
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let WHO=(new URLSearchParams(location.search).get('who')||lsGet('sdlr-fbg-who')||'gio').toLowerCase();if(!PEOPLE[WHO])WHO='gio';
+lsSet('sdlr-fbg-who',WHO);
+const key=(date,g,who)=>date+'|'+g+'|'+(who||WHO);
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
 /* posts: old hand-loaded ones, then load_week.py's (those win on the same day and group) */
 let ALL={};
 function loadPosts(){ALL={};
-  POSTS.forEach(p=>ALL[key(p.date,p.g)]={date:p.date,g:p.g,title:p.title,opts:[{img:p.img,cap:p.cap,label:''}]});
-  (window.FBG_POSTS||[]).forEach(p=>ALL[key(p.date,p.g)]=p);}
+  /* posts from before 2026-12-30 were one per group and signed Mike */
+  POSTS.forEach(p=>ALL[key(p.date,p.g,'mike')]={date:p.date,g:p.g,title:p.title,opts:[{img:p.img,cap:p.cap,label:''}]});
+  (window.FBG_POSTS||[]).forEach(p=>{for(const w in PEOPLE){
+    if(p.need){ALL[key(p.date,p.g,w)]=p;continue;}
+    const o=p.opts.filter(x=>(x.who||'mike')===w);
+    if(o.length)ALL[key(p.date,p.g,w)]={date:p.date,g:p.g,title:o[0].title||p.title,opts:o};else delete ALL[key(p.date,p.g,w)];}});}
 function service(p){
   if(!p||p.need) return '';
   let t=(p.title||'').replace(/\b(Yard Sign|Clean|Finished)\b/gi,'');
@@ -280,7 +309,9 @@ const LKEY='sdlr-fbg-posted-v2', API='/api/lifeos?ns=fbg';
 function loadLocal(){try{const v=JSON.parse(localStorage.getItem(LKEY));if(v)return v;}catch(e){}
   const out={};try{const old=JSON.parse(localStorage.getItem('sdlr-fbg-posted')||'{}');for(const k in old)out[k]={d:1,u:Number(old[k])||1};}catch(e){}return out;}
 let POSTED=loadLocal(), dirty={}, pushT=null;
-const isDone=k=>!!(POSTED[k]&&POSTED[k].d);
+/* check offs made before the Gio / Mike split were saved as date|group; they count as Mike's */
+const oldRec=k=>k.endsWith('|mike')?POSTED[k.slice(0,-5)]:null;
+const isDone=k=>{const r=POSTED[k];if(r&&r.d!==undefined)return !!r.d;const o=oldRec(k);return !!(o&&o.d);};
 const chosen=k=>(POSTED[k]&&POSTED[k].o)||0;
 function setRec(k,patch){POSTED[k]=Object.assign({},POSTED[k]||{},patch,{u:Date.now()});try{localStorage.setItem(LKEY,JSON.stringify(POSTED))}catch(e){}dirty[k]=POSTED[k];clearTimeout(pushT);pushT=setTimeout(push,600);}
 function sync(txt,cls){const e=$('#sync');e.className='sync '+(cls||'');e.querySelector('span').textContent=txt;}
@@ -373,7 +404,7 @@ function drawModal(){
   const s=ORDER[CUR];if(!s)return closePost();
   const g=G[s.g],k=key(s.date,s.g),st=state(s),p=s.post;
   const nav=`<div class="nav"><button class="ib" data-step="-1" ${CUR<=0?'disabled':''} aria-label="Previous">‹</button><button class="ib" data-step="1" ${CUR>=ORDER.length-1?'disabled':''} aria-label="Next">›</button><button class="ib" data-close aria-label="Close">×</button></div>`;
-  const head=`<div class="ih"><div><div class="when">${pretty(s.date)}</div><div class="gname">${esc(g.n)}</div></div>${nav}</div>`;
+  const head=`<div class="ih"><div><div class="when">${dOf(s.date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})} · ${PEOPLE[WHO]}’s post</div><div class="gname">${esc(g.n)}</div></div>${nav}</div>`;
   if(st==='need'){
     $('#mod').innerHTML=`<div class="sheet" style="grid-template-columns:1fr"><div class="info">${head}<div class="scroll"><div class="needbox"><b>No post this week for ${esc(SHORT[s.g]||g.n)}.</b><br>${esc(p.need)}<br><br>To fix it for good: take 3 to 5 phone photos of ordinary houses on a typical street in this area (from across the street, morning light, no people) and send them to Claude. After that this group gets a post every week.</div><div class="rule">${esc(g.rule)}</div></div></div></div>`;
     return;}
@@ -382,7 +413,7 @@ function drawModal(){
     <div class="info">${head}<div class="scroll">
       <div class="rule${g.links?'':' hot'}">${esc(g.rule)}${g.links?'':' Do not add the website.'}</div>
       ${optsHtml(p,k,oi)}
-      <div class="capbox">${esc(o.cap)}</div></div>
+      <div class="capbox">${esc(o.cap)}</div>${otherLine(s)}</div>
       <div class="foot">${actBtns(k,o)}</div></div></div>`;
 }
 
@@ -390,11 +421,21 @@ function drawModal(){
 function renderGroups(){
   const nm={MO:'Monday',TU:'Tuesday',WE:'Wednesday',TH:'Thursday',FR:'Friday','3TH':'3rd Thursday'};
   $('#app').innerHTML=`<h2 class="sec" style="margin-top:4px">Groups and their rules</h2><table class="gtable"><tr><th>Group</th><th>Day</th><th>Rule</th></tr>${GROUPS.map(g=>`<tr><td><b>${esc(g.n)}</b></td><td>${g.days.map(d=>nm[d]).join(', ')}</td><td>${esc(g.rule)}</td></tr>`).join('')}</table>
-  <p class="note">Every group gets its own photo and its own caption written for that town, like a neighbor talking, not an ad. Photos are edited from real street photos of the area. Front yards show our real yard sign with 619.613.2511; back yards have no sign. Everything we built looks brand new. Captions offer a free estimate (allowed in these groups only), are signed by Mike, and end with the phone number and website (La Mesa: no links). No hashtags. Poway Neighbors is on hold.</p>`;
+  <p class="note">Every group gets its own photo and its own caption written for that town, like a neighbor talking, not an ad. Photos are edited from real street photos of the area. Front yards show our real yard sign with 619.613.2511; back yards have no sign. Everything we built looks brand new. Captions offer a free estimate (allowed in these groups only), are signed by Gio or Mike (each person gets a separate photo and caption in every group), and end with the phone number and website (La Mesa: no links). No hashtags. Poway Neighbors is on hold.</p>`;
 }
 
 let VIEW='board';
-function render(){(VIEW==='board'?renderBoard:renderGroups)();if(CUR>=0)drawModal();}
+function drawWho(){document.querySelectorAll('#who button').forEach(b=>{const w=b.dataset.who,n=groupsOn(TODAY).filter(g=>{const k=key(TODAY,g.id,w),p=ALL[k];return p&&!p.need&&!isDone(k);}).length;
+  b.classList.toggle('on',w===WHO);b.setAttribute('aria-pressed',w===WHO);b.innerHTML=PEOPLE[w]+(n?` <em title="left to post today">${n} today</em>`:'');});}
+/* switch person but stay on the same group and day */
+function setWho(w){const at=CUR>=0&&ORDER[CUR];WHO=w;lsSet('sdlr-fbg-who',w);CUR=-1;
+  if(VIEW!=='board'){render();return;}
+  renderBoard();const i=at?ORDER.findIndex(s=>s.date===at.date&&s.g===at.g):-1;
+  if(i>=0&&state(ORDER[i])!=='none')CUR=i;else if(!matchMedia('(min-width:981px)').matches)closePost();
+  render();}
+function otherLine(s){const w=WHO==='gio'?'mike':'gio',k=key(s.date,s.g,w),p=ALL[k];if(!p||p.need||!p.opts[0])return '';
+  return `<button class="other" data-who="${w}"><span>${PEOPLE[w]}’s post for this group: <b>${esc(service(p))}</b></span><span>${isDone(k)?'✓ Posted':'See it ›'}</span></button>`;}
+function render(){drawWho();(VIEW==='board'?renderBoard:renderGroups)();if(CUR>=0)drawModal();}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');VIEW=b.dataset.v;render();scrollTo(0,0);});
 
 /* ---------- actions ---------- */
@@ -415,14 +456,15 @@ async function savePhoto(url,fn,btn){
     btn.innerHTML=o;flash(btn,'✓ Saved');
   }catch(e){btn.innerHTML=o;window.open(url,'_blank');toast('Press and hold the photo to save it');}}
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-zoom],[data-open],[data-opt],[data-save],[data-copy],[data-done],[data-step],[data-close],#lb')||e.target;
+  const t=e.target.closest('[data-who],[data-zoom],[data-open],[data-opt],[data-save],[data-copy],[data-done],[data-step],[data-close],#lb')||e.target;
   if(t.id==='lb'||t.closest&&t.closest('#lb')){$('#lb').classList.remove('show');return;}
+  if(t.dataset.who){setWho(t.dataset.who);return;}
   if(t.dataset.zoom){const lb=$('#lb');lb.querySelector('img').src=t.dataset.zoom;lb.classList.add('show');return;}
   if(t.dataset.open!==undefined){openPost(Number(t.dataset.open));return;}
   if(t.dataset.step){const n=CUR+Number(t.dataset.step);if(n>=0&&n<ORDER.length){CUR=n;drawModal();}return;}
   if(t.dataset.close!==undefined||t.id==='mod'){closePost();return;}
   if(t.dataset.opt){setRec(t.dataset.opt,{o:Number(t.dataset.i)});render();return;}
-  if(t.dataset.save){const k=t.dataset.save,[d,g]=k.split('|');savePhoto(optOf(k).img,`SDLR-${g}-${d}.jpg`,t);return;}
+  if(t.dataset.save){const k=t.dataset.save,[d,g]=k.split('|');savePhoto(optOf(k).img,`SDLR-${g}-${d}-${k.split('|')[2]}.jpg`,t);return;}
   if(t.dataset.copy){copyText(optOf(t.dataset.copy).cap,t);return;}
   if(t.dataset.done){const k=t.dataset.done,on=!isDone(k);setRec(k,{d:on?1:0});if(on)toast('Marked as posted');render();return;}
 });
@@ -440,7 +482,8 @@ document.addEventListener('touchend',e=>{if(CUR<0||sx===null)return;const dx=e.c
 </script>
 <script>
 /* ---- shared helpers for the A/B/C previews ---- */
-function postingDays(n){const out=[];for(let i=0;out.length<n&&i<21;i++){const d=addDays(TODAY,i),w=dOf(d).getDay();if(w>0&&w<6&&slotsOn(d).length)out.push(d);}return out;}
+/* every posting day from today to the last day that has a post loaded (at least two weeks) */
+function postingDays(){const out=[],last=Object.keys(ALL).map(k=>k.slice(0,10)).sort().pop()||TODAY;for(let i=0;i<14||(addDays(TODAY,i)<=last&&i<70);i++){const d=addDays(TODAY,i),w=dOf(d).getDay();if(w>0&&w<6&&slotsOn(d).length)out.push(d);}return out;}
 function missedRecent(){const m=[];for(let i=1;i<=7;i++){const d=addDays(TODAY,-i);slotsOn(d).forEach(s=>{if(state(s)==='missed')m.push(s);});}return m.reverse();}
 function dayLabel(d){return d===TODAY?'Today':d===addDays(TODAY,1)?'Tomorrow':dOf(d).toLocaleDateString('en-US',{weekday:'long'});}
 function thumbOf(s){const k=key(s.date,s.g),p=s.post;if(!p||p.need||!p.opts[0]||!p.opts[0].img)return '';return p.opts[Math.min(chosen(k),p.opts.length-1)].img;}
@@ -450,16 +493,18 @@ const WIDE=()=>matchMedia('(min-width:981px)').matches;
 const _open=openPost,_draw=drawModal,_close=closePost;
 renderBoard=function(){
   ORDER=[];
-  const days=postingDays(8),miss=missedRecent();
+  const days=postingDays(),miss=missedRecent();
   const it=s=>{ORDER.push(s);const i=ORDER.length-1,g=G[s.g],st=state(s),im=thumbOf(s),off=st==='none';
-    return `<button class="it${off?' off':''}${i===CUR?' sel':''}" ${off?'':`data-open="${i}"`}><div class="t${im?'':' ph'}">${im?`<img src="${im}" alt="" loading="lazy">`:''}</div>
+    return `<button class="it${off?' off':''}${i===CUR?' sel':''}" ${off?'':`data-open="${i}"`}><div class="t${im?'':' ph'}">${im?`<img src="${im.replace(/^fbg\/(?=\d{4}-)/,'fbg/t/')}" data-full="${im}" onerror="this.onerror=null;this.src=this.dataset.full" alt="" loading="lazy">`:''}</div>
       <div><div class="nm">${esc(SHORT[s.g]||g.n)}</div><div class="sv">${st==='need'?'Needs street photos':st==='none'?'Not made yet':esc(service(s.post))}</div></div><i class="dot ${st}" title="${CHIP[st]}"></i></button>`;};
-  let side='';
+  let side=`<div class="when-tip">${WHO==='gio'?'Gio posts in the morning, Mike in the late afternoon':'Mike posts in the late afternoon, Gio in the morning'}, so the same group never gets both at once.</div>`;
   const dayBlock=d=>{const ss=slotsOn(d),p=ss.filter(s=>state(s)==='posted').length;side+=`<div class="sh${d===TODAY?' t':''}"><span>${dayLabel(d)} · ${short(d)}</span><span>${p}/${ss.length}</span></div>`+ss.map(it).join('');};
   /* today first, then anything missed, then the days ahead (Gio, 2026-12-18) */
   if(days[0]===TODAY) dayBlock(TODAY);
   if(miss.length) side+=`<div class="sh"><span>Catch up</span><span>${miss.length} missed</span></div>`+miss.map(it).join('');
-  days.filter(d=>d!==TODAY).forEach(dayBlock);
+  let wk=mondayOf(TODAY);
+  days.filter(d=>d!==TODAY).forEach(d=>{const m=mondayOf(d);if(m!==wk){wk=m;const a=days.filter(x=>mondayOf(x)===m).flatMap(slotsOn);
+    side+=`<div class="wkh">Week of ${dOf(m).toLocaleDateString('en-US',{month:'long',day:'numeric'})}<small>${a.filter(s=>state(s)==='ready').length} of ${a.length} ready</small></div>`;}dayBlock(d);});
   if(CUR<0&&WIDE()){const f=ORDER.findIndex(s=>s.date>=TODAY&&state(s)==='ready');CUR=f>=0?f:ORDER.findIndex(s=>state(s)!=='none');}
   $('#app').innerHTML=`<div class="split"><div class="side">${side}</div><div class="pane" id="pane"></div></div><p class="note">Pick a post on the left; it opens on the right. Use the arrow keys to step through them.</p>`;
   const hh=document.querySelector('.top').offsetHeight;document.documentElement.style.setProperty('--hh',hh+'px');
