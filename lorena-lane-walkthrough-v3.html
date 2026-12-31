@@ -552,7 +552,7 @@
     stopPlay();
     var w = $("walk"); w.hidden = false; $("wload").hidden = false; $("wload").textContent = "Building your yard…";
     (window.THREE ? Promise.resolve() : loadScript("lorena-lane-walkthrough-v3/three.min.js"))
-      .then(function(){ return window.WalkMode ? null : loadScript("lorena-lane-walkthrough-v3/walk.js?v=2"); })
+      .then(function(){ return window.WalkMode ? null : loadScript("lorena-lane-walkthrough-v3/walk.js?v=3"); })
       .then(function(){ window.WalkMode.open(from); })
       .catch(function(){
         $("wload").textContent = "The 3D walk did not load. Please check your connection and try again.";

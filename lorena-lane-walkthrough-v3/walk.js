@@ -1,4 +1,5 @@
 /* Walk mode: a 3D model of the yard, built from the plan and dressed with real photo textures and plant cut-outs, that you can move around in.
+   It is lit for the hour just after sunset, to match the real-life views: a warm low sun, a sunset sky, glowing windows, wall lights and firelight.
    Plan coordinates: x runs 0 to 1400 (left to right), z runs 0 to 1271 (house at the top, lower garden at the bottom).
    11 plan units are about one foot. Heights are in the same units. */
 (function () {
@@ -94,7 +95,7 @@
   }
 
   /* ---------- state ---------- */
-  var el, canvas, renderer, scene, camera, ground, ring, markers = [], flames = [];
+  var el, canvas, renderer, scene, camera, ground, ring, markers = [], flames = [], fireL = null, fireHalo = null;
   var built = false, running = false, raf = 0, lastT = 0;
   var pos = { x: 560, z: 470 }, yaw = 0, pitch = -0.04, camY = EYE;
   var keys = {}, glide = null, turnTo = null, nearStop = -1, coarse = false;
@@ -103,7 +104,7 @@
   /* ---------- pictures ---------- */
   var TX = {}, ENV = null, ANISO = 4, skyG = null;
   var FILES = ["mask-a.png", "mask-b.png", "tx-grass.jpg", "tx-pebble.jpg", "tx-dg.jpg", "tx-mulch.jpg", "tx-concrete.jpg", "tx-gravel.jpg", "tx-stucco.jpg", "tx-shingle.jpg",
-    "pl-citrus.webp", "pl-shade.webp", "pl-olive.webp", "pl-snake.webp", "pl-grass.webp", "pl-veg.webp", "pl-fringe.webp", "pl-fountain.webp", "pl-brom.webp", "sky.jpg"];
+    "pl-citrus.webp", "pl-shade.webp", "pl-olive.webp", "pl-snake.webp", "pl-grass.webp", "pl-veg.webp", "pl-fringe.webp", "pl-fountain.webp", "pl-brom.webp", "sky-dusk.jpg"];
   function asset(n) {
     if (WT.assets && WT.assets[n]) return WT.assets[n];
     var base = WT.base || (/^data:/.test(WT.planSrc) ? "img/" : WT.planSrc.replace(/[^\/]*$/, ""));
@@ -251,6 +252,42 @@
     for (i = 1; i <= nh; i++) box(w, 1.1, 3.8, frame, 0, h * i / (nh + 1) - 0.55, 0, 0, g).castShadow = false;
   }
 
+  /* soft pools of warm light: flat pictures of a glow, all drawn together in one go */
+  var GL = { p: [], u: [], c: [], i: [] };
+  var UV_FULL = [0, 0, 1, 0, 1, 1, 0, 1], UV_HALF = [0, 0.5, 1, 0.5, 1, 0, 0, 0];
+  function glowQuad(a, b, c, d, uv, k) {
+    var base = GL.p.length / 3;
+    [a, b, c, d].forEach(function (q) { GL.p.push(q[0], q[1], q[2]); GL.c.push(k, k * 0.74, k * 0.42); });
+    Array.prototype.push.apply(GL.u, uv);
+    GL.i.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  /* a glow lying flat on the ground */
+  function glowFloor(x, z, r, k, y) {
+    var y0 = y != null ? y : hAt(x, z) + 0.9;
+    glowQuad([x - r, y0, z - r], [x + r, y0, z - r], [x + r, y0, z + r], [x - r, y0, z + r], UV_FULL, k);
+  }
+  /* a glow on an upright face: (x, z) is its middle, (ux, uz) runs along the face */
+  function glowFace(x, y, z, ux, uz, hw, hh, k, half) {
+    if (half) glowQuad([x - ux * hw, y, z - uz * hw], [x + ux * hw, y, z + uz * hw], [x + ux * hw, y - hh, z + uz * hw], [x - ux * hw, y - hh, z - uz * hw], UV_HALF, k);
+    else glowQuad([x - ux * hw, y - hh, z - uz * hw], [x + ux * hw, y - hh, z + uz * hw], [x + ux * hw, y + hh, z + uz * hw], [x - ux * hw, y + hh, z - uz * hw], UV_FULL, k);
+  }
+  function glowTex() {
+    var c = document.createElement("canvas"); c.width = c.height = 128; var g = c.getContext("2d"), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.16, "rgba(255,255,255,.62)"); r.addColorStop(0.45, "rgba(255,255,255,.2)"); r.addColorStop(0.75, "rgba(255,255,255,.05)"); r.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+    var t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
+  }
+  function flushGlow(tex) {
+    var g = new T.BufferGeometry();
+    g.setAttribute("position", new T.Float32BufferAttribute(GL.p, 3));
+    g.setAttribute("uv", new T.Float32BufferAttribute(GL.u, 2));
+    g.setAttribute("color", new T.Float32BufferAttribute(GL.c, 3));
+    g.setIndex(GL.i);
+    var m = new T.Mesh(g, new T.MeshBasicMaterial({ map: tex, vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, toneMapped: false, fog: false }));
+    m.renderOrder = 2; scene.add(m);
+    GL = { p: [], u: [], c: [], i: [] };
+  }
+
   var TREES = [
     [165, 628, 100, 300], [1254, 1044, 78, 250],
     [324, 565, 34, 105], [412, 684, 36, 110], [690, 715, 38, 118], [545, 815, 36, 108], [640, 855, 34, 104], [800, 830, 36, 112],
@@ -284,31 +321,37 @@
   function build() {
     scene = new T.Scene();
     ANISO = Math.min(coarse ? 4 : 8, renderer.capabilities.getMaxAnisotropy());
-    var SKY_TOP = new T.Color().setRGB(139 / 255, 187 / 255, 228 / 255, T.SRGBColorSpace), SKY_HIGH = new T.Color().setRGB(86 / 255, 142 / 255, 212 / 255, T.SRGBColorSpace);
+    /* the open sky above the photo takes its colour from the top edge of the photo, then deepens overhead */
+    var skyImg = TX["sky-dusk"].image, sc2 = document.createElement("canvas"); sc2.width = 16; sc2.height = 16;
+    var sx2 = sc2.getContext("2d"), top = [200, 170, 190];
+    try { sx2.drawImage(skyImg, 0, 0, skyImg.width, Math.max(1, skyImg.height * 0.02), 0, 0, 16, 16); var sd = sx2.getImageData(0, 0, 16, 16).data; top = [0, 0, 0]; for (var q = 0; q < sd.length; q += 4) { top[0] += sd[q] / 256; top[1] += sd[q + 1] / 256; top[2] += sd[q + 2] / 256; } } catch (err) {}
+    var SKY_TOP = new T.Color().setRGB(top[0] / 255, top[1] / 255, top[2] / 255, T.SRGBColorSpace);
+    var SKY_HIGH = new T.Color().setRGB(top[0] / 255 * 0.5 + 0.13, top[1] / 255 * 0.5 + 0.15, top[2] / 255 * 0.5 + 0.24, T.SRGBColorSpace);
     scene.background = SKY_TOP.clone();
-    scene.fog = new T.Fog(0xdde4ee, 2600, 13000);
+    scene.fog = new T.Fog(0xedc2a2, 2600, 13000);
 
     camera = new T.PerspectiveCamera(68, 1, 2, 9000);
     camera.rotation.order = "YXZ";
-    scene.add(new T.HemisphereLight(0xdce9ff, 0xb7a78a, 2.0));
-    var sun = new T.DirectionalLight(0xfff0d4, 3.5);
-    sun.position.set(200, 1050, 1420); sun.target.position.set(720, 0, 560); scene.add(sun.target);
+    /* the hour just after sunset: soft peach light from the whole sky, and a low warm sun from the south west */
+    scene.add(new T.HemisphereLight(0xffd3b4, 0x8d7460, 1.6));
+    var sun = new T.DirectionalLight(0xffae72, 2.5);
+    sun.position.set(-700, 470, 1500); sun.target.position.set(720, 0, 560); scene.add(sun.target);
     sun.castShadow = true;
     var sm = coarse ? 2048 : 4096; sun.shadow.mapSize.set(sm, sm);
     var sc = sun.shadow.camera; sc.left = -950; sc.right = 950; sc.top = 950; sc.bottom = -950; sc.near = 200; sc.far = 3200;
     sun.shadow.bias = -0.0005; sun.shadow.normalBias = 2.2;
     scene.add(sun);
 
-    /* what shiny things reflect: a soft blue sky over warm ground */
+    /* what shiny things reflect: a sunset sky over warm ground */
     var ec = document.createElement("canvas"); ec.width = 256; ec.height = 128;
     var ex = ec.getContext("2d"), eg = ex.createLinearGradient(0, 0, 0, 128);
-    eg.addColorStop(0, "#5a92d6"); eg.addColorStop(0.4, "#a9cdee"); eg.addColorStop(0.495, "#eef2f8"); eg.addColorStop(0.52, "#8f8a78"); eg.addColorStop(1, "#6b6a58");
+    eg.addColorStop(0, "#6f7fae"); eg.addColorStop(0.3, "#e9a98f"); eg.addColorStop(0.495, "#ffd9a0"); eg.addColorStop(0.52, "#8a7462"); eg.addColorStop(1, "#5d5046");
     ex.fillStyle = eg; ex.fillRect(0, 0, 256, 128);
     var et = new T.CanvasTexture(ec); et.mapping = T.EquirectangularReflectionMapping; et.colorSpace = T.SRGBColorSpace;
     var pm = new T.PMREMGenerator(renderer); ENV = pm.fromEquirectangular(et).texture; pm.dispose(); et.dispose();
 
     /* the sky and the neighborhood on the horizon: a photo wrapped around you, with open sky above it */
-    var R = 6400, st = TX.sky; st.colorSpace = T.SRGBColorSpace; st.wrapS = T.MirroredRepeatWrapping; st.repeat.set(4, 1); st.anisotropy = ANISO; st.needsUpdate = true;
+    var R = 6400, st = TX["sky-dusk"]; st.colorSpace = T.SRGBColorSpace; st.wrapS = T.MirroredRepeatWrapping; st.repeat.set(4, 1); st.anisotropy = ANISO; st.needsUpdate = true;
     var ch = 2 * Math.PI * R / 4 / (st.image.width / st.image.height);
     skyG = new T.Group(); scene.add(skyG);
     var dg = new T.SphereGeometry(R * 1.04, 24, 24, 0, Math.PI * 2, 0, Math.PI / 2 + 0.25), dp = dg.attributes.position, dc = [], tc = new T.Color();
@@ -350,6 +393,15 @@
     var stucco = tex("tx-stucco", 64, 0xd9cbb5), roof = tex("tx-shingle", 50, 0xd6cec8, Math.PI / 2);
     var white = lam(0xf6f4ee), wallW = tex("tx-stucco", 64, 0xf8f5ee), frame = lam(0xf8f7f3);
     var glass = new T.MeshStandardMaterial({ color: 0x9fb4c2, metalness: 1, roughness: 0.06, envMap: ENV, envMapIntensity: 1.25 });
+    /* house windows with the lights on inside */
+    var litT = drawn(64, 128, 46, function (c, w, h) {
+      var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#ffe7ae"); g.addColorStop(0.55, "#ffc766"); g.addColorStop(1, "#f29a3a");
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      var v = c.createLinearGradient(0, 0, w, 0); v.addColorStop(0, "rgba(190,96,30,.32)"); v.addColorStop(0.22, "rgba(190,96,30,0)"); v.addColorStop(0.78, "rgba(190,96,30,0)"); v.addColorStop(1, "rgba(190,96,30,.32)");
+      c.fillStyle = v; c.fillRect(0, 0, w, h);
+    }, 84);
+    var lit = new T.MeshBasicMaterial({ map: litT, toneMapped: false });
+    var GLOW = glowTex();
     var woodT = drawn(256, 256, 44, function (c, w, h) {
       c.fillStyle = "#a8845a"; c.fillRect(0, 0, w, h);
       for (var k = 0; k < 420; k++) { var y = rnd() * h, l = 30 + rnd() * 200, x = rnd() * w - 40; c.fillStyle = rnd() < 0.5 ? "rgba(70,45,22,.10)" : "rgba(235,205,160,.10)"; c.fillRect(x, y, l, 1 + rnd() * 1.6); }
@@ -371,10 +423,25 @@
     box(360, 99, 170, stucco, A[0] + a[0] * 180 - n[0] * 95, 0, A[1] + a[1] * 180 - n[1] * 95, wr);
     var r2 = gable(196, 46, 372, stucco, roof); r2.rotation.y = Math.atan2(a[0], a[1]);
     r2.position.set(A[0] - a[0] * 6 - n[0] * 95, 99, A[1] - a[1] * 6 - n[1] * 95); add(r2);
-    [[500, 40, 36, 42], [548, 3, 30, 76], [640, 3, 30, 76], [684, 40, 24, 42], [762, 3, 62, 76], [846, 3, 62, 76]].forEach(function (w) { win(w[0], w[1], 100.6, w[2], w[3], 0, frame, glass); });
-    win(960, 3, 116.6, 68, 76, 0, frame, glass); win(1052, 40, 116.6, 34, 42, 0, frame, glass);
+    [[500, 40, 36, 42], [548, 3, 30, 76], [640, 3, 30, 76], [684, 40, 24, 42], [762, 3, 62, 76], [846, 3, 62, 76]].forEach(function (w) { win(w[0], w[1], 100.6, w[2], w[3], 0, frame, lit); glowFloor(w[0], 100.6 + 34, 46 + w[2] * 0.5, w[1] < 10 ? 0.5 : 0.22, 0.8); });
+    win(960, 3, 116.6, 68, 76, 0, frame, lit); win(1052, 40, 116.6, 34, 42, 0, frame, lit); glowFloor(960, 152, 80, 0.5, 0.8);
     [[50, 3, 60, 76], [130, 40, 34, 42], [250, 40, 30, 42]].forEach(function (w) {
-      win(A[0] + a[0] * w[0] - n[0] * 9.4, w[1], A[1] + a[1] * w[0] - n[1] * 9.4, w[2], w[3], wr, frame, glass);
+      win(A[0] + a[0] * w[0] - n[0] * 9.4, w[1], A[1] + a[1] * w[0] - n[1] * 9.4, w[2], w[3], wr, frame, lit);
+      glowFloor(A[0] + a[0] * w[0] + n[0] * 24, A[1] + a[1] * w[0] + n[1] * 24, 44 + w[2] * 0.5, w[1] < 10 ? 0.45 : 0.2, 0.8);
+    });
+    /* wall lamps beside the doors, each with a halo on the stucco */
+    var lampM = new T.MeshBasicMaterial({ color: 0xfff0c8, toneMapped: false });
+    function sconce(x, z, ux, uz, nx, nz) {
+      box(4, 9, 3.4, dark, x + nx * 1.7, 58, z + nz * 1.7, -Math.atan2(uz, ux)).castShadow = false;
+      box(3, 5, 3.8, lampM, x + nx * 1.9, 56.5, z + nz * 1.9, -Math.atan2(uz, ux)).castShadow = false;
+      glowFace(x + nx * 0.8, 58, z + nz * 0.8, ux, uz, 40, 40, 0.95);
+    }
+    [594, 715, 804].forEach(function (sx) { sconce(sx, 100, 1, 0, 0, 1); });
+    sconce(912, 116, 1, 0, 0, 1); sconce(1020, 116, 1, 0, 0, 1);
+    [92, 192, 300].forEach(function (d) { sconce(A[0] + a[0] * d - n[0] * 10, A[1] + a[1] * d - n[1] * 10, a[0], a[1], n[0], n[1]); });
+    /* the lamps that light the patios */
+    [[602, 86, 168, 15000], [803, 82, 172, 15000], [1005, 82, 184, 15000]].forEach(function (l) {
+      var pl = new T.PointLight(0xffb062, l[3], 420, 2); pl.position.set(l[0], l[1], l[2]); scene.add(pl);
     });
 
     /* pergola */
@@ -425,6 +492,10 @@
       m.center.set(0.5, 0.06); m.position.set(1186 + f[0], 15.4, 554 + f[1]); m.scale.set(f[2], f[3], 1); m.userData = { w: f[2], h: f[3] }; scene.add(m); flames.push(m);
     });
     CHAIRS.forEach(function (p) { lounge(p[0], p[1], 1186, 554, grey, wood); });
+    fireL = new T.PointLight(0xff8436, 9000, 330, 2); fireL.position.set(1186, 34, 554); scene.add(fireL);
+    fireHalo = new T.Sprite(new T.SpriteMaterial({ map: GLOW, color: 0xff9a4a, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, transparent: true, fog: false, opacity: 0.7 }));
+    fireHalo.position.set(1186, 28, 554); fireHalo.scale.set(120, 120, 1); scene.add(fireHalo);
+    glowFloor(1186, 554, 95, 0.5);
 
     /* raised garden beds */
     [[255, 345, 0], [328, 345, 0], [408, 345, 0], [340, 445, 1]].forEach(function (b) {
@@ -437,13 +508,17 @@
     /* the long wall, the steps and the little lights */
     wallSeg(WALL[0], WALL[1], 8, -90, 29, wallW); wallSeg(WALL[1], WALL[2], 8, -90, 29, wallW);
     wallSeg(WALL[0], WALL[1], 11, 29, 31.4, concrete); wallSeg(WALL[1], WALL[2], 11, 29, 31.4, concrete);
-    var glow = new T.MeshBasicMaterial({ color: 0xffe9b8, transparent: true, opacity: 0.5, side: T.DoubleSide, toneMapped: false });
+    var bulb = new T.MeshBasicMaterial({ color: 0xfff1cc, toneMapped: false });
     function lights(a, b, every) {
       var dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, ry = -Math.atan2(dz, dx);
       for (var s = every / 2; s < L; s += every) [1, -1].forEach(function (side) {
         var x = a[0] + ux * s - uz * side * 4.5, z = a[1] + uz * s + ux * side * 4.5;
         box(6, 1.6, 2.4, dark, x, 19, z, ry).castShadow = false;
-        var g = new T.Mesh(new T.PlaneGeometry(7, 7), glow); g.position.set(x - uz * side * 0.4, 15.2, z + ux * side * 0.4); g.rotation.y = ry; scene.add(g);
+        box(4.6, 0.5, 1.8, bulb, x, 18.5, z, ry).castShadow = false;
+        /* light washing down the wall, and a pool of it on the ground below */
+        glowFace(x - uz * side * 0.1, 19.4, z + ux * side * 0.1, ux, uz, 21, 38, 1.0, true);
+        var gx2 = x - uz * side * 15, gz2 = z + ux * side * 15;
+        glowFloor(gx2, gz2, 27, 0.5);
       });
     }
     lights(WALL[0], WALL[1], 96); lights(WALL[1], WALL[2], 96);
@@ -520,6 +595,7 @@
       var r = gable(h[3] + 26, 50, h[2] + 26, nStucco[h[6]], roof); r.rotation.y = Math.PI / 2; r.position.set(-(h[2] + 26) / 2, 100, 0); g.add(r);
     });
     flushPlants();
+    flushGlow(GLOW);
 
     /* gold markers where the designer's views were taken */
     WT.STOPS.forEach(function (s, i) {
@@ -644,6 +720,7 @@
       else { card.hidden = false; $("wcardn").textContent = best + 1; $("wcardt").textContent = WT.STOPS[best].title; }
     }
     markers.forEach(function (m, i) { m.position.y = m.userData.y + Math.sin(now / 600 + i) * 3; m.material.opacity = (i === nearStop ? 0.35 : 0.95) * Math.max(0.1, Math.min(1, (Math.hypot(m.position.x - pos.x, m.position.z - pos.z) - 50) / 110)); });
+    if (fireL) { var fk = 0.86 + 0.1 * Math.sin(now / 83) + 0.06 * Math.sin(now / 31 + 1.7); fireL.intensity = 9000 * fk; fireHalo.material.opacity = 0.62 * fk; }
     flames.forEach(function (f, i) { var s = 0.85 + 0.25 * Math.sin(now / 90 + i * 2.1) + 0.1 * Math.sin(now / 37 + i); f.scale.set(f.userData.w * (1.12 - 0.12 * s), f.userData.h * s, 1); });
     if (ring.visible && ring.userData.hold) { var p = 1 + 0.12 * Math.sin(now / 120); ring.scale.set(p, p, 1); }
     /* little map */
@@ -774,7 +851,7 @@
       try {
         renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: "high-performance" });
         renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
-        renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+        renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
         build();
         mapC = $("wmapc"); mapX = mapC.getContext("2d");
         bind();
