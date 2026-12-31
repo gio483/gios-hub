@@ -51,6 +51,9 @@
   .nav[disabled]{opacity:.35;cursor:default}
   .zoom{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:10px;border:0;background:rgba(46,56,43,.78);color:var(--cream);display:grid;place-items:center}
   .zoom svg{width:18px;height:18px}
+  .look{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:2px;background:rgba(46,56,43,.9);border-radius:999px;padding:3px;backdrop-filter:blur(4px);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  .look button{border:0;background:transparent;color:var(--cream);font-size:12.5px;font-weight:600;letter-spacing:.02em;padding:0 14px;border-radius:999px;min-height:34px;white-space:nowrap;transition:background .15s,color .15s}
+  .look button[aria-pressed="true"]{background:var(--cream);color:var(--forest)}
 
   .cap{display:flex;flex-direction:column;gap:14px;padding:16px 4px 6px}
   .cap h2{font-family:var(--display);font-weight:600;font-size:clamp(24px,2.6vw,34px);line-height:1.1;margin:0 0 4px}
@@ -209,7 +212,7 @@
     <p>Two ways to see it. Take the guided tour through thirteen stops, or walk the yard yourself in 3D.</p>
   </div>
   <div class="modes">
-    <button class="mode on" id="modeTour"><b>Guided tour</b><span>Thirteen stops with the designer's views</span></button>
+    <button class="mode on" id="modeTour"><b>Guided tour</b><span>Thirteen stops, each one shown in real life</span></button>
     <button class="mode go" id="modeWalk"><b>Walk the yard</b><span>Move around freely in 3D, full screen</span></button>
   </div>
 
@@ -219,6 +222,10 @@
         <img class="shot on" id="shotA" alt="">
         <img class="shot" id="shotB" alt="">
         <div class="chip" id="chip">Stop 1 of 13</div>
+        <div class="look" role="group" aria-label="Choose how to see this view">
+          <button id="lookReal" aria-pressed="true">Real life</button>
+          <button id="lookDraw" aria-pressed="false">Designer's drawing</button>
+        </div>
         <button class="zoom" id="zoom" aria-label="Open this view full screen">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
         </button>
@@ -285,6 +292,7 @@
   <div class="foot">
     <strong id="lbtitle"></strong>
     <div>
+      <button class="btn" id="lblook">See the drawing</button>
       <button class="btn" id="lbprev">Back</button>
       <button class="btn" id="lbnext">Next</button>
     </div>
@@ -306,11 +314,11 @@
     <button class="r" data-k="right" aria-label="Turn right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
   </div>
   <div class="w-map" id="wmap" title="Tap the map to walk there"><img src="lorena-lane-walkthrough-v3/plan.jpg" alt=""><canvas id="wmapc"></canvas></div>
-  <div class="w-card" id="wcard" hidden><b id="wcardn">1</b><span id="wcardt"></span><button id="wview">See the designer's view</button></div>
+  <div class="w-card" id="wcard" hidden><b id="wcardn">1</b><span id="wcardt"></span><button id="wview">See it in real life</button></div>
   <div class="w-intro" id="wintro" hidden><div>
     <h2>Walk the yard</h2>
     <p id="wintrot"></p>
-    <small>This 3D yard is built from the plan. The plants and furniture are close stand-ins. For the exact detail, open the designer's view at any gold number.</small>
+    <small>This 3D yard is built from the plan. The plants and furniture are close stand-ins. For a real-life view of each spot, walk to any gold number.</small>
     <button class="btn primary" id="wstart">Start walking</button>
   </div></div>
   <div class="w-shot" id="wshot" hidden>
@@ -360,7 +368,10 @@
   var W = 1400, H = 1271, N = STOPS.length;
   var $ = function(id){ return document.getElementById(id); };
   var pad = function(n){ return (n < 10 ? "0" : "") + n; };
-  var src = function(i){ return "lorena-lane-walkthrough-v3/view-" + pad(i + 1) + ".jpg"; };
+  // Two looks for every stop: the real-life view and the designer's drawing.
+  var look = "real";
+  var src = function(i){ return "lorena-lane-walkthrough-v3/" + (look === "real" ? "real" : "view") + "-" + pad(i + 1) + ".jpg"; };
+  var tsrc = function(i){ return "lorena-lane-walkthrough-v3/" + (look === "real" ? "rthumb" : "thumb") + "-" + pad(i + 1) + ".jpg"; };
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var plan = $("plan"), you = $("you"), dots = $("dots"), thumbs = $("thumbs");
@@ -391,7 +402,7 @@
 
     var t = document.createElement("button");
     t.setAttribute("aria-label", "Stop " + (i + 1) + ": " + s.title);
-    t.innerHTML = '<img loading="lazy" alt="" src="lorena-lane-walkthrough-v3/thumb-' + pad(i + 1) + '.jpg"><b>' + (i + 1) + '</b>';
+    t.innerHTML = '<img loading="lazy" alt="" src="' + tsrc(i) + '"><b>' + (i + 1) + '</b>';
     t.addEventListener("click", function(){ stopPlay(); go(i); });
     thumbs.appendChild(t); tbtns.push(t);
   });
@@ -453,6 +464,20 @@
     if (i + 1 < N){ var pre = new Image(); pre.src = src(i + 1); }
     if ($("lb").classList.contains("open")){ $("lbimg").src = src(i); $("lbimg").alt = shots[front].alt; $("lbtitle").textContent = (i + 1) + ". " + s.title; }
   }
+
+  function setLook(m){
+    if (m === look) return;
+    look = m;
+    $("lookReal").setAttribute("aria-pressed", m === "real" ? "true" : "false");
+    $("lookDraw").setAttribute("aria-pressed", m === "real" ? "false" : "true");
+    $("lblook").textContent = m === "real" ? "See the drawing" : "See it in real life";
+    tbtns.forEach(function(t, k){ t.firstChild.src = tsrc(k); });
+    show(cur);
+    if ($("lb").classList.contains("open")) $("lbimg").src = src(cur);
+  }
+  $("lookReal").addEventListener("click", function(){ stopPlay(); setLook("real"); });
+  $("lookDraw").addEventListener("click", function(){ stopPlay(); setLook("draw"); });
+  $("lblook").addEventListener("click", function(){ setLook(look === "real" ? "draw" : "real"); });
 
   function next(){ go(cur === N - 1 ? 0 : cur + 1); }
   function prev(){ go(cur - 1); }
