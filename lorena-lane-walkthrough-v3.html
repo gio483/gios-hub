@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Lorena Lane Backyard · Walk-Through · Version 3</title>
+<meta name="description" content="Walk through the backyard design, one stop at a time.">
+<meta name="theme-color" content="#2E382B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --forest:#2E382B; --sage:#4E5D4A; --sage-soft:#DDE2D8; --gold:#BDA572; --gold-deep:#8C7645;
+    --ink:#1F1F1F; --muted:#5A5A55; --cream:#F5F1E8; --paper:#FAF6EC; --line:#E3DCCB;
+    --display:"Cormorant Garamond", Georgia, "Times New Roman", serif;
+    --body:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6}
+  button{font:inherit;color:inherit;cursor:pointer}
+  img{display:block;max-width:100%}
+  :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+  /* Top bar */
+  .bar{background:var(--forest);color:var(--cream);padding:12px max(18px,env(safe-area-inset-left)) 12px max(18px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .bar img{height:26px;width:auto}
+  .bar span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#D9D3C2;white-space:nowrap}
+
+  .wrap{max-width:1380px;margin:0 auto;padding:22px 22px 40px}
+  .intro{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 28px;margin:4px 0 18px}
+  .intro h1{font-family:var(--display);font-weight:500;font-size:clamp(30px,4.2vw,50px);line-height:1.04;letter-spacing:-.01em;margin:0;text-wrap:balance}
+  .intro p{margin:0;color:var(--muted);max-width:34rem;font-size:15.5px}
+
+  .grid{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(340px,1fr);gap:22px;align-items:start}
+
+  /* Viewer */
+  .stage{position:relative;aspect-ratio:16/9;background:#C9CCC8;border-radius:var(--r);overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.04),0 18px 40px -22px rgba(46,56,43,.55)}
+  .stage img.shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .55s ease;cursor:zoom-in}
+  .stage img.shot.on{opacity:1}
+  .chip{position:absolute;left:12px;top:12px;background:rgba(46,56,43,.88);color:var(--cream);font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:6px 11px;border-radius:999px;backdrop-filter:blur(4px)}
+  .nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:0;background:rgba(250,246,236,.92);color:var(--forest);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.22);transition:background .15s, transform .15s}
+  .nav:hover{background:#fff}
+  .nav:active{transform:translateY(-50%) scale(.95)}
+  .nav.prev{left:12px}.nav.next{right:12px}
+  .nav svg{width:20px;height:20px}
+  .nav[disabled]{opacity:.35;cursor:default}
+  .zoom{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:10px;border:0;background:rgba(46,56,43,.78);color:var(--cream);display:grid;place-items:center}
+  .zoom svg{width:18px;height:18px}
+
+  .cap{display:flex;flex-direction:column;gap:14px;padding:16px 4px 6px}
+  .cap h2{font-family:var(--display);font-weight:600;font-size:clamp(24px,2.6vw,34px);line-height:1.1;margin:0 0 4px}
+  .cap p{margin:0;color:#3d3d39;max-width:40rem}
+  .ctrl{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:1px solid var(--sage);background:transparent;color:var(--forest);border-radius:999px;padding:10px 18px;font-weight:600;font-size:14.5px;min-height:44px;white-space:nowrap;transition:background .15s,color .15s}
+  .btn:hover{background:var(--sage-soft)}
+  .btn.primary{background:var(--forest);border-color:var(--forest);color:var(--cream)}
+  .btn.primary:hover{background:var(--sage)}
+  .btn[disabled]{opacity:.4;cursor:default}
+
+  .dots{display:flex;gap:4px;margin:10px 4px 14px}
+  .dots i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .3s}
+  .dots i.done{background:var(--gold)}
+  .dots i.now{background:var(--forest)}
+
+  .thumbs{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 10px;scrollbar-width:thin;scroll-snap-type:x proximity}
+  .thumbs button{flex:0 0 auto;width:112px;padding:0;border:2px solid transparent;border-radius:9px;overflow:hidden;background:#ccc;position:relative;scroll-snap-align:center;opacity:.72;transition:opacity .2s,border-color .2s}
+  .thumbs button:hover{opacity:1}
+  .thumbs button.now{border-color:var(--forest);opacity:1}
+  .thumbs img{width:100%;aspect-ratio:16/9;object-fit:cover}
+  .thumbs b{position:absolute;left:5px;top:5px;min-width:20px;height:20px;border-radius:10px;background:rgba(46,56,43,.9);color:var(--cream);font-size:11px;font-weight:600;display:grid;place-items:center;padding:0 5px}
+
+  /* Plan */
+  .side{position:sticky;top:16px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+  .card header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px}
+  .card h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin:0;color:var(--sage);font-weight:600}
+  .toggle{border:1px solid var(--line);background:#fff;border-radius:999px;font-size:12.5px;padding:6px 12px;color:var(--muted);min-height:32px}
+  .toggle[aria-pressed="true"]{background:var(--forest);border-color:var(--forest);color:var(--cream)}
+  .plan{position:relative;border-radius:10px;overflow:hidden;background:#CFCFC9;aspect-ratio:1400/1271;touch-action:manipulation}
+  .plan>img{width:100%;height:100%;object-fit:cover}
+  .plan svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .pin{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--forest);color:#fff;font-size:12.5px;font-weight:600;display:grid;place-items:center;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.45);transition:transform .18s, background .18s;z-index:2}
+  .pin::after{content:"";position:absolute;inset:-9px}
+  .pin:hover{transform:translate(-50%,-50%) scale(1.14)}
+  .pin.seen{background:var(--sage)}
+  .pin.now{background:var(--gold);color:var(--ink);transform:translate(-50%,-50%) scale(1.22);z-index:3}
+  .lab{position:absolute;transform:translate(-50%,-50%);font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:rgba(31,31,31,.62);padding:2px 7px;border-radius:4px;white-space:nowrap;pointer-events:none;z-index:1;transition:opacity .2s}
+  .plan.nolabels .lab{opacity:0}
+  .hint{font-size:13.5px;color:var(--muted);margin:10px 2px 0}
+
+  footer{max-width:1380px;margin:0 auto;padding:0 22px 34px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:space-between;border-top:1px solid var(--line);padding-top:16px}
+  footer a{color:var(--forest);font-weight:600;text-decoration:none}
+
+  /* Full screen view */
+  .lb{position:fixed;inset:0;background:rgba(20,24,19,.96);z-index:50;display:none;flex-direction:column}
+  .lb.open{display:flex}
+  .lb .pic{flex:1;min-height:0;display:grid;place-items:center;padding:10px;overflow:auto}
+  .lb .pic img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+  .lb .foot{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--cream);padding:10px max(16px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-bottom))}
+  .lb .foot strong{font-family:var(--display);font-size:22px;font-weight:600}
+  .lb .foot div{display:flex;gap:8px}
+  .lb .btn{border-color:#8f9a8b;color:var(--cream)}
+  .lb .btn:hover{background:rgba(255,255,255,.12)}
+  .lb .x{position:absolute;right:14px;top:max(12px,env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;border:0;background:rgba(250,246,236,.14);color:#fff;font-size:22px;line-height:1}
+
+  @media (max-width:980px){
+    .wrap{padding:0 0 28px}
+    .intro{padding:16px 16px 0;margin-bottom:12px}
+    .intro p{font-size:14.5px}
+    .grid{grid-template-columns:1fr;gap:0}
+    .view{display:contents}
+    .stage{border-radius:0;position:sticky;top:0;z-index:20;box-shadow:0 8px 18px -12px rgba(0,0,0,.5)}
+    .nav{width:40px;height:40px}
+    .cap{gap:12px;padding:14px 16px 4px}
+    .ctrl{width:100%}
+    .ctrl .btn{flex:1;padding:10px 8px}
+    .dots{margin:10px 16px 12px}
+    .side{position:static;padding:0 12px;order:3}
+    .thumbs{order:4;padding:14px 12px 6px}
+    .thumbs button{width:96px}
+    .pin{width:25px;height:25px;font-size:11.5px;border-width:1.5px}
+    .lab{font-size:9px;padding:1px 5px}
+    .bar span{display:none}
+    footer{padding:16px 16px 30px;margin-top:8px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .stage img.shot,.pin,.dots i{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <img src="lorena-lane-walkthrough-v3/logo-cream.png" alt="San Diego Landscape Remodeling" width="720" height="108">
+  <span>Design walk-through · Version 3</span>
+</div>
+
+<main class="wrap">
+  <div class="intro">
+    <h1>Walk through your new backyard</h1>
+    <p>Thirteen stops, from the pergola to the lower garden path. Press Next to take the tour, or tap any number on the plan to stand in that spot.</p>
+  </div>
+
+  <div class="grid">
+    <section class="view" aria-label="View from the current stop">
+      <div class="stage" id="stage">
+        <img class="shot on" id="shotA" alt="">
+        <img class="shot" id="shotB" alt="">
+        <div class="chip" id="chip">Stop 1 of 13</div>
+        <button class="zoom" id="zoom" aria-label="Open this view full screen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+        <button class="nav prev" id="prevA" aria-label="Previous stop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button class="nav next" id="nextA" aria-label="Next stop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <div class="cap">
+        <div aria-live="polite">
+          <h2 id="title"></h2>
+          <p id="text"></p>
+        </div>
+        <div class="ctrl">
+          <button class="btn" id="prevB">Back</button>
+          <button class="btn" id="play" aria-pressed="false">Play tour</button>
+          <button class="btn primary" id="nextB">Next stop</button>
+        </div>
+      </div>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <div class="thumbs" id="thumbs" aria-label="All stops"></div>
+    </section>
+
+    <aside class="side">
+      <div class="card">
+        <header>
+          <h3>The plan, seen from above</h3>
+          <button class="toggle" id="labels" aria-pressed="true">Labels</button>
+        </header>
+        <div class="plan" id="plan">
+          <img src="lorena-lane-walkthrough-v3/plan.jpg" alt="Plan of the backyard seen from above, with the house along the top and the lower garden path along the bottom" width="1700" height="1543">
+          <svg viewBox="0 0 1400 1271" aria-hidden="true">
+            <defs>
+              <radialGradient id="beam" cx="0" cy="0" r="230" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#FFE9A6" stop-opacity="1"/>
+                <stop offset=".6" stop-color="#F5CF63" stop-opacity=".72"/>
+                <stop offset="1" stop-color="#F5CF63" stop-opacity=".12"/>
+              </radialGradient>
+            </defs>
+            <g id="you">
+              <path d="M0 0 L204 -110 A232 232 0 0 1 204 110 Z" fill="url(#beam)"/>
+              <path d="M0 0 L204 -110 M0 0 L204 110" stroke="#fff" stroke-opacity=".9" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+            </g>
+          </svg>
+        </div>
+        <p class="hint">The gold number is where you are standing. The light beam shows which way you are looking.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <span>San Diego Landscape Remodeling · Licensed general contractor, CSLB #1139785 · General liability insured</span>
+  <span>Questions about the design? Call or text <a href="tel:+16196132511">(619) 613-2511</a></span>
+</footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Full screen view">
+  <button class="x" id="lbx" aria-label="Close full screen">×</button>
+  <div class="pic"><img id="lbimg" alt=""></div>
+  <div class="foot">
+    <strong id="lbtitle"></strong>
+    <div>
+      <button class="btn" id="lbprev">Back</button>
+      <button class="btn" id="lbnext">Next</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Each stop: where you stand on the plan (x, y) and the point you look toward (tx, ty).
+  // Plan coordinates run 0 to 1400 across and 0 to 1271 down.
+  var STOPS = [
+    {x:320,  y:585, tx:900,  ty:330, title:"The whole yard",
+     text:"Start in the corner by the garden beds. From here you can see the lawn, the pebble courtyard, and the fire pit at the far end."},
+    {x:290,  y:470, tx:610,  ty:190, title:"Garden beds",
+     text:"Raised beds for vegetables and herbs, with a curved walkway that leads up to the pergola."},
+    {x:505,  y:345, tx:640,  ty:170, title:"Pergola lounge",
+     text:"A shaded place to sit, right outside the back doors, looking out over the lawn."},
+    {x:935,  y:420, tx:750,  ty:180, title:"Covered patio",
+     text:"The covered patio at the middle of the house, with the pergola lounge just beyond it."},
+    {x:770,  y:400, tx:1060, ty:200, title:"Dining patio",
+     text:"An outdoor dining table under cover, a planter at the corner, and the shed at the far side."},
+    {x:840,  y:520, tx:1190, ty:545, title:"Pebble courtyard",
+     text:"Looking across the pebble courtyard toward the shed and the fire pit corner."},
+    {x:1085, y:505, tx:1280, ty:600, title:"Fire pit",
+     text:"Four lounge chairs around a fire bowl, tucked into the corner, with soft lights along the wall."},
+    {x:1295, y:545, tx:650,  ty:430, title:"Looking back from the fire pit",
+     text:"From a seat by the fire you see the whole yard, all the way back to the garden beds."},
+    {x:650,  y:395, tx:390,  ty:570, title:"Lawn and steps",
+     text:"The lawn, the garden beds, and the steps that lead down to the lower garden."},
+    {x:345,  y:715, tx:640,  ty:770, title:"Lower garden path",
+     text:"Down the steps, a winding path runs through the lower garden, just below the wall."},
+    {x:780,  y:770, tx:1300, ty:870, title:"Along the path",
+     text:"Trees, flowering shrubs and boulders line the path as it curves toward the far corner."},
+    {x:980,  y:885, tx:480,  ty:640, title:"Looking back up",
+     text:"Partway along the path, looking back toward the steps and the house above."},
+    {x:1290, y:960, tx:700,  ty:420, title:"The full picture",
+     text:"From the far corner: the garden path on the left, the lit wall, and every space above it."}
+  ];
+  var LABELS = [
+    ["Pergola lounge",600,160],["Covered patio",805,85],["Dining patio",1010,160],
+    ["Garden beds",320,300],["Lawn",560,480],["Pebble courtyard",1010,335],
+    ["Shed",1290,380],["Fire pit",1190,615],["Steps",470,640],["Lower garden path",690,905]
+  ];
+  var W = 1400, H = 1271, N = STOPS.length;
+  var $ = function(id){ return document.getElementById(id); };
+  var pad = function(n){ return (n < 10 ? "0" : "") + n; };
+  var src = function(i){ return "lorena-lane-walkthrough-v3/view-" + pad(i + 1) + ".jpg"; };
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var plan = $("plan"), you = $("you"), dots = $("dots"), thumbs = $("thumbs");
+  var shots = [$("shotA"), $("shotB")], front = 0;
+  var cur = -1, seen = {}, timer = null, anim = null;
+  var pos = {x:STOPS[0].x, y:STOPS[0].y, a:0};
+  var pins = [], tbtns = [];
+
+  function angle(s){ return Math.atan2(s.ty - s.y, s.tx - s.x) * 180 / Math.PI; }
+
+  LABELS.forEach(function(l){
+    var d = document.createElement("span");
+    d.className = "lab"; d.textContent = l[0];
+    d.style.left = (l[1] / W * 100) + "%"; d.style.top = (l[2] / H * 100) + "%";
+    plan.appendChild(d);
+  });
+
+  STOPS.forEach(function(s, i){
+    var b = document.createElement("button");
+    b.className = "pin"; b.textContent = i + 1;
+    b.style.left = (s.x / W * 100) + "%"; b.style.top = (s.y / H * 100) + "%";
+    b.setAttribute("aria-label", "Stop " + (i + 1) + ": " + s.title);
+    b.title = s.title;
+    b.addEventListener("click", function(){ stopPlay(); go(i); });
+    plan.appendChild(b); pins.push(b);
+
+    dots.appendChild(document.createElement("i"));
+
+    var t = document.createElement("button");
+    t.setAttribute("aria-label", "Stop " + (i + 1) + ": " + s.title);
+    t.innerHTML = '<img loading="lazy" alt="" src="lorena-lane-walkthrough-v3/thumb-' + pad(i + 1) + '.jpg"><b>' + (i + 1) + '</b>';
+    t.addEventListener("click", function(){ stopPlay(); go(i); });
+    thumbs.appendChild(t); tbtns.push(t);
+  });
+
+  function place(){ you.setAttribute("transform", "translate(" + pos.x + " " + pos.y + ") rotate(" + pos.a + ")"); }
+
+  function walk(to){
+    if (anim) cancelAnimationFrame(anim);
+    var from = {x:pos.x, y:pos.y, a:pos.a};
+    var da = ((to.a - from.a + 540) % 360) - 180;
+    if (reduce){ pos = {x:to.x, y:to.y, a:to.a}; place(); return; }
+    var t0 = null, dur = 850;
+    (function step(ts){
+      if (t0 === null) t0 = ts;
+      var k = Math.min(1, (ts - t0) / dur);
+      var e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      pos.x = from.x + (to.x - from.x) * e;
+      pos.y = from.y + (to.y - from.y) * e;
+      pos.a = from.a + da * e;
+      place();
+      if (k < 1) anim = requestAnimationFrame(step);
+    })(performance.now());
+  }
+
+  function show(i){
+    var back = shots[1 - front], old = shots[front], want = src(i), done = false;
+    function swap(){
+      if (done) return;
+      done = true; back.onload = null;
+      if (cur !== i) return;
+      back.classList.add("on"); old.classList.remove("on");
+      front = shots.indexOf(back);
+    }
+    back.onload = swap;
+    back.alt = "View at stop " + (i + 1) + ": " + STOPS[i].title;
+    back.src = want;
+    if (back.complete && back.naturalWidth) swap();
+  }
+
+  function go(i, first){
+    i = Math.max(0, Math.min(N - 1, i));
+    if (i === cur) return;
+    cur = i; seen[i] = true;
+    var s = STOPS[i];
+    $("title").textContent = s.title;
+    $("text").textContent = s.text;
+    $("chip").textContent = "Stop " + (i + 1) + " of " + N;
+    pins.forEach(function(p, k){ p.classList.toggle("now", k === i); p.classList.toggle("seen", !!seen[k] && k !== i); });
+    tbtns.forEach(function(t, k){ t.classList.toggle("now", k === i); });
+    [].forEach.call(dots.children, function(d, k){ d.className = k === i ? "now" : (seen[k] ? "done" : ""); });
+    ["prevA","prevB","lbprev"].forEach(function(id){ $(id).disabled = i === 0; });
+    ["nextA","lbnext"].forEach(function(id){ $(id).disabled = i === N - 1; });
+    $("nextB").textContent = i === N - 1 ? "Start over" : "Next stop";
+    var to = {x:s.x, y:s.y, a:angle(s)};
+    if (first){ pos = to; place(); shots[0].src = src(i); shots[0].alt = "View at stop 1: " + s.title; }
+    else { walk(to); show(i); }
+    var tb = tbtns[i], box = thumbs;
+    box.scrollTo({left: tb.offsetLeft - box.offsetLeft - (box.clientWidth - tb.clientWidth) / 2, behavior: reduce ? "auto" : "smooth"});
+    if (i + 1 < N){ var pre = new Image(); pre.src = src(i + 1); }
+    if ($("lb").classList.contains("open")){ $("lbimg").src = src(i); $("lbimg").alt = shots[front].alt; $("lbtitle").textContent = (i + 1) + ". " + s.title; }
+  }
+
+  function next(){ go(cur === N - 1 ? 0 : cur + 1); }
+  function prev(){ go(cur - 1); }
+
+  function stopPlay(){
+    if (!timer) return;
+    clearInterval(timer); timer = null;
+    $("play").textContent = "Play tour"; $("play").setAttribute("aria-pressed", "false");
+  }
+  function startPlay(){
+    if (cur === N - 1) go(0);
+    $("play").textContent = "Pause"; $("play").setAttribute("aria-pressed", "true");
+    timer = setInterval(function(){ if (cur === N - 1) stopPlay(); else go(cur + 1); }, 4800);
+  }
+
+  $("nextA").addEventListener("click", function(){ stopPlay(); next(); });
+  $("nextB").addEventListener("click", function(){ stopPlay(); next(); });
+  $("prevA").addEventListener("click", function(){ stopPlay(); prev(); });
+  $("prevB").addEventListener("click", function(){ stopPlay(); prev(); });
+  $("play").addEventListener("click", function(){ timer ? stopPlay() : startPlay(); });
+  $("labels").addEventListener("click", function(){
+    var off = plan.classList.toggle("nolabels");
+    this.setAttribute("aria-pressed", off ? "false" : "true");
+  });
+
+  // Full screen view
+  var lb = $("lb");
+  function openLb(){
+    stopPlay();
+    $("lbimg").src = src(cur); $("lbimg").alt = shots[front].alt;
+    $("lbtitle").textContent = (cur + 1) + ". " + STOPS[cur].title;
+    lb.classList.add("open"); document.body.style.overflow = "hidden"; $("lbx").focus();
+  }
+  function closeLb(){ lb.classList.remove("open"); document.body.style.overflow = ""; $("zoom").focus(); }
+  $("zoom").addEventListener("click", openLb);
+  shots.forEach(function(s){ s.addEventListener("click", openLb); });
+  $("lbx").addEventListener("click", closeLb);
+  $("lbnext").addEventListener("click", next);
+  $("lbprev").addEventListener("click", prev);
+  lb.addEventListener("click", function(e){ if (e.target === lb || e.target.className === "pic") closeLb(); });
+
+  document.addEventListener("keydown", function(e){
+    if (e.key === "ArrowRight"){ stopPlay(); if (cur < N - 1) go(cur + 1); }
+    else if (e.key === "ArrowLeft"){ stopPlay(); prev(); }
+    else if (e.key === "Escape" && lb.classList.contains("open")) closeLb();
+  });
+
+  // Swipe left or right on the picture
+  function swipe(el){
+    var x0 = null, y0 = null;
+    el.addEventListener("touchstart", function(e){ x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
+    el.addEventListener("touchend", function(e){
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4){ stopPlay(); if (dx < 0){ if (cur < N - 1) go(cur + 1); } else prev(); }
+    }, {passive:true});
+  }
+  swipe($("stage")); swipe(lb);
+
+  if (plan.clientWidth < 440){
+    plan.classList.add("nolabels"); $("labels").setAttribute("aria-pressed", "false");
+  }
+
+  var start = parseInt((location.hash || "").replace("#", ""), 10);
+  go(start >= 1 && start <= N ? start - 1 : 0, true);
+})();
+</script>
+</body>
+</html>
