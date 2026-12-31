@@ -307,7 +307,7 @@
   <div class="w-intro" id="wintro" hidden><div>
     <h2>Walk the yard</h2>
     <p id="wintrot"></p>
-    <small>This is a simple 3D model built from the plan. For the full detail, open the designer's view at any gold number.</small>
+    <small>This 3D yard is built from the plan. The plants and furniture are close stand-ins. For the exact detail, open the designer's view at any gold number.</small>
     <button class="btn primary" id="wstart">Start walking</button>
   </div></div>
   <div class="w-shot" id="wshot" hidden>
@@ -524,7 +524,7 @@
     stopPlay();
     var w = $("walk"); w.hidden = false; $("wload").hidden = false; $("wload").textContent = "Building your yard…";
     (window.THREE ? Promise.resolve() : loadScript("lorena-lane-walkthrough-v3/three.min.js"))
-      .then(function(){ return window.WalkMode ? null : loadScript("lorena-lane-walkthrough-v3/walk.js"); })
+      .then(function(){ return window.WalkMode ? null : loadScript("lorena-lane-walkthrough-v3/walk.js?v=2"); })
       .then(function(){ window.WalkMode.open(from); })
       .catch(function(){
         $("wload").textContent = "The 3D walk did not load. Please check your connection and try again.";

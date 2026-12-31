@@ -1,4 +1,4 @@
-/* Walk mode: a simple 3D model of the yard, built from the plan, that you can move around in.
+/* Walk mode: a 3D model of the yard, built from the plan and dressed with real photo textures and plant cut-outs, that you can move around in.
    Plan coordinates: x runs 0 to 1400 (left to right), z runs 0 to 1271 (house at the top, lower garden at the bottom).
    11 plan units are about one foot. Heights are in the same units. */
 (function () {
@@ -100,15 +100,54 @@
   var keys = {}, glide = null, turnTo = null, nearStop = -1, coarse = false;
   var ray, v2;
 
+  /* ---------- pictures ---------- */
+  var TX = {}, ENV = null, ANISO = 4, skyG = null;
+  var FILES = ["mask-a.png", "mask-b.png", "tx-grass.jpg", "tx-pebble.jpg", "tx-dg.jpg", "tx-mulch.jpg", "tx-concrete.jpg", "tx-gravel.jpg", "tx-stucco.jpg", "tx-shingle.jpg",
+    "pl-citrus.webp", "pl-shade.webp", "pl-olive.webp", "pl-snake.webp", "pl-grass.webp", "pl-veg.webp", "pl-fringe.webp", "pl-fountain.webp", "pl-brom.webp", "sky.jpg"];
+  function asset(n) {
+    if (WT.assets && WT.assets[n]) return WT.assets[n];
+    var base = WT.base || (/^data:/.test(WT.planSrc) ? "img/" : WT.planSrc.replace(/[^\/]*$/, ""));
+    return base + n;
+  }
+  function loadAll(done, fail) {
+    var L = new T.TextureLoader(), left = FILES.length, bad = false;
+    FILES.forEach(function (n) {
+      L.load(asset(n), function (t) { TX[n.replace(/\.\w+$/, "")] = t; if (!--left && !bad) done(); }, undefined, function () { if (!bad) { bad = true; fail(); } });
+    });
+  }
+  /* a photo texture that repeats every `tile` plan units */
+  function tiled(name, tile, rot) {
+    var t = TX[name].clone(); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.MirroredRepeatWrapping;
+    t.repeat.set(1 / tile, 1 / tile); if (rot) t.rotation = rot; t.anisotropy = ANISO; t.needsUpdate = true; return t;
+  }
+  function tex(name, tile, color, rot) { return new T.MeshLambertMaterial({ map: tiled(name, tile, rot), color: color == null ? 0xffffff : color }); }
+  function drawn(w, h, tile, paint, tileV) {
+    var c = document.createElement("canvas"); c.width = w; c.height = h; paint(c.getContext("2d"), w, h);
+    var t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(1 / tile, 1 / (tileV || tile)); t.anisotropy = ANISO; return t;
+  }
+
   /* ---------- building blocks ---------- */
   function lam(color, opt) { var o = { color: color }; if (opt) for (var k in opt) o[k] = opt[k]; return new T.MeshLambertMaterial(o); }
   function add(mesh, parent, noShadow) {
     if (!noShadow) { mesh.castShadow = true; mesh.receiveShadow = true; }
     (parent || scene).add(mesh); return mesh;
   }
+  /* a box whose picture is measured in plan units, so a texture keeps its real size on any box */
   function box(w, h, d, mat, x, y0, z, ry, parent) {
-    var m = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
+    var g = new T.BoxGeometry(w, h, d), uv = g.attributes.uv, s = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+    for (var i = 0; i < 24; i++) uv.setXY(i, uv.getX(i) * s[i >> 2][0], uv.getY(i) * s[i >> 2][1]);
+    var m = new T.Mesh(g, mat);
     m.position.set(x, y0 + h / 2, z); if (ry) m.rotation.y = ry;
+    return add(m, parent);
+  }
+  /* a box with soft, rounded edges, for cushions */
+  function rbox(w, h, d, r, mat, x, y0, z, ry, parent) {
+    var b = Math.min(r, h / 2 - 0.05), hw = w / 2 - b, hd = d / 2 - b, cr = Math.max(0.05, Math.min(r, hw, hd)), s = new T.Shape();
+    s.moveTo(-hw + cr, -hd); s.lineTo(hw - cr, -hd); s.quadraticCurveTo(hw, -hd, hw, -hd + cr); s.lineTo(hw, hd - cr); s.quadraticCurveTo(hw, hd, hw - cr, hd);
+    s.lineTo(-hw + cr, hd); s.quadraticCurveTo(-hw, hd, -hw, hd - cr); s.lineTo(-hw, -hd + cr); s.quadraticCurveTo(-hw, -hd, -hw + cr, -hd);
+    var g = new T.ExtrudeGeometry(s, { depth: h - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 3, curveSegments: 4 });
+    g.rotateX(-Math.PI / 2);
+    var m = new T.Mesh(g, mat); m.position.set(x, y0 + b, z); if (ry) m.rotation.y = ry;
     return add(m, parent);
   }
   function cyl(rt, rb, h, mat, x, y0, z, segs, parent) {
@@ -132,104 +171,84 @@
     g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals();
     var m = new T.Mesh(g, mat); m.castShadow = false; m.receiveShadow = false; scene.add(m); return m;
   }
-  function fence(pts, hgt, mat, postMat, step, tile) {
+  function fence(pts, hgt, mat, postMat, step, tile, tileV) {
     for (var i = 0; i < pts.length - 1; i++) {
       var a = pts[i], b = pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / step));
       for (var k = 0; k < n; k++) {
         var p = [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n];
         var q = [a[0] + (b[0] - a[0]) * (k + 1) / n, a[1] + (b[1] - a[1]) * (k + 1) / n];
         var yp = hAt(p[0], p[1]) - 2, yq = hAt(q[0], q[1]) - 2;
-        quad(p, q, yp, yq, hgt, mat, (L / n) / tile, hgt / tile);
+        quad(p, q, yp, yq, hgt, mat, Math.round((L / n) / tile), hgt / (tileV || tile));
         cyl(1.4, 1.4, hgt + 4, postMat, p[0], yp, p[1], 6);
       }
       cyl(1.4, 1.4, hgt + 4, postMat, b[0], hAt(b[0], b[1]) - 2, b[1], 6);
     }
   }
-  function blob(x, y, z, r, mat, parent, sy) {
-    var m = new T.Mesh(new T.IcosahedronGeometry(r, 1), mat);
-    m.position.set(x, y, z); m.scale.y = sy || 0.85; m.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3);
-    return add(m, parent);
-  }
-  var greens, trunkMat;
-  function tree(x, z, r, ht, mats) {
-    var y = hAt(x, z);
-    cyl(r * 0.06, r * 0.09, ht * 0.62, trunkMat, x, y - 4, z, 7);
-    var n = r > 60 ? 8 : 5;
-    for (var i = 0; i < n; i++) {
-      var a = rnd() * 6.283, d = rnd() * r * 0.55;
-      blob(x + Math.cos(a) * d, y + ht * (0.62 + rnd() * 0.3), z + Math.sin(a) * d, r * (0.5 + rnd() * 0.28), mats[i % mats.length]);
+
+  /* ---------- plants: real cut-out photos on crossed panels ---------- */
+  var batches = {};
+  function plant(kind, x, z, h, y0, planes, far, wide) {
+    var t = TX["pl-" + kind], w = h * t.image.width / t.image.height * (wide || 1), key = kind + (far ? "-far" : "");
+    var b = batches[key] || (batches[key] = { kind: kind, far: !!far, p: [], u: [], n: [], e: [], i: [] });
+    var y = y0 != null ? y0 : hAt(x, z) - 1.5, a0 = rnd() * 3.1416, n = planes || 2;
+    for (var k = 0; k < n; k++) {
+      var a = a0 + k * Math.PI / n, cx = Math.cos(a) * w / 2, cz = Math.sin(a) * w / 2, base = b.p.length / 3, fl = rnd() < 0.5;
+      b.p.push(x - cx, y, z - cz, x + cx, y, z + cz, x + cx, y + h, z + cz, x - cx, y + h, z - cz);
+      b.u.push(fl ? 1 : 0, 0, fl ? 0 : 1, 0, fl ? 0 : 1, 1, fl ? 1 : 0, 1);
+      b.n.push(0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0);
+      var ex = -Math.sin(a), ez = Math.cos(a); b.e.push(ex, 0, ez, ex, 0, ez, ex, 0, ez, ex, 0, ez);
+      /* both faces, so each side is lit the same way */
+      b.i.push(base, base + 1, base + 2, base, base + 2, base + 3, base, base + 2, base + 1, base, base + 3, base + 2);
     }
   }
-  function shrub(x, z, r, mat) {
-    var y = hAt(x, z);
-    for (var i = 0; i < 3; i++) blob(x + (rnd() - 0.5) * r, y + r * 0.55, z + (rnd() - 0.5) * r, r * (0.55 + rnd() * 0.3), mat);
-  }
-  function spikes(x, z, h, mat, n, spread) {
-    var y = hAt(x, z);
-    for (var i = 0; i < n; i++) {
-      var m = new T.Mesh(new T.ConeGeometry(h * 0.09, h * (0.7 + rnd() * 0.5), 5), mat);
-      var a = rnd() * 6.283, d = rnd() * spread;
-      m.position.set(x + Math.cos(a) * d, y + h * 0.4, z + Math.sin(a) * d);
-      m.rotation.set((rnd() - 0.5) * 0.7, 0, (rnd() - 0.5) * 0.7);
-      add(m);
-    }
+  function flushPlants() {
+    Object.keys(batches).forEach(function (k) {
+      var b = batches[k], g = new T.BufferGeometry(), t = TX["pl-" + b.kind];
+      g.setAttribute("position", new T.Float32BufferAttribute(b.p, 3));
+      g.setAttribute("uv", new T.Float32BufferAttribute(b.u, 2));
+      g.setAttribute("normal", new T.Float32BufferAttribute(b.n, 3));
+      g.setAttribute("pn", new T.Float32BufferAttribute(b.e, 3));
+      g.setIndex(b.i);
+      t.colorSpace = T.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.needsUpdate = true;
+      var pmat = new T.MeshLambertMaterial({ map: t, alphaTest: 0.5, color: b.far ? 0xd3d8cc : 0xffffff });
+      /* a panel seen edge-on would show as a thin line, so it fades out as it turns side-on to you */
+      pmat.onBeforeCompile = function (s) {
+        s.vertexShader = "attribute vec3 pn;\nvarying float vEdge;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vec3 wpE = ( modelMatrix * vec4( position, 1.0 ) ).xyz;\n vEdge = abs( dot( normalize( cameraPosition.xz - wpE.xz ), normalize( pn.xz ) ) );");
+        s.fragmentShader = "varying float vEdge;\n" + s.fragmentShader.replace("#include <alphatest_fragment>", "diffuseColor.a *= smoothstep( 0.08, 0.34, vEdge );\n#include <alphatest_fragment>");
+      };
+      var m = new T.Mesh(g, pmat);
+      m.castShadow = !b.far; m.receiveShadow = false; scene.add(m);
+    });
+    batches = {};
   }
   function rock(x, z, r, mat) {
-    var m = new T.Mesh(new T.DodecahedronGeometry(r, 0), mat);
-    m.position.set(x, hAt(x, z) + r * 0.3, z); m.scale.set(1.15, 0.62, 0.9); m.rotation.y = rnd() * 3;
-    add(m);
+    var g = new T.SphereGeometry(r, 14, 10), p = g.attributes.position, a = rnd() * 6, b = rnd() * 6, c = rnd() * 6;
+    for (var i = 0; i < p.count; i++) {
+      var px = p.getX(i) / r, py = p.getY(i) / r, pz = p.getZ(i) / r;
+      var f = 1 + 0.16 * Math.sin(px * 3.1 + a) * Math.cos(py * 2.7 + b) + 0.1 * Math.sin(pz * 5.3 + c) + 0.06 * Math.sin(px * 9 + py * 7 + c);
+      p.setXYZ(i, px * r * f * 1.15, py * r * f * 0.62, pz * r * f * 0.9);
+    }
+    g.computeVertexNormals();
+    var m = new T.Mesh(g, mat); m.position.set(x, hAt(x, z) + r * 0.25, z); m.rotation.y = rnd() * 3; add(m);
   }
   /* A lounge chair that faces the point (fx, fz) */
   function lounge(x, z, fx, fz, cushion, frame, size) {
     var s = size || 34, g = new T.Group();
     g.position.set(x, hAt(x, z), z); g.rotation.y = Math.atan2(fx - x, fz - z); scene.add(g);
-    box(s, 5, s, frame, 0, 4, 0, 0, g);
-    box(s - 2, 9, s - 4, cushion, 0, 9, 1, 0, g);
-    box(s - 2, 24, 8, cushion, 0, 12, -s / 2 + 5, 0, g);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (l) { box(2.6, 8, 2.6, frame, l[0] * (s / 2 - 2), 0, l[1] * (s / 2 - 2), 0, g); });
+    box(s, 3, s, frame, 0, 7, 0, 0, g);
+    rbox(s - 5, 8, s - 6, 3, cushion, 0, 10, 2, 0, g);
+    rbox(s - 5, 22, 7, 3, cushion, 0, 13, -s / 2 + 5, 0, g).rotation.x = -0.2;
+    box(2.6, 9, s - 2, frame, -s / 2 + 1.3, 10, 0, 0, g); box(2.6, 9, s - 2, frame, s / 2 - 1.3, 10, 0, 0, g);
     return g;
   }
   function win(x, y0, z, w, h, ry, frame, glass) {
-    box(w + 7, h + 7, 2.4, frame, x, y0 - 3.5, z, ry);
-    var g = box(w, h, 3.2, glass, x, y0, z, ry); g.castShadow = false;
-  }
-
-  /* ---------- the ground picture ---------- */
-  function groundTexture(img) {
-    var c = document.createElement("canvas"), k = img.naturalWidth / W;
-    c.width = img.naturalWidth; c.height = img.naturalHeight;
-    var x = c.getContext("2d");
-    x.drawImage(img, 0, 0);
-    function patch(sx, sy, sw, sh) {
-      var p = document.createElement("canvas"); p.width = Math.round(sw * k); p.height = Math.round(sh * k);
-      p.getContext("2d").drawImage(img, sx * k, sy * k, sw * k, sh * k, 0, 0, p.width, p.height);
-      return x.createPattern(p, "repeat");
-    }
-    var mulch = patch(1040, 680, 130, 76), tan = patch(125, 415, 100, 44);
-    function dot(px, pz, r, fill) { x.fillStyle = fill; x.beginPath(); x.arc(px * k, pz * k, r * k, 0, 6.3); x.fill(); }
-    function poly(pts, fill) { x.fillStyle = fill; x.beginPath(); pts.forEach(function (p, i) { x[i ? "lineTo" : "moveTo"](p[0] * k, p[1] * k); }); x.closePath(); x.fill(); }
-    function clean(px, pz, r) {
-      /* swap only the near-black pixels (the plan's tree drawings) for mulch */
-      var x0 = Math.round((px - r) * k), y0 = Math.round((pz - r) * k), s = Math.round(2 * r * k);
-      var t = document.createElement("canvas"); t.width = t.height = s; var tx = t.getContext("2d");
-      tx.fillStyle = mulch; tx.fillRect(0, 0, s, s);
-      var a = x.getImageData(x0, y0, s, s), b = tx.getImageData(0, 0, s, s), A = a.data, B = b.data;
-      for (var i = 0; i < A.length; i += 4) if (A[i] * 0.3 + A[i + 1] * 0.59 + A[i + 2] * 0.11 < 74) { A[i] = B[i]; A[i + 1] = B[i + 1]; A[i + 2] = B[i + 2]; }
-      x.putImageData(a, x0, y0);
-    }
-    TREES.forEach(function (t) { if (t[2] > 60) dot(t[0], t[1], t[2] * 1.2, mulch); else clean(t[0], t[1], 62); });
-    clean(320, 568, 46);
-    CHAIRS.forEach(function (p) { dot(p[0], p[1], 24, tan); });
-    dot(1186, 554, 22, tan);
-    var conc = "#c9c9c5";
-    poly([[435, 0], [435, 40], [490, 40], [490, 247], [1120, 247], [1120, 0]], conc);
-    poly([[1106, 50], [1060, 224], [1400, 316], [1400, 0], [1120, 0]], conc);
-    poly(SHED, conc);
-    /* soften everything past the property line */
-    x.fillStyle = "#c6c5bb"; x.beginPath(); x.rect(0, 0, c.width, c.height);
-    LOT.forEach(function (p, i) { x[i ? "lineTo" : "moveTo"](p[0] * k, p[1] * k); }); x.closePath(); x.fill("evenodd");
-    var t = new T.CanvasTexture(c);
-    t.colorSpace = T.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    return t;
+    var g = new T.Group(); g.position.set(x, y0, z); if (ry) g.rotation.y = ry; scene.add(g);
+    box(w + 7, h + 7, 2.4, frame, 0, -3.5, 0, 0, g);
+    box(w, h, 3.2, glass, 0, 0, 0, 0, g).castShadow = false;
+    var nv = w > 50 ? 3 : (w > 28 ? 2 : 1), nh = h > 60 ? 3 : 1, i;
+    for (i = 1; i <= nv; i++) box(1.1, h, 3.8, frame, -w / 2 + w * i / (nv + 1), 0, 0, 0, g).castShadow = false;
+    for (i = 1; i <= nh; i++) box(w, 1.1, 3.8, frame, 0, h * i / (nh + 1) - 0.55, 0, 0, g).castShadow = false;
   }
 
   var TREES = [
@@ -240,25 +259,68 @@
   ];
   var CHAIRS = [[1160, 506], [1231, 528], [1137, 585], [1211, 599]];
 
-  function build(img) {
+  /* the ground shader: reads two mask pictures that say what each spot is made of, and blends real photos of each material */
+  var GROUND_GLSL = [
+    "#ifdef USE_MAP",
+    "  vec3 ma = texture2D( map, vMapUv ).rgb;",
+    "  vec3 mb = texture2D( tMaskB, vMapUv ).rgb;",
+    "  vec2 wu = vMapUv * vec2( 1400.0, 1271.0 );",
+    "  float macro = texture2D( tNoise, wu / 900.0 ).r * 0.6 + texture2D( tNoise, wu / 230.0 + 0.37 ).r * 0.4;",
+    "  vec3 cG = texture2D( tGrass, wu / 50.0 ).rgb;",
+    "  vec3 cP = texture2D( tPebble, wu / 38.0 ).rgb;",
+    "  vec3 cD = texture2D( tDg, wu / 48.0 ).rgb;",
+    "  vec3 cM = texture2D( tMulch, wu / 42.0 ).rgb;",
+    "  vec3 cC = texture2D( tConc, wu / 72.0 ).rgb;",
+    "  vec3 cE = texture2D( tGravel, wu / 24.0 ).rgb;",
+    "  float tot = ma.r + ma.g + ma.b + mb.r + mb.g + mb.b;",
+    "  vec3 inside = ( cG * ma.r + cP * ma.g + cD * ma.b + cM * mb.r + cC * mb.g + cE * mb.b ) / max( tot, 0.001 );",
+    "  vec3 outside = mix( cD * vec3( 0.6, 0.6, 0.52 ), cG * 0.85, smoothstep( 0.42, 0.62, macro ) );",
+    "  vec3 gcol = mix( outside, inside, clamp( tot, 0.0, 1.0 ) );",
+    "  gcol *= 0.84 + 0.32 * macro;",
+    "  diffuseColor.rgb *= gcol;",
+    "#endif"
+  ].join("\n");
+
+  function build() {
     scene = new T.Scene();
-    var sky = document.createElement("canvas"); sky.width = 4; sky.height = 256;
-    var sx = sky.getContext("2d"), gr = sx.createLinearGradient(0, 0, 0, 256);
-    gr.addColorStop(0, "#aebfca"); gr.addColorStop(0.55, "#d3dadc"); gr.addColorStop(1, "#e6e7e2");
-    sx.fillStyle = gr; sx.fillRect(0, 0, 4, 256);
-    var skyT = new T.CanvasTexture(sky); skyT.colorSpace = T.SRGBColorSpace; scene.background = skyT;
-    scene.fog = new T.Fog(0xdcdeda, 1700, 7000);
+    ANISO = Math.min(coarse ? 4 : 8, renderer.capabilities.getMaxAnisotropy());
+    var SKY_TOP = new T.Color().setRGB(139 / 255, 187 / 255, 228 / 255, T.SRGBColorSpace), SKY_HIGH = new T.Color().setRGB(86 / 255, 142 / 255, 212 / 255, T.SRGBColorSpace);
+    scene.background = SKY_TOP.clone();
+    scene.fog = new T.Fog(0xdde4ee, 2600, 13000);
 
     camera = new T.PerspectiveCamera(68, 1, 2, 9000);
     camera.rotation.order = "YXZ";
-    scene.add(new T.HemisphereLight(0xffffff, 0xb8ad9c, 2.1));
-    var sun = new T.DirectionalLight(0xfff3df, 2.3);
-    sun.position.set(250, 1100, 1350); sun.target.position.set(720, 0, 560); scene.add(sun.target);
+    scene.add(new T.HemisphereLight(0xdce9ff, 0xb7a78a, 2.0));
+    var sun = new T.DirectionalLight(0xfff0d4, 3.5);
+    sun.position.set(200, 1050, 1420); sun.target.position.set(720, 0, 560); scene.add(sun.target);
     sun.castShadow = true;
-    var sm = coarse ? 1024 : 2048; sun.shadow.mapSize.set(sm, sm);
+    var sm = coarse ? 2048 : 4096; sun.shadow.mapSize.set(sm, sm);
     var sc = sun.shadow.camera; sc.left = -950; sc.right = 950; sc.top = 950; sc.bottom = -950; sc.near = 200; sc.far = 3200;
-    sun.shadow.bias = -0.0006; sun.shadow.normalBias = 2.5;
+    sun.shadow.bias = -0.0005; sun.shadow.normalBias = 2.2;
     scene.add(sun);
+
+    /* what shiny things reflect: a soft blue sky over warm ground */
+    var ec = document.createElement("canvas"); ec.width = 256; ec.height = 128;
+    var ex = ec.getContext("2d"), eg = ex.createLinearGradient(0, 0, 0, 128);
+    eg.addColorStop(0, "#5a92d6"); eg.addColorStop(0.4, "#a9cdee"); eg.addColorStop(0.495, "#eef2f8"); eg.addColorStop(0.52, "#8f8a78"); eg.addColorStop(1, "#6b6a58");
+    ex.fillStyle = eg; ex.fillRect(0, 0, 256, 128);
+    var et = new T.CanvasTexture(ec); et.mapping = T.EquirectangularReflectionMapping; et.colorSpace = T.SRGBColorSpace;
+    var pm = new T.PMREMGenerator(renderer); ENV = pm.fromEquirectangular(et).texture; pm.dispose(); et.dispose();
+
+    /* the sky and the neighborhood on the horizon: a photo wrapped around you, with open sky above it */
+    var R = 6400, st = TX.sky; st.colorSpace = T.SRGBColorSpace; st.wrapS = T.MirroredRepeatWrapping; st.repeat.set(4, 1); st.anisotropy = ANISO; st.needsUpdate = true;
+    var ch = 2 * Math.PI * R / 4 / (st.image.width / st.image.height);
+    skyG = new T.Group(); scene.add(skyG);
+    var dg = new T.SphereGeometry(R * 1.04, 24, 24, 0, Math.PI * 2, 0, Math.PI / 2 + 0.25), dp = dg.attributes.position, dc = [], tc = new T.Color();
+    for (var di = 0; di < dp.count; di++) {
+      var el2 = Math.asin(Math.max(-1, Math.min(1, dp.getY(di) / (R * 1.04))));
+      tc.copy(SKY_TOP).lerp(SKY_HIGH, sstep(0.6, 1.5, el2)); dc.push(tc.r, tc.g, tc.b);
+    }
+    dg.setAttribute("color", new T.Float32BufferAttribute(dc, 3));
+    var dome = new T.Mesh(dg, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide, fog: false, toneMapped: false, depthWrite: false }));
+    dome.renderOrder = -3; dome.frustumCulled = false; skyG.add(dome);
+    var band = new T.Mesh(new T.CylinderGeometry(R, R, ch, 72, 1, true), new T.MeshBasicMaterial({ map: st, side: T.BackSide, fog: false, toneMapped: false, depthWrite: false }));
+    band.position.y = ch * 0.4; band.renderOrder = -2; band.frustumCulled = false; skyG.add(band);
 
     /* ground, shaped so the lower garden sits below the wall */
     var gx = 140, gz = 127, geo = new T.PlaneGeometry(W, H, gx, gz);
@@ -266,20 +328,40 @@
     var pa = geo.attributes.position;
     for (var i = 0; i < pa.count; i++) pa.setY(i, hAt(pa.getX(i), pa.getZ(i)));
     geo.computeVertexNormals();
-    ground = new T.Mesh(geo, new T.MeshLambertMaterial({ map: groundTexture(img) }));
+    ["mask-a", "mask-b"].forEach(function (n) { var m = TX[n]; m.generateMipmaps = false; m.minFilter = T.LinearFilter; m.needsUpdate = true; });
+    function raw(name) { var t = TX[name]; t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.MirroredRepeatWrapping; t.anisotropy = ANISO; t.needsUpdate = true; return { value: t }; }
+    var nc = document.createElement("canvas"); nc.width = nc.height = 64; var nx2 = nc.getContext("2d"), nd = nx2.createImageData(64, 64);
+    for (var ni = 0; ni < nd.data.length; ni += 4) { var nv = Math.floor(rnd() * 255); nd.data[ni] = nd.data[ni + 1] = nd.data[ni + 2] = nv; nd.data[ni + 3] = 255; }
+    nx2.putImageData(nd, 0, 0);
+    var noiseT = new T.CanvasTexture(nc); noiseT.wrapS = noiseT.wrapT = T.RepeatWrapping;
+    var GU = { tMaskB: { value: TX["mask-b"] }, tNoise: { value: noiseT }, tGrass: raw("tx-grass"), tPebble: raw("tx-pebble"), tDg: raw("tx-dg"), tMulch: raw("tx-mulch"), tConc: raw("tx-concrete"), tGravel: raw("tx-gravel") };
+    var gm = new T.MeshLambertMaterial({ map: TX["mask-a"] });
+    gm.onBeforeCompile = function (s) {
+      for (var k in GU) s.uniforms[k] = GU[k];
+      s.fragmentShader = "uniform sampler2D tMaskB, tNoise, tGrass, tPebble, tDg, tMulch, tConc, tGravel;\n" + s.fragmentShader.replace("#include <map_fragment>", GROUND_GLSL);
+    };
+    ground = new T.Mesh(geo, gm);
     ground.receiveShadow = true; scene.add(ground);
-    var far = new T.Mesh(new T.CircleGeometry(8000, 40), new T.MeshLambertMaterial({ color: 0xc6c5bb }));
+    var farT = tiled("tx-dg", 1); farT.repeat.set(190, 190);
+    var far = new T.Mesh(new T.CircleGeometry(8000, 40), new T.MeshLambertMaterial({ map: farT, color: 0x8f9272 }));
     far.rotation.x = -Math.PI / 2; far.position.set(700, -78.5, 600); scene.add(far);
 
-    var stucco = lam(0xcdbba6), roof = lam(0x7a5546), white = lam(0xf4f2ec), wallW = lam(0xefece4);
-    var frame = lam(0xf7f6f2), glass = lam(0xa9bac4), wood = lam(0xb99a6f), cream = lam(0xece6d8), grey = lam(0xbdbbb5);
-    var dark = lam(0x3a3936), metal = lam(0xb4b9bd), soil = lam(0x4d3b2e), concrete = lam(0xa7a7a3);
-    greens = [lam(0x2f4a2b, { flatShading: true }), lam(0x3b5a33, { flatShading: true }), lam(0x24391f, { flatShading: true })];
-    var leafy = [lam(0x47703a, { flatShading: true }), lam(0x3c6232, { flatShading: true }), lam(0x55803f, { flatShading: true })];
-    var olive = [lam(0x8a9a78, { flatShading: true }), lam(0x7b8c6c, { flatShading: true })];
-    var pink = lam(0xc77b8c, { flatShading: true }), plum = lam(0x8d5c86, { flatShading: true }), grass = lam(0x5f8a45, { flatShading: true });
-    var redleaf = lam(0x8b3f3a, { flatShading: true }), stone = lam(0x8f8f8a, { flatShading: true });
-    trunkMat = lam(0x5b4636);
+    /* materials */
+    var stucco = tex("tx-stucco", 64, 0xd9cbb5), roof = tex("tx-shingle", 50, 0xd6cec8, Math.PI / 2);
+    var white = lam(0xf6f4ee), wallW = tex("tx-stucco", 64, 0xf8f5ee), frame = lam(0xf8f7f3);
+    var glass = new T.MeshStandardMaterial({ color: 0x9fb4c2, metalness: 1, roughness: 0.06, envMap: ENV, envMapIntensity: 1.25 });
+    var woodT = drawn(256, 256, 44, function (c, w, h) {
+      c.fillStyle = "#a8845a"; c.fillRect(0, 0, w, h);
+      for (var k = 0; k < 420; k++) { var y = rnd() * h, l = 30 + rnd() * 200, x = rnd() * w - 40; c.fillStyle = rnd() < 0.5 ? "rgba(70,45,22,.10)" : "rgba(235,205,160,.10)"; c.fillRect(x, y, l, 1 + rnd() * 1.6); }
+      c.fillStyle = "rgba(40,26,14,.55)"; for (var p = 0; p < 4; p++) c.fillRect(0, p * 64, w, 1.6);
+    });
+    var wood = new T.MeshLambertMaterial({ map: woodT });
+    var cream = lam(0xefe8d9), grey = lam(0xb9b6ae), dark = lam(0x35332f), soil = lam(0x4a3a2e);
+    var concrete = tex("tx-concrete", 60, 0xdedcd6), stone = tex("tx-concrete", 34, 0xb3aa9c);
+    var metalT = drawn(64, 8, 1, function (c, w, h) { for (var x = 0; x < w; x++) { var v = Math.round(206 + 44 * Math.sin(x / 16 * 6.2832)); c.fillStyle = "rgb(" + v + "," + v + "," + (v + 4) + ")"; c.fillRect(x, 0, 1, h); } });
+    metalT.repeat.set(19, 1);
+    var metal = new T.MeshStandardMaterial({ map: metalT, color: 0xffffff, metalness: 0.5, roughness: 0.5, envMap: ENV, envMapIntensity: 1.2 });
+    var metalTop = new T.MeshStandardMaterial({ color: 0xc9ced2, metalness: 0.5, roughness: 0.5, envMap: ENV, envMapIntensity: 1.2 });
 
     /* house */
     box(685, 99, 250, stucco, 777.5, 0, -25);
@@ -308,45 +390,54 @@
     box(232, 9, 138, white, 1005, 93, 181);
     [897, 1005, 1113].forEach(function (px) { box(6.5, 93, 6.5, white, px, 0, 244); });
 
-    /* furniture */
+    /* lounge furniture */
     var sofa = new T.Group(); sofa.position.set(585, 0, 150); scene.add(sofa);
-    box(124, 6, 38, wood, 0, 4, 0, 0, sofa); box(120, 10, 34, cream, 0, 10, 1, 0, sofa); box(120, 18, 9, cream, 0, 20, -13, 0, sofa);
-    box(38, 6, 44, wood, -43, 4, 40, 0, sofa); box(34, 10, 40, cream, -43, 10, 40, 0, sofa);
-    [[-30, 0xb98f6c], [-8, 0xa7754f], [20, 0xc7a98a], [42, 0x9c6f4e]].forEach(function (c) { box(15, 13, 6, lam(c[1]), c[0], 21, -7, 0, sofa); });
-    var ct = cyl(20, 20, 3, dark, 612, 13, 204, 20); ct.scale.x = 1.5; [[-16, -8], [16, -8], [0, 10]].forEach(function (l) { box(4, 13, 4, wood, 612 + l[0], 0, 204 + l[1]); });
+    box(124, 5, 38, wood, 0, 4, 0, 0, sofa);
+    [[-56, -15], [56, -15], [-56, 15], [56, 15]].forEach(function (l) { box(4, 4, 4, wood, l[0], 0, l[1], 0, sofa); });
+    [-38, 0, 38].forEach(function (cx) { rbox(37, 9, 30, 3, cream, cx, 9, 3, 0, sofa); rbox(37, 17, 9, 3.5, cream, cx, 15, -13, 0, sofa).rotation.x = -0.14; });
+    rbox(7, 15, 36, 3, cream, -60.5, 9, 0, 0, sofa); rbox(7, 15, 36, 3, cream, 60.5, 9, 0, 0, sofa);
+    box(38, 5, 44, wood, -43, 4, 40, 0, sofa); rbox(36, 9, 42, 3, cream, -43, 9, 40, 0, sofa);
+    [[-34, 0xb5623d, 0.18], [-13, 0xcfae8a, -0.14], [17, 0x9a5a3c, 0.1], [40, 0xd9c7a8, -0.2]].forEach(function (c) {
+      var p = rbox(14, 13, 5.5, 2.6, lam(c[1]), c[0], 18, -6, 0, sofa); p.rotation.x = -0.28; p.rotation.z = c[2];
+    });
+    var ct = cyl(20, 20, 3, dark, 612, 13, 204, 32); ct.scale.x = 1.5; [[-16, -8], [16, -8], [0, 10]].forEach(function (l) { box(4, 13, 4, wood, 612 + l[0], 0, 204 + l[1]); });
     lounge(668, 182, 610, 215, cream, wood, 30); lounge(700, 198, 630, 225, cream, wood, 30);
-    lounge(765, 150, 765, 400, grey, dark, 30); lounge(838, 150, 838, 400, grey, dark, 30); cyl(8, 9, 16, wood, 801, 0, 152, 10);
-    cyl(24, 24, 3, cream, 1000, 30, 180, 24); cyl(7, 11, 30, cream, 1000, 0, 180, 12);
+    lounge(765, 150, 765, 400, grey, dark, 30); lounge(838, 150, 838, 400, grey, dark, 30); cyl(8, 9, 16, wood, 801, 0, 152, 20);
+    /* dining table and chairs */
+    cyl(25, 25, 2.6, cream, 1000, 30, 180, 40); cyl(6, 6, 26, cream, 1000, 4, 180, 16); cyl(15, 17, 4, cream, 1000, 0, 180, 24);
     for (var ci = 0; ci < 6; ci++) {
-      var ca = ci / 6 * 6.283 + 0.4, cx = 1000 + Math.cos(ca) * 39, cz = 180 + Math.sin(ca) * 39, cg = new T.Group();
+      var ca = ci / 6 * 6.283 + 0.4, cx = 1000 + Math.cos(ca) * 40, cz = 180 + Math.sin(ca) * 40, cg = new T.Group();
       cg.position.set(cx, 0, cz); cg.rotation.y = Math.atan2(1000 - cx, 180 - cz); scene.add(cg);
-      box(17, 3, 17, dark, 0, 16, 0, 0, cg); box(17, 19, 3, dark, 0, 18, -8, 0, cg);
+      rbox(18, 3.4, 18, 1.4, dark, 0, 15.6, 0, 0, cg); rbox(18, 20, 3, 1.3, dark, 0, 18, -8.5, 0, cg).rotation.x = -0.12;
       [[-7, -7], [7, -7], [-7, 7], [7, 7]].forEach(function (l) { box(1.6, 16, 1.6, dark, l[0], 0, l[1], 0, cg); });
     }
 
     /* fire pit */
-    cyl(20, 10, 17, concrete, 1186, 0, 554, 28); cyl(16, 16, 1.2, dark, 1186, 16.4, 554, 24);
-    [[0, 0, 7, 0xff9a2e], [3, 2, 5, 0xffc34d], [-3, -2, 5.5, 0xff7a1a]].forEach(function (f) {
-      var m = new T.Mesh(new T.ConeGeometry(f[2] * 0.55, f[2] * 2, 6), new T.MeshBasicMaterial({ color: f[3] }));
-      m.position.set(1186 + f[0], 17 + f[2], 554 + f[1]); scene.add(m); flames.push(m);
+    var bowl = new T.Mesh(new T.LatheGeometry([new T.Vector2(0.1, 0), new T.Vector2(11, 0), new T.Vector2(19.5, 13), new T.Vector2(21, 17.5), new T.Vector2(18.6, 17.5), new T.Vector2(17.5, 15.4), new T.Vector2(0.1, 15.4)], 40), tex("tx-concrete", 0.5, 0xcfcdc8));
+    bowl.position.set(1186, 0, 554); add(bowl);
+    cyl(17.4, 17.4, 0.6, tex("tx-gravel", 0.2, 0x55524f), 1186, 15.2, 554, 32).castShadow = false;
+    var fc = document.createElement("canvas"); fc.width = 64; fc.height = 128; var fx2 = fc.getContext("2d"), fg = fx2.createRadialGradient(32, 96, 2, 32, 84, 62);
+    fg.addColorStop(0, "rgba(255,246,205,1)"); fg.addColorStop(0.22, "rgba(255,196,80,.92)"); fg.addColorStop(0.58, "rgba(255,112,22,.42)"); fg.addColorStop(1, "rgba(255,80,0,0)");
+    fx2.fillStyle = fg; fx2.beginPath(); fx2.moveTo(32, 2); fx2.bezierCurveTo(60, 60, 62, 102, 32, 126); fx2.bezierCurveTo(2, 102, 4, 60, 32, 2); fx2.fill();
+    var flT = new T.CanvasTexture(fc); flT.colorSpace = T.SRGBColorSpace;
+    [[0, 0, 13, 25], [5, 3, 9, 16], [-5, -2, 10, 19], [1, -5, 8, 14], [-2, 5, 8, 13]].forEach(function (f) {
+      var m = new T.Sprite(new T.SpriteMaterial({ map: flT, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, transparent: true, fog: false }));
+      m.center.set(0.5, 0.06); m.position.set(1186 + f[0], 15.4, 554 + f[1]); m.scale.set(f[2], f[3], 1); m.userData = { w: f[2], h: f[3] }; scene.add(m); flames.push(m);
     });
     CHAIRS.forEach(function (p) { lounge(p[0], p[1], 1186, 554, grey, wood); });
-    tree(1284, 618, 26, 92, olive);
 
     /* raised garden beds */
     [[255, 345, 0], [328, 345, 0], [408, 345, 0], [340, 445, 1]].forEach(function (b) {
-      var m = cyl(15, 15, 30, metal, b[0], 0, b[1], 20); m.scale.set(b[2] ? 3 : 1, 1, b[2] ? 1 : 3);
-      var s = cyl(13.5, 13.5, 1, soil, b[0], 29.6, b[1], 20); s.scale.set(b[2] ? 3.2 : 1, 1, b[2] ? 1 : 3.2); s.castShadow = false;
-      for (var k = -1; k <= 1; k++) {
-        var px = b[0] + (b[2] ? k * 28 : 0), pz = b[1] + (b[2] ? 0 : k * 28);
-        blob(px + (rnd() - 0.5) * 6, 36, pz + (rnd() - 0.5) * 6, 10, leafy[(k + 1) % 3], null, 0.7);
-        blob(px + (rnd() - 0.5) * 12, 39, pz + (rnd() - 0.5) * 12, 3, lam(k ? 0xe07b2e : 0x8b3f3a), null, 1);
-      }
+      var m = cyl(15, 15, 30, [metal, metalTop, metalTop], b[0], 0, b[1], 40); m.scale.set(b[2] ? 3 : 1, 1, b[2] ? 1 : 3);
+      var rim = cyl(15.6, 15.6, 1.4, metalTop, b[0], 29.4, b[1], 40); rim.scale.set(b[2] ? 2.94 : 1, 1, b[2] ? 1 : 2.94);
+      var s = cyl(14, 14, 1, soil, b[0], 28.6, b[1], 24); s.scale.set(b[2] ? 3.1 : 1, 1, b[2] ? 1 : 3.1); s.castShadow = false;
+      for (var k = -1; k <= 1; k++) plant("veg", b[0] + (b[2] ? k * 27 : 0) + (rnd() - 0.5) * 4, b[1] + (b[2] ? 0 : k * 27) + (rnd() - 0.5) * 4, 19 + rnd() * 5, 28, 2, false, 0.82);
     });
 
     /* the long wall, the steps and the little lights */
     wallSeg(WALL[0], WALL[1], 8, -90, 29, wallW); wallSeg(WALL[1], WALL[2], 8, -90, 29, wallW);
-    var glow = new T.MeshBasicMaterial({ color: 0xffe9b8, transparent: true, opacity: 0.55, side: T.DoubleSide });
+    wallSeg(WALL[0], WALL[1], 11, 29, 31.4, concrete); wallSeg(WALL[1], WALL[2], 11, 29, 31.4, concrete);
+    var glow = new T.MeshBasicMaterial({ color: 0xffe9b8, transparent: true, opacity: 0.5, side: T.DoubleSide, toneMapped: false });
     function lights(a, b, every) {
       var dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, ry = -Math.atan2(dz, dx);
       for (var s = every / 2; s < L; s += every) [1, -1].forEach(function (side) {
@@ -363,19 +454,24 @@
       [1, -1].forEach(function (side) { box(23, 70, 6, wallW, sp.x - uz * side * 27, hy - 44, sp.z + ux * side * 27, ry); });
     }
 
-    /* shed */
+    /* shed: board and batten siding */
     var sg = new T.Group(); sg.position.set(SHED_C[0], 0, SHED_C[1]); sg.rotation.y = -Math.atan2(SHED_AX[1], SHED_AX[0]); scene.add(sg);
-    var shedW = lam(0xcdb596), shedR = lam(0x6f6259), trim = lam(0x9b9288);
+    var sidingT = drawn(64, 64, 12, function (c, w, h) {
+      c.fillStyle = "#cfb894"; c.fillRect(0, 0, w, h); c.fillStyle = "#dcc7a5"; c.fillRect(26, 0, 12, h);
+      c.fillStyle = "rgba(60,45,30,.45)"; c.fillRect(25, 0, 1.4, h); c.fillRect(38, 0, 1.4, h);
+    });
+    var shedW = new T.MeshLambertMaterial({ map: sidingT }), shedR = tex("tx-shingle", 50, new T.Color().setRGB(0.66, 0.84, 1.08), Math.PI / 2), trim = lam(0xa39a90);
     box(SHED_L, 80, SHED_D, shedW, 0, 0, 0, 0, sg);
     var r4 = gable(SHED_D + 12, 30, SHED_L + 12, shedW, shedR); r4.rotation.y = Math.PI / 2; r4.position.set(-(SHED_L + 12) / 2, 80, 0); add(r4, sg);
     box(46, 70, 1.6, trim, 0, 2, SHED_D / 2 + 0.6, 0, sg); box(21, 66, 2.2, shedW, -11, 4, SHED_D / 2 + 0.8, 0, sg); box(21, 66, 2.2, shedW, 11, 4, SHED_D / 2 + 0.8, 0, sg);
-    [-40, 40].forEach(function (wx) { box(18, 24, 1.6, trim, wx, 38, SHED_D / 2 + 0.6, 0, sg); box(13, 19, 2.2, lam(0x33415a), wx, 40.5, SHED_D / 2 + 0.8, 0, sg); });
+    [-40, 40].forEach(function (wx) { box(18, 24, 1.6, trim, wx, 38, SHED_D / 2 + 0.6, 0, sg); box(13, 19, 2.2, glass, wx, 40.5, SHED_D / 2 + 0.8, 0, sg); });
 
     /* fences and the gate */
-    var cl = document.createElement("canvas"); cl.width = cl.height = 64; var cx2 = cl.getContext("2d");
-    cx2.strokeStyle = "#26282a"; cx2.lineWidth = 5; cx2.beginPath();
-    cx2.moveTo(-8, -8); cx2.lineTo(72, 72); cx2.moveTo(72, -8); cx2.lineTo(-8, 72); cx2.moveTo(-8, 56); cx2.lineTo(8, 72); cx2.moveTo(56, -8); cx2.lineTo(72, 8); cx2.moveTo(56, 72); cx2.lineTo(72, 56); cx2.moveTo(-8, 8); cx2.lineTo(8, -8); cx2.stroke();
-    var clT = new T.CanvasTexture(cl); clT.wrapS = clT.wrapT = T.RepeatWrapping; clT.colorSpace = T.SRGBColorSpace;
+    var clT = drawn(64, 64, 1, function (c) {
+      c.strokeStyle = "#3a3d40"; c.lineWidth = 4; c.beginPath();
+      c.moveTo(-8, -8); c.lineTo(72, 72); c.moveTo(72, -8); c.lineTo(-8, 72); c.moveTo(-8, 56); c.lineTo(8, 72); c.moveTo(56, -8); c.lineTo(72, 8); c.moveTo(56, 72); c.lineTo(72, 56); c.moveTo(-8, 8); c.lineTo(8, -8); c.stroke();
+    });
+    clT.repeat.set(1, 1);
     var link = new T.MeshBasicMaterial({ map: clT, transparent: true, alphaTest: 0.25, side: T.DoubleSide });
     var post = lam(0x77797a);
     fence([[208, 270], [150, 410], [367, 537]], 55, link, post, 76, 9);
@@ -383,21 +479,47 @@
     fence([[357, 550], [250, 750]], 55, link, post, 76, 9);
     fence([[0, 667], [1280, 1215]], 55, link, post, 90, 9);
     fence([[1299, 1147], [1390, 664], [1400, 600]], 55, link, post, 90, 9);
-    var vinyl = new T.MeshLambertMaterial({ color: 0xd6d8d8, side: T.DoubleSide }), vpost = lam(0xe9e9e6);
-    fence([[322, 0], [208, 270]], 62, vinyl, vpost, 66, 100);
-    fence([[1297, 315], [1370, 324]], 56, new T.MeshLambertMaterial({ color: 0xf3f3f0, side: T.DoubleSide }), vpost, 37, 100);
+    var pkT = drawn(96, 256, 1, function (c, w, h) {
+      c.clearRect(0, 0, w, h);
+      for (var p = 0; p < 3; p++) {
+        var x = p * 32 + 5; c.fillStyle = "#e3e5e4"; c.beginPath(); c.moveTo(x, h); c.lineTo(x, 22); c.lineTo(x + 11, 4); c.lineTo(x + 22, 22); c.lineTo(x + 22, h); c.closePath(); c.fill();
+        c.fillStyle = "rgba(120,125,128,.35)"; c.fillRect(x + 19, 22, 3, h);
+      }
+      c.fillStyle = "#d4d7d6"; c.fillRect(0, 62, w, 16); c.fillRect(0, 206, w, 16);
+    });
+    pkT.wrapT = T.ClampToEdgeWrapping; pkT.repeat.set(1, 1);
+    var picket = new T.MeshLambertMaterial({ map: pkT, alphaTest: 0.5, side: T.DoubleSide }), vpost = lam(0xe9e9e6);
+    fence([[322, 0], [208, 270]], 62, picket, vpost, 66, 13, 62);
+    fence([[1297, 315], [1370, 324]], 56, picket, vpost, 37, 13, 56);
 
     /* planting */
-    TREES.forEach(function (t, i) { tree(t[0], t[1], t[2], t[3], t[2] > 60 ? leafy : (i % 3 === 2 ? leafy : greens)); });
-    [[142, 743, 42], [258, 788, 40], [1152, 1073, 42], [1030, 840, 16], [1015, 982, 14], [330, 745, 13], [395, 640, 11]].forEach(function (r) { rock(r[0], r[1], r[2], stone); });
-    [[600, 735], [735, 748], [880, 940], [1000, 1005], [1232, 882], [480, 762], [1085, 990]].forEach(function (p) { shrub(p[0], p[1], 17, pink); });
-    [[1085, 885], [1040, 880], [1245, 866], [500, 745], [330, 720], [990, 845], [960, 722], [620, 760], [1205, 868]].forEach(function (p) { spikes(p[0], p[1], 18, plum, 9, 7); });
-    [[1010, 842], [1040, 858], [866, 750], [318, 700], [1130, 1040], [700, 760]].forEach(function (p) { spikes(p[0], p[1], 15, grass, 9, 6); });
-    var snake = lam(0x3f7a3c, { flatShading: true });
-    [[1070, 621], [1122, 624], [1176, 628], [1232, 632], [1175, 452], [1215, 478], [1258, 503], [1298, 527], [915, 305], [895, 312], [700, 570], [712, 585]].forEach(function (p) {
-      spikes(p[0], p[1], 24, snake, 7, 5); blob(p[0] + 8, hAt(p[0], p[1]) + 4, p[1] + 3, 6, redleaf, null, 0.6);
+    TREES.forEach(function (t) {
+      if (t[2] > 60) plant("shade", t[0], t[1], t[3] * 1.2, null, 3, false, 0.62);
+      else plant("citrus", t[0], t[1], t[3] * (0.9 + rnd() * 0.18), null, 3);
     });
-    shrub(930, 300, 9, plum); shrub(688, 578, 9, plum);
+    plant("olive", 1284, 618, 104, null, 3);
+    [[142, 743, 42], [258, 788, 40], [1152, 1073, 42], [1030, 840, 16], [1015, 982, 14], [330, 745, 13], [395, 640, 11]].forEach(function (r) { rock(r[0], r[1], r[2], stone); });
+    [[600, 735], [735, 748], [880, 940], [1000, 1005], [1232, 882], [480, 762], [1085, 990]].forEach(function (p) { plant("fringe", p[0], p[1], 30 + rnd() * 8); });
+    [[1085, 885], [1040, 880], [1245, 866], [500, 745], [330, 720], [990, 845], [960, 722], [620, 760], [1205, 868]].forEach(function (p) { plant("fountain", p[0], p[1], 34 + rnd() * 8); });
+    [[1010, 842], [1040, 858], [866, 750], [318, 700], [1130, 1040], [700, 760]].forEach(function (p) { plant("grass", p[0], p[1], 21 + rnd() * 5); });
+    [[1070, 621], [1122, 624], [1176, 628], [1232, 632], [1175, 452], [1215, 478], [1258, 503], [1298, 527], [915, 305], [895, 312], [700, 570], [712, 585]].forEach(function (p) {
+      plant("snake", p[0], p[1], 27 + rnd() * 6); plant("brom", p[0] + 9, p[1] + 4, 10 + rnd() * 3);
+    });
+    plant("fringe", 930, 300, 20); plant("fringe", 688, 578, 20);
+
+    /* the neighborhood past the fences: trees and a few rooftops */
+    [[-70, 300, "citrus", 130], [-120, 470, "shade", 230], [-60, 610, "olive", 120], [-150, 760, "citrus", 140], [60, 800, "shade", 210], [230, 900, "citrus", 135], [420, 970, "olive", 125],
+     [600, 1080, "shade", 240], [800, 1150, "citrus", 140], [960, 1230, "olive", 130], [1130, 1290, "shade", 220], [1330, 1330, "citrus", 140], [1440, 1100, "olive", 130], [1500, 900, "shade", 230],
+     [1490, 700, "citrus", 135], [1530, 480, "olive", 125], [1490, 300, "shade", 200], [-230, 120, "shade", 220], [330, 1140, "shade", 200], [1700, 1250, "shade", 240], [1455, 390, "shade", 270], [1475, 560, "citrus", 210], [1445, 660, "shade", 280], [1570, 210, "shade", 290], [1490, 90, "olive", 220], [-70, 140, "shade", 230], [1620, 760, "citrus", 220], [-250, 620, "shade", 260]].forEach(function (t) {
+      plant(t[2], t[0], t[1], t[3] * (0.9 + rnd() * 0.25), (t[0] < 0 || t[0] > W || t[1] > H) ? -82 : hAt(t[0], t[1]) - 6, 2, true, t[2] === "shade" ? 0.8 : 1);
+    });
+    var nStucco = [tex("tx-stucco", 64, 0xd8cdb8), tex("tx-stucco", 64, 0xcbb59b), tex("tx-stucco", 64, 0xe2ded2)];
+    [[240, 1200, 380, 240, -0.404, -80, 0], [840, 1490, 420, 250, -0.404, -80, 1], [1740, 900, 260, 400, 0.18, -70, 2], [1770, 330, 280, 380, 0, -40, 0], [-340, 430, 260, 400, 0.3, -74, 1], [-360, 960, 380, 260, -0.2, -80, 2]].forEach(function (h) {
+      var g = new T.Group(); g.position.set(h[0], h[5], h[1]); g.rotation.y = h[4]; scene.add(g);
+      box(h[2], 100, h[3], nStucco[h[6]], 0, 0, 0, 0, g).castShadow = false;
+      var r = gable(h[3] + 26, 50, h[2] + 26, nStucco[h[6]], roof); r.rotation.y = Math.PI / 2; r.position.set(-(h[2] + 26) / 2, 100, 0); g.add(r);
+    });
+    flushPlants();
 
     /* gold markers where the designer's views were taken */
     WT.STOPS.forEach(function (s, i) {
@@ -406,13 +528,13 @@
       g.fillStyle = "#BDA572"; g.beginPath(); g.arc(64, 64, 52, 0, 6.3); g.fill();
       g.fillStyle = "#1F1F1F"; g.font = "600 62px Inter, Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(i + 1), 64, 68);
       var t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
-      var sp = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false, transparent: true }));
+      var sp = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false, transparent: true, toneMapped: false, fog: false }));
       var at = standAt(i);
       sp.scale.set(26, 26, 1); sp.userData = { i: i, y: hAt(at[0], at[1]) + 84 };
       sp.position.set(at[0], sp.userData.y, at[1]); sp.renderOrder = 5; scene.add(sp); markers.push(sp);
     });
 
-    ring = new T.Mesh(new T.RingGeometry(9, 13, 40), new T.MeshBasicMaterial({ color: 0xE9C766, transparent: true, opacity: 0.95, side: T.DoubleSide, depthTest: false }));
+    ring = new T.Mesh(new T.RingGeometry(9, 13, 40), new T.MeshBasicMaterial({ color: 0xE9C766, transparent: true, opacity: 0.95, side: T.DoubleSide, depthTest: false, toneMapped: false }));
     ring.rotation.x = -Math.PI / 2; ring.visible = false; ring.renderOrder = 4; scene.add(ring);
     ray = new T.Raycaster(); v2 = new T.Vector2();
     renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
@@ -521,8 +643,8 @@
       if (best < 0) card.hidden = true;
       else { card.hidden = false; $("wcardn").textContent = best + 1; $("wcardt").textContent = WT.STOPS[best].title; }
     }
-    markers.forEach(function (m, i) { m.position.y = m.userData.y + Math.sin(now / 600 + i) * 3; m.material.opacity = i === nearStop ? 0.35 : 0.95; });
-    flames.forEach(function (f, i) { var s = 0.85 + 0.25 * Math.sin(now / 90 + i * 2.1) + 0.1 * Math.sin(now / 37 + i); f.scale.set(1, s, 1); });
+    markers.forEach(function (m, i) { m.position.y = m.userData.y + Math.sin(now / 600 + i) * 3; m.material.opacity = (i === nearStop ? 0.35 : 0.95) * Math.max(0.1, Math.min(1, (Math.hypot(m.position.x - pos.x, m.position.z - pos.z) - 50) / 110)); });
+    flames.forEach(function (f, i) { var s = 0.85 + 0.25 * Math.sin(now / 90 + i * 2.1) + 0.1 * Math.sin(now / 37 + i); f.scale.set(f.userData.w * (1.12 - 0.12 * s), f.userData.h * s, 1); });
     if (ring.visible && ring.userData.hold) { var p = 1 + 0.12 * Math.sin(now / 120); ring.scale.set(p, p, 1); }
     /* little map */
     var w = mapC.clientWidth, h = mapC.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -537,12 +659,13 @@
     raf = requestAnimationFrame(frame);
     var dt = Math.min(0.1, (now - lastT) / 1000 || 0.016); lastT = now;
     step(dt); hud(now);
+    if (skyG) skyG.position.set(camera.position.x, 0, camera.position.z);
     renderer.render(scene, camera);
   }
   function resize() {
     if (!renderer) return;
     var w = el.clientWidth, h = el.clientHeight;
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.setPixelRatio(Math.min(coarse ? 1.5 : 2, window.devicePixelRatio || 1));
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.fov = w < h ? 78 : 66; camera.updateProjectionMatrix();
   }
@@ -647,12 +770,12 @@
       : "Drag to look around. Double click any spot on the ground and you will walk over to it. The arrow keys walk and turn. Click a gold number to stand where the designer's view was drawn.";
     if (built) { start(startStop); return; }
     $("wload").hidden = false;
-    var img = new Image();
-    img.onload = function () {
+    loadAll(function () {
       try {
         renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: "high-performance" });
         renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
-        build(img);
+        renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+        build();
         mapC = $("wmapc"); mapX = mapC.getContext("2d");
         bind();
       } catch (err) {
@@ -661,9 +784,7 @@
         setTimeout(close, 2600); return;
       }
       $("wload").hidden = true; start(startStop);
-    };
-    img.onerror = function () { $("wload").textContent = "The plan did not load. Please try again."; setTimeout(close, 2200); };
-    img.src = WT.planSrc;
+    }, function () { $("wload").textContent = "The yard did not load. Please try again."; setTimeout(close, 2200); });
   }
   function start(startStop) {
     var si = startStop != null && startStop >= 0 ? startStop : 0, s = WT.STOPS[si], at = standAt(si), p = { x: at[0], z: at[1] };
@@ -681,5 +802,5 @@
     $("walk").hidden = true; document.body.classList.remove("walking");
   }
 
-  window.WalkMode = { open: open, close: close, _debug: function () { return { pos: pos, yaw: yaw, pitch: pitch, free: free, hAt: hAt, moveTo: moveTo, goStop: goStop, glide: function () { return glide; }, set: function (x, z, y, p) { pos.x = x; pos.z = z; yaw = y; if (p != null) pitch = p; glide = null; } }; } };
+  window.WalkMode = { open: open, close: close, _debug: function () { return { scene: scene, renderer: renderer, camera: camera, pos: pos, yaw: yaw, pitch: pitch, free: free, hAt: hAt, moveTo: moveTo, goStop: goStop, glide: function () { return glide; }, set: function (x, z, y, p) { pos.x = x; pos.z = z; yaw = y; if (p != null) pitch = p; glide = null; } }; } };
 })();
