@@ -90,7 +90,7 @@ window.DOCK_ROLES = {
         groups:[
           { n:'Start here', start:true, d:'Day one: read the brand guide. After that, these two are the weekly job: post this week’s content, then share it in the Facebook groups.', ids:['sdlr-brand-guide','sdlr-this-week','sdlr-fb-groups'] },
           { n:'Social media', d:'The 90-day posting plan and the accounts we post from.', ids:['sdlr-social','sdlr-social-covers','ghl','instagram','linkedin'] },
-          { n:'Video', d:'Every script is in one box. Open it, pick a script, film it from the teleprompter.', ids:['@video-scripts','@shoot-edit','@youtube'] },
+          { n:'Video', d:'Finished videos are in SDLR Videos, ready to watch and share. Every script is in one box: pick one and film it from the teleprompter.', ids:['sdlr-videos','@video-scripts','@shoot-edit','@youtube'] },
           { n:'Ads & leads', d:'How the Google and Facebook ads are doing, where to change them, and where each lead came from. The ad scripts are in Video.', ids:['sdlr-ads-live','google-ads','meta-ads','fb-leads','sdlr-lead-map','@phone-lines'] },
           { n:'Website & SEO', d:'The website has one job: come up first on Google for pergolas and full backyard remodels.', ids:['site-sdlr','sdlr-design-studio','sdlr-page-one','sdlr-seo','gsc','ga4','@seo-tools'] },
           { n:'Print & designs', d:'Each design opens on its final version, with the print files inside.', ids:['sdlr-light-collection','sdlr-gallery','sdlr-door-routes','@signs','@handouts','@apparel','@wrap','@print-shops','sdlr-design-wall','sdlr-email-signatures'] },
@@ -118,6 +118,7 @@ window.DOCK_ROLES = {
 
 window.DOCK_ITEMS = [
   /* ---------------- SDLR · our apps ---------------- */
+  { id:'sdlr-videos', n:'SDLR Videos', d:'Watch and share the new SDLR videos: the estimate and design explainers, the two thank-you videos, Concept Render vs. 3D Design and the Next Year ad', u:'sdlr-videos.html', k:'app', b:['sdlr'], i:'\u{1F3AC}', c:'#2E382B', ours:true, s:'live', p:'free', add:'2027-01-01' },
   { id:'sdlr-books', n:'Books', d:'SDLR monthly bookkeeping: upload SDLR bank and card statements, it sorts every line into Mike\'s categories, shows the P&L and overviews, and fills the SDLR Google Sheet', u:'sdlr-books.html', k:'app', b:['sdlr'], i:'\u{1F4D2}', c:'#2E382B', ours:true, s:'live', p:'free', add:'2026-12-22', r:['admin'] },
   { id:'sdlr-first-call', n:'First Call Guide', d:'Front desk: what to do the minute a lead comes in, the first call script word for word, booking the consultation, what to log after, which phone line is which and quick answers for callers', u:'sdlr-first-call.html', k:'app', b:['sdlr'], i:'\u{260E}\u{FE0F}', c:'#2E382B', ours:true, s:'live', p:'free', add:'2026-11-30' },
   { id:'sdlr-ads-live', n:'Ads Live', d:'Live Google Ads numbers for SDLR: spend, clicks, leads, cost per lead, what people searched and ad approvals. Updates every hour; passcode protected', u:'sdlr-ads.html', k:'app', b:['sdlr'], i:'\u{1F4C8}', c:'#2f3d2a', ours:true, s:'live', p:'free', add:'2026-11-12' },
