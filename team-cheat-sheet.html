@@ -194,7 +194,7 @@
 
   <section id="autos">
     <h2>What runs by itself</h2>
-    <p class="lead">Scheduled work on the always-on Mac. "Check" means it started on schedule but nobody has confirmed it finished. Last looked at: <span class="upd"></span>.</p>
+    <p class="lead">Scheduled work on the always-on Mac. "Check" means it started on schedule but nobody has confirmed it finished. Last looked at: December 4, 2026.</p>
     <table class="resp" id="autoTable"><thead><tr><th style="width:34%">What</th><th style="width:20%">When</th><th>What it does</th><th style="width:15%">State</th></tr></thead><tbody></tbody></table>
   </section>
 
@@ -231,7 +231,7 @@
 </div>
 
 <script>
-const UPDATED = "December 4, 2026";
+const UPDATED = "January 1, 2027";
 
 /* biz: sdlr | svm | all | personal | workspace     type: skill | agent */
 const FINDER = [
@@ -265,6 +265,7 @@ const FINDER = [
   {ask:"Rename this chat", hint:"or: clean up my chat names", who:"rename-chat", type:"skill", get:"A searchable title set on the chat and a line added to the sessions log.", biz:"workspace", k:"rename title chat session log"},
   {ask:"Move this to my other Mac", hint:"hand this off, resume the handoff", who:"desktop-handoff", type:"skill", get:"A handoff file with everything the other Mac needs to rebuild the work.", biz:"workspace", k:"handoff laptop desktop mac studio move"},
   {ask:"Make it look like these videos", hint:"study a style, test a hook, get a cut checked by blind critics", who:"clone", type:"skill", get:"A whiteboard of how the style looks, moves and why it works, plus a short rule list. Or three outside opinions on a cut.", biz:"all", k:"clone style reference video reverse engineer whiteboard critic hook design loop"},
+  {ask:"Go big on this", hint:"or: think bigger, make this the best possible version", who:"ambitious", type:"skill", get:"Your request aimed at the real goal, with a stretch target, ideas from other fields, and an outside judge checking the result.", biz:"all", k:"ambitious bigger best 10x think big goal stretch judge"},
   {ask:"Claude is using too many tokens", hint:"or: trim my files, clean up my memory", who:"trim-context", type:"skill", get:"Shorter instruction files that every chat re-reads, with the detail moved to files opened only when needed. Nothing lost.", biz:"workspace", k:"tokens usage trim slim claude.md memory budget limit"},
   // personal
   {ask:"How is my money this month?", hint:"refresh the dashboard, subscriptions, spending habits", who:"personal-finance", type:"agent", get:"Where the money went, where it is leaking, and one move to make.", biz:"personal", k:"money budget spending subscriptions dashboard personal finance"},
@@ -307,6 +308,11 @@ const SKILLS = [
    use:["You found videos with a style you want","You want to test the first three seconds","A cut is done and needs an outside opinion"],
    say:["/clone these five reels","Run the critics on this cut"],
    not:"The cutting is <code>video-editor</code>. Ad scripts are <code>svm-ad-scriptwriter</code>."},
+  {id:"ambitious", biz:"all", role:"Aim a request at the biggest useful result",
+   what:"Finds the goal behind what you asked for, sets a target that sounds unreasonable, borrows methods from other fields, then has a fresh judge check the work. Shows you the aim in a few short lines first.",
+   use:["A big or open-ended project","Something that is fine but not great","You are not sure you are asking for the right thing"],
+   say:["/ambitious get more signed estimates","Go big on this","What would the ambitious version of this be?"],
+   not:"A yes or no on a business idea is <code>hormozi-strategist</code>. Quick fixes do not need it."},
   {id:"trim-context", biz:"workspace", role:"Keep Claude's usage lean",
    what:"Shrinks the files that load into every chat (CLAUDE.md, HOUSE-RULES, the memory list) by moving detail to files opened only when needed. A check at the start of each chat says when a file is over budget, and a warning tells you when a chat has grown long.",
    use:["The start-of-chat check says a file is over budget","Usage limits running out faster than expected"],
