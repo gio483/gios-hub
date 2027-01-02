@@ -265,6 +265,7 @@ const FINDER = [
   {ask:"Rename this chat", hint:"or: clean up my chat names", who:"rename-chat", type:"skill", get:"A searchable title set on the chat and a line added to the sessions log.", biz:"workspace", k:"rename title chat session log"},
   {ask:"Move this to my other Mac", hint:"hand this off, resume the handoff", who:"desktop-handoff", type:"skill", get:"A handoff file with everything the other Mac needs to rebuild the work.", biz:"workspace", k:"handoff laptop desktop mac studio move"},
   {ask:"Make it look like these videos", hint:"study a style, test a hook, get a cut checked by blind critics", who:"clone", type:"skill", get:"A whiteboard of how the style looks, moves and why it works, plus a short rule list. Or three outside opinions on a cut.", biz:"all", k:"clone style reference video reverse engineer whiteboard critic hook design loop"},
+  {ask:"Make this website look like that brand", hint:"or: show me style options, this page looks generic", who:"web-style", type:"skill", get:"A page built on the design rules of a well-known site, in the client's own colors, logo and words.", biz:"all", k:"website web design style look landing page app dashboard airbnb apple brand generic restyle"},
   {ask:"Go big on this", hint:"or: think bigger, make this the best possible version", who:"ambitious", type:"skill", get:"Your request aimed at the real goal, with a stretch target, ideas from other fields, and an outside judge checking the result.", biz:"all", k:"ambitious bigger best 10x think big goal stretch judge"},
   {ask:"Claude is using too many tokens", hint:"or: trim my files, clean up my memory", who:"trim-context", type:"skill", get:"Shorter instruction files that every chat re-reads, with the detail moved to files opened only when needed. Nothing lost.", biz:"workspace", k:"tokens usage trim slim claude.md memory budget limit"},
   // personal
@@ -308,6 +309,11 @@ const SKILLS = [
    use:["You found videos with a style you want","You want to test the first three seconds","A cut is done and needs an outside opinion"],
    say:["/clone these five reels","Run the critics on this cut"],
    not:"The cutting is <code>video-editor</code>. Ad scripts are <code>svm-ad-scriptwriter</code>."},
+  {id:"web-style", biz:"all", role:"Give a website a clear look",
+   what:"Holds design write-ups of 134 well-known sites. Picks one that fits, keeps its spacing, type and layout rules, and swaps in the client's own colors, logo, fonts and photos.",
+   use:["A new pitch site or landing page with no set look","A page that feels generic","An app or dashboard that needs a consistent style"],
+   say:["Show me three style options for this site","Build this page with the feel of Airbnb"],
+   not:"Print is <code>brand-designer</code>. Video styles are <code>clone</code>. Pages already live on the SDLR site are not restyled."},
   {id:"ambitious", biz:"all", role:"Aim a request at the biggest useful result",
    what:"Finds the goal behind what you asked for, sets a target that sounds unreasonable, borrows methods from other fields, then has a fresh judge check the work. Shows you the aim in a few short lines first.",
    use:["A big or open-ended project","Something that is fine but not great","You are not sure you are asking for the right thing"],
@@ -402,6 +408,7 @@ const PICK = [
   ["A long GoHighLevel audit","<code>ghl-expert</code>","<code>gohighlevel</code> skill"],
   ["What to post","<code>social-media-manager</code>","<code>copywriter</code> (it writes what the plan calls for)"],
   ["A print piece","<code>brand-designer</code> for the file, <code>copywriter</code> for the words","<code>sdlr-campaign</code> (that is for ad images)"],
+  ["The look of a website","<code>web-style</code> skill","<code>brand-designer</code> (print and logos)"],
   ["Google Ads","<code>digital-marketer</code>","<code>sdlr-campaign</code> (Meta only)"],
   ["How a process should run","<code>coo</code>","<code>gohighlevel</code> (it builds what the COO designs)"]
 ];
